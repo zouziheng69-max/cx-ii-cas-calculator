@@ -1385,8 +1385,32 @@ function place(el,text){
  el.dispatchEvent(new Event('input',{bubbles:true}))
 }
 function insert(s){if(dialog?.fields)return place(dialog.fields[dialog.idx],s);if(!infoActive()){if(P.type===1&&!overlay)showLine();else if(P.type===0&&!overlay)active=$('#expr');else return}if(infoActive())place(active,s)}
-function erase(el,clear=false){if(!el)return;if(clear)el.select();else if(el.selectionStart===el.selectionEnd&&el.selectionStart)el.setSelectionRange(el.selectionStart-1,el.selectionEnd);place(el,'')}
-function move(el,dir,extend=false){if(!el)return;let a=el.selectionStart,b=el.selectionEnd;let p=Math.min(el.value.length,Math.max(0,(dir>0?b:a)+(a!==b&&!extend?0:dir)));el.focus();el.setSelectionRange(extend&&dir>0?a:p,extend&&dir<0?b:p)}
+function erase(el,clear=false){if(!el)return;if(clear)el.select();else if(el.selectionStart===el.selectionEnd&&el.selectionStart){if(el.caretAt&&guardErase(el))return;el.setSelectionRange(el.selectionStart-1,el.selectionEnd)}place(el,'')}
+function guardErase(el,depth=0){
+ let s=el.value,a=el.selectionStart,c=s[a-1],cv=el.parentNode?.querySelector?.('.caret'),look=()=>{el.caretAt();return cv?cv.style.left+'|'+cv.style.top:''},c0=look();
+ const fwd=i=>{let d=0;for(let j=i;j<s.length;j++){if('([{'.includes(s[j]))d++;else if(')]}'.includes(s[j])&&--d===0)return j}return -1};
+ const back=i=>{let d=0;for(let j=i;j>=0;j--){if(')]}'.includes(s[j]))d++;else if('([{'.includes(s[j])&&--d===0)return j}return -1};
+ const set=(v,p)=>{el.focus({preventScroll:true});el.value=v;el.setSelectionRange(p,p);el.dispatchEvent(new Event('input',{bubbles:true}));return true};
+ const step=()=>{let p=a-1;el.focus({preventScroll:true});el.setSelectionRange(p,p);if(p>0&&depth<12&&look()===c0&&!guardErase(el,depth+1)){el.setSelectionRange(p-1,p);place(el,'')}return true},blank=v=>/^[\s,]*$/.test(v);
+ const twoD=/^(sqrt|root|abs|sum|product|integral|int|nintegral|diff|d|derivative|nderiv|limit|piecewise|dms)$/i;
+ function drop(o,j){
+  while(s[o]==='['&&s[o-1]==='['){o--;j=fwd(o)}
+  if(s[o]==='['&&!/^[\s,\[\]]*$/.test(s.slice(o+1,j)))return step();
+  let st=o,en=j+1,pre=s.slice(0,o),m=pre.match(/[A-Za-z_][A-Za-z_0-9]*$/);
+  if(m){if(twoD.test(m[0]))st-=m[0].length}
+  else if(/[\/^÷]$/.test(pre)){st--;if(s[st-1]===')'){let o2=back(st-1),inner=s.slice(o2+1,st-1);if(o2>=0&&/^[\w.]*$/.test(inner)&&!/[\w.]$/.test(s.slice(0,o2)))return set(s.slice(0,o2)+inner+s.slice(en),o2+inner.length)}}
+  else if(/^[\/^÷]\(/.test(s.slice(en))){let j2=fwd(en+1);if(j2<0||!blank(s.slice(en+2,j2))){el.setSelectionRange(o,o);return true}en=j2+1}
+  return set(s.slice(0,st)+s.slice(en),st)
+ }
+ if(')]}'.includes(c)){let o=back(a-1);if(o<0)return false;return blank(s.slice(o+1,a-1))?drop(o,a-1):step()}
+ if('([{'.includes(c)){let j=fwd(a-1);if(j<0)return false;return blank(s.slice(a,j))?drop(a-1,j):step()}
+ if(/[\/^÷]/.test(c)&&s[a]==='(')return step();
+ const encl=i=>{let d=0;for(let j=i;j>=0;j--){if(')]}'.includes(s[j]))d++;else if('([{'.includes(s[j])){if(!d)return j;d--}}return -1};
+ if(c===','){let o=encl(a-2);if(o>=0&&(s[o]==='('&&/[A-Za-z_0-9]$/.test(s.slice(0,o))||s[o]==='['&&(s[o-1]==='['||s[o-1]===',')||s[o]==='['&&s[o+1]==='['))return step()}
+ if(/[A-Za-z_]/.test(c)&&/^[A-Za-z_0-9]*\(/.test(s.slice(a))){let w=(s.slice(0,a).match(/[A-Za-z_][A-Za-z_0-9]*$/)||[''])[0]+s.slice(a).match(/^[A-Za-z_0-9]*/)[0];if(twoD.test(w))return step()}
+ return false
+}
+function move(el,dir,extend=false){if(!el)return;let a=el.selectionStart,b=el.selectionEnd;let p=Math.min(el.value.length,Math.max(0,(dir>0?b:a)+(a!==b&&!extend?0:dir)));let c=!extend&&a===b&&el.caretAt&&el.parentNode?.querySelector?.('.caret'),look=()=>{el.caretAt();return c.style.left+'|'+c.style.top},k0=c&&look();el.focus();el.setSelectionRange(extend&&dir>0?a:p,extend&&dir<0?b:p);if(c)for(let n=0;n<24&&p>0&&p<el.value.length&&look()===k0;n++){p+=dir;el.setSelectionRange(p,p)}}
 function nextField(el,prev=false){
  let a=el.selectionEnd||0,s=el.value,i=prev?s.lastIndexOf(',',a-2)+1:a+s.slice(a).search(/[,)\]}]/)+1;
  if(!prev){let j=s.indexOf(')/(',a);if(j===i-1)i=j+3;else if(s.slice(i,i+2)===',[')i+=2;else if(s.slice(i,i+2)==='^(')i+=2;else if(s.slice(i,i+2)==='[')i++;else if(s[i]==='[')i++;else if(s.slice(i,i+2)===',[')i+=2}if(i===a)i=s.length;el.focus();el.setSelectionRange(i,i)
@@ -1497,7 +1521,7 @@ function mathInput(parent,id,value,cb,cl=''){
   if(!el.isConnected)return;let a=el.selectionStart??0,b=el.selectionEnd??a,matched=false,best=Infinity,offset=0,chosen=null;
   for(let t of info){let [i,j]=t.p;t.node.classList.toggle('selected',i<b&&j>a);let dist=a<i?i-a:a>j?a-j:0;if(dist<best||dist===0&&(j===a||j===i)){best=dist;chosen=t;offset=(a-i)/Math.max(j-i,1);matched=true}}
   let base=shell.getBoundingClientRect(),sc=base.width&&shell.offsetWidth?base.width/shell.offsetWidth:1,x=5,y=6,h=Math.max(20,shell.clientHeight-12),scroll=ink.scrollLeft||0;
-  if(matched){let box=chosen.node.getBoundingClientRect();x=(box.left-base.left+Math.max(0,Math.min(1,offset))*box.width)/sc;y=(box.top-base.top)/sc;h=Math.max(13,box.height/sc);if(a===el.value.length&&chosen.p[1]<a&&el.value.endsWith(')')){let rect=ink.firstChild.getBoundingClientRect();x=(rect.right-base.left)/sc;y=(rect.top-base.top)/sc;h=rect.height/sc}}
+  if(matched){let box=chosen.node.getBoundingClientRect();x=(box.left-base.left+Math.max(0,Math.min(1,offset))*box.width)/sc;y=(box.top-base.top)/sc;h=Math.max(13,box.height/sc);if(a===el.value.length&&chosen.p[1]<a&&/[)\]}]$/.test(el.value)){let rect=ink.firstChild.getBoundingClientRect();x=(rect.right-base.left)/sc;y=(rect.top-base.top)/sc;h=rect.height/sc}else if(a<chosen.p[0]&&info.every(t=>t.p[0]>a)&&a<el.value.length){let rect=ink.firstChild.getBoundingClientRect();x=(rect.left-base.left)/sc;y=(rect.top-base.top)/sc;h=rect.height/sc}}
   if(x>shell.clientWidth-8||x<3){let old=scroll;ink.scrollLeft=Math.max(0,scroll+(x>shell.clientWidth-8?x-shell.clientWidth+12:x-6));x+=old-(ink.scrollLeft||0)}
   caret.style.cssText='left:'+x+'px;top:'+y+'px;height:'+h+'px';caret.hidden=a!==b
  }
@@ -2241,7 +2265,7 @@ function operate(k,physical=false){
  if(k==='up'||k==='down'){let d=k==='up'?-1:1;if(el?.vmove?.(d))return true;if(P.type===0){if(el&&el.id!=='expr')$('#expr')?.focus({preventScroll:true});recall(d);return true}if(el?.tagName==='TEXTAREA'){lineStep(el,d);return true}}
  if(!el)return false;
  if(k==='tab'||k==='backtab'){nextField(el,k==='backtab'||up);return true}
- if(physical&&document.activeElement===el&&(!up||k.length!==1)&&!caps)return false;
+ if(physical&&document.activeElement===el&&(!up||k.length!==1)&&!caps&&!(el.caretAt&&['left','right','del'].includes(k)))return false;
  if(k==='left'||k==='right'){move(el,k==='left'?-1:1,up);return true}if(k==='del'){erase(el);return true}
  let t=({'(-)':'-','−':'-','×':'*','÷':'/','space':' ','EE':'E','x²':'^2','eˣ':'e^(|)','10ˣ':'10^(|)','(':'(|)'})[k]??(k.length===1?physical?k:up!==caps?k.toUpperCase():k.toLowerCase():'');
  if(t){if(up&&k==='÷')t='\\';if(!el.value&&P.type===0&&P.hist.length&&['+','−','×','÷','^','x²'].includes(k))t='ans'+t;insert(t);return true}return false
@@ -2256,7 +2280,8 @@ function keyboard(e){
  if(dialog||!['Z','Y','G','M','T','I','N','O','R','S','L','0','8','2','7','9','3','1','H','F','W','/','=','enter','del','left','right','up','down',"'"].includes(code))return;
  e.preventDefault();if(code==="'")return insert('°');return protect(()=>shortcut(e.shiftKey&&code==='Z'?'Y':code))}
  if(key==='Enter'&&e.target?.tagName==='BUTTON'&&e.target.closest('#actions'))return;
- if(k==='del'&&document.activeElement?.tagName==='INPUT'&&!menus.length&&!ctrl&&!overlay&&!tool)return;
+ if(e.shiftKey&&['ArrowLeft','ArrowRight'].includes(key))return;
+ if(k==='del'&&document.activeElement?.tagName==='INPUT'&&!document.activeElement.caretAt&&!menus.length&&!ctrl&&!overlay&&!tool)return;
  if(key==='Delete'&&!menus.length)return;
  if(hit(k,true))e.preventDefault()
 }
