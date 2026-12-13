@@ -5,7 +5,7 @@
 ## 使用
 
 - 在线使用：**https://zouziheng69-max.github.io/cx-ii-cas-calculator/**
-- 离线使用：下载 `index.html`，双击用浏览器打开。
+- 离线使用：联网打开一次网页版后会自动缓存，之后断网也能打开；手机上可以“添加到主屏幕”。也可以下载 `index.html`，双击用浏览器打开。
 - 手机：用 Safari / Chrome 打开后，选择“添加到主屏幕”。
 
 ## 功能
@@ -29,6 +29,7 @@
 |---|---|
 | `index.html` | 全部代码（界面 + 计算引擎，内嵌 KaTeX） |
 | `app.webmanifest`、`icon-*.png` | 添加到主屏幕用的配置和图标 |
+| `sw.js` | 离线缓存（联网时在后台自动更新） |
 
 ## 声明
 

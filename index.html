@@ -3697,4 +3697,5 @@ function startup(){
  if(P.type===-1&&book.pages.length===1)showHome()
 }
 startup();
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script></body></html>
