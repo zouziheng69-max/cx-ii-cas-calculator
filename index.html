@@ -185,7 +185,9 @@ function frac(x){
  return fmt(x)
 }
 function exact(x){if(arr(x))return '['+x.map(exact).join(', ')+']';let f=frac(x);if(f!==fmt(x)||Number.isInteger(x)||Math.abs(x)<1e-9)return f;
-for(let [z,v] of [[pi,'π'],[Math.sqrt(2),'√(2)'],[Math.sqrt(3),'√(3)'],[Math.sqrt(5),'√(5)'],[Math.sqrt(6),'√(6)'],[Math.sqrt(7),'√(7)'],[Math.E,'e'],[pi*pi,'π^2']]){let t=frac(x/z);if(/^-?\d{1,3}(\/\d{1,3})?$/.test(t)){let [a,b]=t.split('/');return (a==1?'':a==-1?'-':a+'*')+v+(b?'/'+b:'')}}return surd(x)??f}
+for(let [z,v] of [[pi,'π'],[Math.sqrt(2),'√(2)'],[Math.sqrt(3),'√(3)'],[Math.sqrt(5),'√(5)'],[Math.sqrt(6),'√(6)'],[Math.sqrt(7),'√(7)'],[Math.E,'e'],[pi*pi,'π^2']]){let t=frac(x/z);if(/^-?\d{1,3}(\/\d{1,3})?$/.test(t)){let [a,b]=t.split('/');return (a==1?'':a==-1?'-':a+'*')+v+(b?'/'+b:'')}}return surd(x)??surd2(x)??f}
+function surd2(x){if(!isFinite(x)||Math.abs(x)>1e4||Math.abs(x)<1e-6)return null;const R=[2,3,5,6,7,10,11,13,14,15],g=(a,b)=>b?g(b,a%b):Math.abs(a),t=(a,k)=>(a===1?'':a===-1?'-':a+'*')+'√('+k+')';
+ for(let c=1;c<=12;c++)for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){let m=R[i],n=R[j],rm=Math.sqrt(m),rn=Math.sqrt(n);for(let a=-12;a<=12;a++){if(!a)continue;let b=(x*c-a*rm)/rn,B=Math.round(b);if(B&&Math.abs(B)<=12&&Math.abs(b-B)<1e-9&&Math.abs((a*rm+B*rn)/c-x)<1e-11*Math.max(1,Math.abs(x))&&g(g(a,B),c)===1){let num=a>0&&B>0||a<0&&B>0?t(B,n)+(a>0?'+':'')+t(a,m):t(a,m)+(B>0?'+':'')+t(B,n);return c===1?num:'('+num+')/'+c}}}return null}
 function parse(src){
  let str=src.toLowerCase().replace(/\binfinity\b/g,'inf').replaceAll('χ²','chi2').replaceAll('θ','theta').replaceAll('ℯ','e').replaceAll('ᴇ','e').replaceAll('⁻','-').replaceAll('⁄','/').replaceAll('³','^3').replaceAll('π',' pi ').replaceAll('²','^2').replaceAll('√','sqrt').replaceAll('∫','integral').replaceAll('∞','inf').replaceAll('−','-').replace(/[×·]/g,'*').replaceAll('÷','/').replaceAll('{','[').replaceAll('}',']').replace(/\]\s*\[/g,'],[').replace(/\s+/g,' ').trim();
  let t=str.match(/(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?|[a-z_][a-z_0-9]*|:=|\S/g)||[],i=0;
@@ -766,7 +768,7 @@ function wstat(n,x,f){check(x.length===f.length&&f.every(v=>v>=0)&&sum(f)>0);let
  if(n==='median'){let p=x.map((v,i)=>[v,f[i]]).filter(q=>q[1]>0).sort((a,b)=>a[0]-b[0]),at=k=>{let c=0;for(let [v,w] of p){c+=w;if(c>=k-1e-9)return v}return p.at(-1)[0]};return f.every(Number.isInteger)?(at(Math.floor(N/2)+1)+at(Math.floor((N-1)/2)+1))/2:at(N/2)}
  let ss=sum(x.map((v,i)=>f[i]*(v-m)**2)),v=ss/(N-(n==='stdevpop'?0:1));return n==='variance'?v:Math.sqrt(v)}
 function surd(x){if(!isFinite(x)||Math.abs(x)>1e6||Math.abs(x)<1e-6)return null;
- for(let k of [2,3,5,6,7,10,11,13])for(let c=1;c<=12;c++){let r=Math.sqrt(k);for(let b=-12;b<=12;b++){if(!b)continue;let a=x*c-b*r,A=Math.round(a);if(A&&Math.abs(a-A)<1e-10*Math.max(1,Math.abs(x*c))){let g=numeric('gcd',[numeric('gcd',[Math.abs(A),Math.abs(b)]),c]);if(g>1)continue;let s=(b===1?'':b===-1?'-':b+'*')+'√('+k+')',num=b>0?A+'+'+s:A+s;if(A<0&&b>0)num=s+A;return c===1?num:'('+num+')/'+c}}}return null}
+ for(let k of [2,3,5,6,7,10,11,13,14,15,17,19,21,22,23,26,29,30])for(let c=1;c<=12;c++){let r=Math.sqrt(k);for(let b=-12;b<=12;b++){if(!b)continue;let a=x*c-b*r,A=Math.round(a);if(Math.abs(a-A)<1e-10*Math.max(1,Math.abs(x*c))&&(A||Math.abs(x)>1e-9)){let g=numeric('gcd',[numeric('gcd',[Math.abs(A),Math.abs(b)]),c]);if(g>1)continue;let s=(b===1?'':b===-1?'-':b+'*')+'√('+k+')',num=b>0?A+'+'+s:A+s;if(A<0&&b>0)num=s+A;if(!A)return c===1?s:s+'/'+c;return c===1?num:'('+num+')/'+c}}}return null}
 /* ---------- 自适应 Gauss–Kronrod 积分（支持 ±∞ 与端点奇异，发散时报 undef） ---------- */
 const GK=[[0,.209482141084727828012999174891714,.417959183673469387755102040816327],[.207784955007898467600689403773245,.204432940075298892414161999234649,0],[.405845151377397166906606412076961,.190350578064785409913256402421014,.381830050505118944950369775488975],[.586087235467691130294144845693013,.169004726639267902826583426598550,0],[.741531185599394439863864773280788,.140653259715525918745189590510238,.279705391489276667901467771423780],[.864864423359769072789712788640926,.104790010322250183839876322541518,0],[.949107912342758524526189684047851,.063092092629978553290700663189204,.129484966168869693270611432679082],[.991455371120812639206854697526329,.022935322010529224963732008058970,0]];
 function gk(f,a,b){let c=(a+b)/2,h=(b-a)/2,K=0,G=0,A=0;for(let [x,wk,wg] of GK){for(let s of x?[-1,1]:[1]){let v=f(c+s*h*x);if(!Number.isFinite(v))throw {nf:true};K+=wk*v;G+=wg*v;A+=wk*Math.abs(v)}}return [K*h,Math.abs((K-G)*h),A*h]}
@@ -920,6 +922,15 @@ function isolate(L,R,x){let out=[[L,R]],done=[];for(let k=0;k<40&&out.length;k++
   switch(o){case 'neg':nx.push([u,mul(-1,r)]);break;case '+':nx.push(du?[u,sub(r,v)]:[v,sub(r,u)]);break;case '-':nx.push(du?[u,add(r,v)]:[v,sub(u,r)]);break;case '*':nx.push(du?[u,div(r,v)]:[v,div(r,u)]);break;case '/':nx.push(du?[u,mul(r,v)]:[v,div(u,r)]);break;
    case '^':if(du){if(depends(v,x))return null;let k=ev(v);if(k===2||Number.isInteger(k)&&k%2===0){let w=pow(r,div(1,k));nx.push([u,w],[u,mul(-1,w)])}else nx.push([u,pow(r,div(1,v))]);}else nx.push([v,u==='e'?['ln',r]:div(['ln',r],['ln',u])]);break;
    case 'ln':nx.push([u,pow('e',r)]);break;case 'exp':nx.push([u,['ln',r]]);break;case 'log':if(dv)return null;nx.push([u,pow(v??10,r)]);break;case 'sqrt':nx.push([u,pow(r,2)]);break;case 'abs':nx.push([u,r],[u,mul(-1,r)]);break;default:return null}}out=nx}return done}
+function identSolve(eq,x,D){
+ const cls=z=>{let L,R;try{L=ev(eq[1],{[x]:z});R=ev(eq[2],{[x]:z})}catch{return 'U'}if(!Number.isFinite(L)||!Number.isFinite(R))return 'U';return Math.abs(L-R)<=1e-11*Math.max(1,Math.abs(L),Math.abs(R))?'E':'N'};
+ let lo=D&&isFinite(D[0])?D[0]:-20,hi=D&&isFinite(D[1])?D[1]:20,n=401,zs=range(n).map(j=>lo+(hi-lo)*(j+(D?0:.013))/(n-1)),c=zs.map(cls);
+ let first=c.indexOf('E'),last=c.lastIndexOf('E');if(first<0||last-first<6||c.slice(first,last+1).some(q=>q!=='E'))return null;
+ const edge=(a,b)=>{for(let k=0;k<200;k++){let m=(a+b)/2;if(cls(m)==='E')a=m;else b=m}let w=snapNum(a),q=exact(w);if(q===fmt(w)&&Math.abs(w)>1e-9){let r=Math.round(w*1e6)/1e6;w=r}return [w,cls(w)==='E']};
+ let left=first>0?edge(zs[first],zs[first-1]):D&&isFinite(D[0])?[D[0],!D[2]]:null,right=last<n-1?edge(zs[last],zs[last+1]):D&&isFinite(D[1])?[D[1],!D[3]]:null;
+ if(!left&&!right)return '所有实数';const v=w=>exact(snapNum(w)).replace(/\*/g,''),op=b=>b?'≤':'<',opg=b=>b?'≥':'>';
+ if(left&&right)return v(left[0])+' '+op(left[1])+' '+x+' '+op(right[1])+' '+v(right[0]);
+ return left?x+' '+opg(left[1])+' '+v(left[0]):x+' '+op(right[1])+' '+v(right[0])}
 function solveAll(n,eq,x,approx,dom){
  if(typeof x!=='string')err('请指定未知数，如 solve(方程,x)');
  let rel=arr(eq)&&['<','>','≤','≥'].includes(eq[0])?eq[0]:null,f=arr(eq)&&['=','<','>','≤','≥'].includes(eq[0])?sub(eq[1],eq[2]):eq,fv=freeVars(f);fv.delete(x);
@@ -936,6 +947,7 @@ function solveAll(n,eq,x,approx,dom){
   let iso=isolate(eq[0]==='='?eq[1]:f,eq[0]==='='?eq[2]:0,x);
   if(iso&&iso.length){let good=iso.filter(r=>checkSol(f,x,r));if(good.length)return {result:good.map(r=>x+' = '+niceStr(r,x)).join(' or '),mode:'='}}
   err('暂不能符号求解该方程，请给参数赋值后再解')}
+ if(!rel&&arr(eq)&&eq[0]==='='){let r=identSolve(eq,x,D);if(r)return {result:r,mode:'='}}
  let g=gfun(f,x),c=null;try{c=poly(f,x);while(c.length&&Math.abs(c.at(-1))<1e-14)c.pop()}catch{}
  let note='',lo=-Infinity,hi=Infinity;
  if(D){lo=D[0];hi=D[1]}else if(!c&&trigIn(f)){lo=0;hi=S.deg?360:2*pi;note='  （0≤'+x+'≤'+(S.deg?'360':'2π')+'，其他区间请用 | 限定）'}
@@ -1037,6 +1049,48 @@ function deSolve(eqs,x,y){let [l,r]=topSplit(eqs,'=');check(r!==undefined);const
  let M=primitive(mul(-1,A),x),mu=pow('e',M),I=primitive(mul(mu,B),x);return y+' = '+niceStr(div(add(I,'c1'),mu),x)}
 /* ---------- 新入口 ---------- */
 function calc(raw,approx=false){S.memo=new Map();let r;try{r=calcX(raw,approx)}catch(e){if(e instanceof RangeError)err('运算过于复杂');throw e}finally{S.memo=null;S.domain=null}return r}
+
+/* ---------- 精确模式下的符号常数（ln(2)、sin(1)、e^2、π/4+1 …） ---------- */
+const SYMOPS=['+','-','*','/','^','neg','sqrt','root','ln','log','exp','abs','sin','cos','tan','sec','csc','cot','asin','acos','atan','sinh','cosh','tanh'];
+function isConstT(t){if(typeof t==='number')return Number.isFinite(t);if(t==='pi'||t==='e')return true;if(t==='ans')return typeof S.ans==='number';if(typeof t==='string')return has(S.vars,t)&&typeof S.vars[t]==='number';return arr(t)&&SYMOPS.includes(t[0])&&t.length>1&&t.slice(1).every(isConstT)}
+function ratQ(v){let f=frac(v);if(!/^-?\d+(\/\d+)?$/.test(f))return null;let [p,q]=f.split('/').map(Number);q=q||1;return Math.abs(p)<1e9&&q<1e6?[p,q]:null}
+function perfPow(N){for(let k=30;k>=2;k--){let r=Math.round(N**(1/k));for(let c of [r-1,r,r+1])if(c>1&&c**k===N)return [c,k]}return [N,1]}
+function lnSym(f,q){let [p,d]=q;if(p<=0)return null;if(p===1&&d===1)return 0;if(p===1){let [r,k]=perfPow(d);return ['neg',k>1?['*',k,[f,r]]:[f,r]]}if(d===1){let [r,k]=perfPow(p);return k>1?['*',k,[f,r]]:[f,p]}return [f,['/',p,d]]}
+function powSym(b,p,d){if(d===1||!Number.isInteger(b)||b<2||b>1e6||p<=0)return null;let q=Math.floor(p/d),r=p-q*d,out=b**q,inner=b**r;if(!Number.isSafeInteger(inner)||!Number.isSafeInteger(out))return null;let k=1;for(let c=2;c**d<=inner;c++)while(inner%(c**d)===0){inner/=c**d;k*=c}let co=out*k;if(inner===1)return co;let [sb,j]=perfPow(inner),g=(x,y)=>y?g(y,x%y):x,G=g(j,d),base=['^',sb,['/',j/G,d/G]];return co===1?base:['*',co,base]}
+function niceNode(v){let ex=exact(v);if(ex===fmt(v)&&!Number.isInteger(v))return null;try{return parse(ex.replace(/√/g,'sqrt').replace(/π/g,'pi'))}catch{return null}}
+function symC(t){
+ if(typeof t==='number'||t==='pi'||t==='e')return t;if(typeof t==='string'){if(t==='ans'&&S.ansSym&&S.ansSym[1]===S.ans)return parse(S.ansSym[0].replace(/√/g,'sqrt').replace(/π/g,'pi'));let sv=S.symVars?.[t];if(sv&&sv[1]===S.vars[t])return parse(sv[0].replace(/√/g,'sqrt').replace(/π/g,'pi'));return t==='ans'?S.ans:S.vars[t]}
+ if(depFree(t)){let q=ratQ(ev(t));if(q)return q[1]===1?q[0]:['/',q[0],q[1]]}
+ let [o,...xs]=t,a=xs.map(symC),node=[o,...a],v=ev(node);if(!Number.isFinite(v))err('结果未定义或超出实数范围');
+ if(['+','-','*','/','neg'].includes(o))return node;
+ let nice=niceNode(v);if(nice!==null)return nice;
+ if(o==='^'){let [b,e]=a;if(typeof b==='number'||depFree(b)){let bv=ev(b),ev2=depFree(e)?ev(e):NaN,q=Number.isFinite(ev2)?ratQ(ev2):null;if(q&&Number.isInteger(bv)){let r=powSym(bv,q[0],q[1]);if(r!==null)return r}}return node}
+ if((o==='ln'||o==='log'&&a.length===1)&&depFree(a[0])){let q=ratQ(ev(a[0]));if(q){let r=lnSym(o,q);if(r!==null)return r}}
+ if(o==='exp')return ['^','e',a[0]];
+ return node}
+function lnCombine(R){if(R.d.size!==1||mono(R.d)?.c!==1||Object.keys(mono(R.d).m).length)return null;let Q=[1,1],n=0,fn=null,D=1,g=(a,b)=>b?g(b,a%b):Math.abs(a),ts=[];
+ for(let {c,m} of R.n.values()){let ks=Object.keys(m);if(ks.length!==1||m[ks[0]]!==1)return null;let A=ATOM[ks[0]];if(!arr(A)||!['ln','log'].includes(A[0])||A.length!==2||fn&&fn!==A[0]||!depFree(A[1]))return null;fn=A[0];let q=ratQ(ev(A[1])),cq=ratQ(c);if(!q||!cq)return null;D=D*cq[1]/g(D,cq[1]);ts.push([cq,q])}
+ if(ts.length<2||D>12)return null;
+ for(let [[p,d],q] of ts){let k=p*D/d,a=Math.abs(k),pw=[q[0]**a,q[1]**a];if(k<0)pw.reverse();Q=[Q[0]*pw[0],Q[1]*pw[1]];if(!Number.isSafeInteger(Q[0])||!Number.isSafeInteger(Q[1]))return null}
+ let G=g(Q[0],Q[1]),L=lnSym(fn,[Q[0]/G,Q[1]/G]);return L===null?null:D===1?L:['/',L,D]}
+function symConst(t,v){
+ let u=symC(t);MAINV='x';let R=ratOf(u),c=lnCombine(R);if(c!==null)R=ratOf(c);
+ let out=pretty(ratStr(R)).replace(/\bsqrt\(/g,'√(').replace(/\bexp\(/g,'e^(');
+ let w;try{w=ev(parse(out.replace(/√/g,'sqrt').replace(/π/g,'pi')))}catch{return null}
+ if(!Number.isFinite(w)||Math.abs(w-v)>1e-9*Math.max(1,Math.abs(v)))return null;
+ if(/\d\.\d|\dE-?\d/i.test(out))return null;{let m=out.match(/^-([^+\-]+)\+(\d+(?:\/\d+)?)$/);if(m)out=m[2]+'-'+m[1]}return out}
+
+function substT(t,x,v){return t===x?v:arr(t)?t.map((q,i)=>i?substT(q,x,v):q):t}
+function recogConst(v,tol){if(!Number.isFinite(v))return null;let w=snapNum(v),e=exact(w);if(e!==fmt(w)||ratQ(w))return e;
+ for(let [z,n] of [[Math.sqrt(pi),'√(π)'],[Math.sqrt(2*pi),'√(2*π)'],[pi*pi,'π^2'],[pi*Math.SQRT2,'√(2)*π']]){let q=v/z;for(let d=1;d<=12;d++){let p=Math.round(q*d);if(p&&Math.abs(p)<=48&&Math.abs(q-p/d)*z<tol){let g=(a,b)=>b?g(b,a%b):Math.abs(a),G=g(p,d);p/=G;d/=G;return (p===1?'':p===-1?'-':p+'*')+n+(d>1?'/'+d:'')}}}
+ return logExact(v,tol)}
+function symSolve(eq,x,res,dom){if(!arr(eq)||eq[0]!=='=')return null;if(/[^\sx-z=.\d\-Eor]/i.test(res.replace(new RegExp(x,'g'),'')))return null;
+ let nums=[...res.matchAll(/=\s*(-?\d[\d.]*(?:E-?\d+)?)/g)].map(m=>+m[1].replace('E','e'));if(!nums.length)return null;
+ let iso;try{iso=isolate(eq[1],eq[2],x)}catch{return null}if(!iso?.length)return null;let f=sub(eq[1],eq[2]),outs=[];
+ for(let r of iso){if(!isConstT(r))continue;let v;try{v=ev(r)}catch{continue}if(!Number.isFinite(v)||dom&&!inDom(v,dom))continue;try{if(!checkSol(f,x,r))continue}catch{continue}
+  let w=snapNum(v),e=exact(w),sym=e!==fmt(w)?e:null;if(!sym)try{sym=symConst(r,v)}catch{}if(!sym)return null;outs.push([v,sym])}
+ let tl=Math.max(1e-8,3*10**(1-(S.digits||12))),used=nums.map(n=>outs.find(([v])=>Math.abs(v-n)<tl*Math.max(1,Math.abs(n))));if(new Set(used).size!==used.length)return null;if(used.some(u=>!u))return null;
+ return used.map(u=>x+' = '+u[1]).join(' or ')}
 function splitArgs(s){return topSplit(s,',').map(q=>q.trim())}
 function calcX(raw,approx){
  let s=raw.trim().replace(/>=/g,'≥').replace(/<=/g,'≤').replace(/!=/g,'≠').replace(/\s+and\s+/gi,' and ');
@@ -1059,6 +1113,7 @@ function calcX(raw,approx){
  let m=s.match(/^(solve|csolve|nsolve)\s*\((.*)\)$/is);
  if(m){let a=splitArgs(m[2]);if(a.length>=2&&topSplit(a[0],' and ').length>1){a[0]='{'+topSplit(a[0],' and ').join(',')+'}';s=m[1]+'('+a.join(',')+')'}}
  m=s.match(/^desolve\s*\((.*)\)$/is);if(m){let a=splitArgs(m[1]);check(a.length===3);return done(pretty(deSolve(a[0],a[1].toLowerCase(),a[2].toLowerCase())))}
+ {let q=s.match(/^int\s*\((.*)\)$/is);if(q&&splitArgs(q[1]).length===1){let r=calcX('floor('+q[1]+')',approx);r.raw=raw;return r}}
  let t;try{t=parse(s)}catch(e){return calc0(s,approx)}
  let [n,a,b,c,d]=arr(t)?t:[];
  if(!book.cas)return calc0(s,approx);
@@ -1069,7 +1124,7 @@ function calcX(raw,approx){
  if(n==='tcollect')err('暂不支持 tCollect');
  if(n==='solve'||n==='zeros'){if(a?.[0]==='list'){let vars=b?.[0]==='list'?b.slice(1):[b];let lin=true;try{return calc0(s,approx)}catch(e){if(!/一次方程/.test(e.message))throw e;lin=false}return done(...Object.values(nlSystem(a.slice(1),vars,approx)))}
   if(n==='solve'&&!S.domain){let f=a?.[0]==='='?sub(a[1],a[2]):a;let poly1=false;try{poly(f,b??'x');poly1=true}catch{}if(poly1&&!(arr(a)&&['<','>','≤','≥'].includes(a[0])))return calc0(s,approx)}
-  let r=solveAll(n,a,b??'x',approx,S.domain);return done(r.result,r.mode)}
+  let r=solveAll(n,a,b??'x',approx,S.domain);if(!approx&&r.mode==='≈'&&!/\d\.\d|\.\d/.test(s)){let sy=null;try{sy=symSolve(a,b??'x',r.result,S.domain?.[b??'x'])}catch{}if(sy)return done(sy,'=')}return done(r.result,r.mode)}
  if(n==='nsolve'&&S.domain&&typeof b==='string'&&S.domain[b]){let [lo,hi]=S.domain[b];return calc0('nSolve('+show(a)+','+b+','+lo+','+hi+')',approx)}
  if(n==='csolve'||n==='czeros'||n==='cpolyroots'){let x=b??'x',f=a?.[0]==='='?sub(a[1],a[2]):a,co;try{co=a?.[0]==='list'?ev(a).reverse():poly(f,x)}catch{}
   if(co&&co.length>3){let rs=cRoots(co),ap=approx;return n==='csolve'?done(rs.map(z=>x+' = '+cStr(z,ap)).join(' or ')):done('['+rs.map(z=>cStr(z,ap)).join(', ')+']')}
@@ -1081,8 +1136,13 @@ function calcX(raw,approx){
  if(n==='impdif'){let f=a[0]==='='?sub(a[1],a[2]):a;return done(niceStr(div(mul(-1,derive(f,b)),derive(f,c)),b))}
  if(['diff','d','derivative'].includes(n)&&t.length<=4){let x=b||'x';check(typeof x==='string');let k=c===undefined?1:ev(c);check(k>=1&&k<=5&&Number.isInteger(k));let u=a;budget=0;while(k--)u=derive(u,x);try{return done(polynomial(poly(u,x),x))}catch{}return done(niceStr(u,x))}
  if((n==='integral'||n==='int')&&c===undefined){let x=b||'x';budget=0;return done(niceStr(primitive(a,x),x)+'+C')}
- if((n==='integral'||n==='int')&&c!=null&&!approx){budget=0;let F;try{F=primitive(a,b)}catch{}if(F){let lo=ev(c),hi=ev(d);if(isFinite(lo)&&isFinite(hi)){let v=ev(F,{[b]:hi})-ev(F,{[b]:lo}),nv=ev(t);if(Number.isFinite(v)&&Math.abs(v-nv)<1e-8*Math.max(1,Math.abs(v))){let e=exact(snapNum(v));if(e!==fmt(v)){S.ans=v;return done(e,'=',fmt(v))}}}}}
+ if((n==='integral'||n==='int')&&c!=null&&!approx){budget=0;let F;try{F=primitive(a,b)}catch{}if(F){let lo=ev(c),hi=ev(d);if(isFinite(lo)&&isFinite(hi)){let v=ev(F,{[b]:hi})-ev(F,{[b]:lo}),nv=ev(t);if(Number.isFinite(v)&&Math.abs(v-nv)<1e-8*Math.max(1,Math.abs(v))){let e=exact(snapNum(v));if(e!==fmt(v)){S.ans=v;return done(e,'=',fmt(v))}if(!/\d\.\d|\.\d/.test(s)){let sy=null;try{sy=symConst(['-',substT(F,b,d),substT(F,b,c)],v)}catch{}if(sy&&sy!==fmt(v)){S.ans=v;return done(sy,'=',fmt(v))}}}}}
+  if(!/\d\.\d|\.\d/.test(s)){let r=calc0(s,approx);if(r.mode==='≈'&&typeof S.ans==='number'){let w=S.ans,rc=recogConst(w,1e-10*Math.max(1,Math.abs(w)));if(rc&&(rc!==fmt(w)||ratQ(w))){r.result=rc;r.decimal=rc!==fmt(w)?fmt(w):'';r.mode='='}}return r}}
  }catch(e){if(e instanceof RangeError)throw e;throw e}
+ if(!approx&&book.cas&&!/\d\.\d|\.\d|\dE/i.test(s)&&(arr(t)||typeof t==='string')&&isConstT(t)){
+  let v;try{v=ev(t)}catch{v=NaN}
+  if(typeof v==='number'&&Number.isFinite(v)&&exact(v)===fmt(v)&&!ratQ(v)){let sym=null;try{sym=symConst(t,v)}catch{}if(sym&&sym!==fmt(v)){S.ans=v;S.ansSym=[sym,v];return done(sym,'=',fmt(v))}}}
+ if(!approx&&book.cas&&arr(t)&&t[0]===':='&&typeof t[1]==='string'&&arr(t[2])&&isConstT(t[2])&&!/\d\.\d|\.\d|\dE/i.test(s)){let r=calc0(s,approx),v=S.vars[t[1]];if(typeof v==='number'&&Number.isFinite(v)&&exact(v)===fmt(v)&&!ratQ(v)){let sym=null;try{sym=symConst(t[2],v)}catch{}if(sym&&sym!==fmt(v)){S.symVars={...S.symVars,[t[1]]:[sym,v]};S.ansSym=[sym,S.ans];r.result=sym;r.decimal=fmt(v)}}return r}
  return calc0(s,approx)}
 
 function calc0(raw,approx=false){
@@ -1486,7 +1546,7 @@ function texExpression(raw,map=null){
    if(n==='sqrt')return '\\sqrt{'+u+'}';if(n==='root')return '\\sqrt['+x+']{'+u+'}';
    if(n==='dms')return u+'^\\circ '+x+'^\\prime '+l+'^{\\prime\\prime}';if(n==='piecewise')return '\\begin{cases}'+v.flatMap((z,i)=>i%2?[]:[z+(v[i+1]?' & '+v[i+1]:'')]).join(' \\\\ ')+'\\end{cases}';if(n==='abs')return '\\left|'+u+'\\right|';
    if(n==='diff'||n==='d'||n==='derivative'||n==='nderiv'){let order=l&&n!=='nderiv'?'^{'+l+'}':'';return '\\frac{'+sign('\\mathrm{d}')+order+'}{\\mathrm{d}'+(x||'x')+order+'}\\left('+u+'\\right)'+(n==='nderiv'?'\\big|_{'+x+'='+l+'}':'')}
-   if(n==='int'||n==='integral'||n==='nintegral')return sign('\\int')+(l?'_{'+l+'}^{'+(r||'\\square')+'}':'')+'\\,'+u+dx(x||'x');
+   if(n==='int'&&v.length>1||n==='integral'||n==='nintegral')return sign('\\int')+(l?'_{'+l+'}^{'+(r||'\\square')+'}':'')+'\\,'+u+dx(x||'x');
    if((n==='sum'||n==='product')&&x)return (n==='sum'?'\\sum':'\\prod')+'_{'+x+'='+l+'}^{'+r+'}'+u;
    if(n==='limit')return '\\lim_{'+x+'\\to '+l+'}'+u;
    if(n==='log'&&x)return '\\log_{'+x+'}\\left('+u+'\\right)';
