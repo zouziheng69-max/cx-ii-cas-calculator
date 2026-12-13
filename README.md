@@ -4,7 +4,8 @@
 
 ## 使用
 
-- 在线：打开 `index.html` 即可（直接双击，或用任意静态托管，如 GitHub Pages）。
+- 在线使用：**https://zouziheng69-max.github.io/cx-ii-cas-calculator/**
+- 离线使用：下载 `index.html`，双击用浏览器打开。
 - 手机：用 Safari / Chrome 打开后，选择“添加到主屏幕”。
 
 ## 功能
