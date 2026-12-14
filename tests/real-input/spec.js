@@ -219,6 +219,100 @@ tests['15L'] = async t => { const r = rec('15L', '侧栏点“Large Screen”切
   await t.at(b[0], b[1]); await sleep(200);
   return r.done(true, cls1 || '（无 class）'); };
 
+/* 表格里的统计计算：与真机照片和 TI 参考手册对照 */
+tests['ST'] = async t => {
+  const r = rec('统计-表格', 'home → 1 新建 → 4 表格 → 输入 x、y 两列 → menu → Statistics → Stat Calculations → Two-Variable Statistics → Y List 用 ▸ 选 y → OK；再做 Linear Regression (mx+b) 覆盖；改数据看联动', '结果写在 C、D 两列，数值与真机一致；覆盖前提示 Data Loss');
+  await fresh(t.p, URL_); t.keys = null;
+  const onHome = await t.p.read(`!!document.querySelector('.homeGrid button')?.offsetParent`); if (!onHome) await t.press('home');
+  await t.press('1'); await sleep(250); await t.clickText(/Add Lists & Spreadsheet/); await sleep(300); t.keys = null;
+  /* 像人一样：单元格不在视野里就在表格上滑动，看得到了再点 */
+  const cell = async (rr, cc) => {
+    for (let k = 0; k < 20; k++) {
+      const q = await t.p.read(`(()=>{const e=document.getElementById('cell_${rr}_${cc}');if(!e)return null;const b=e.getBoundingClientRect(),s=e.closest('.scroll'),a=s.getBoundingClientRect(),th=document.querySelector('#sheet thead').getBoundingClientRect(),top=${rr}<0?a.top:th.bottom;return {x:b.left+b.width/2,y:b.top+b.height/2,ok:b.top>=top-1&&b.bottom<=a.bottom+1&&b.left>=a.left-1&&b.right<=a.right+1,dy:b.top<top-1?-1:b.bottom>a.bottom+1?1:0,dx:b.left<a.left-1?-1:b.right>a.right+1?1:0,cx:a.left+a.width/2,cy:(th.bottom+a.bottom)/2}})()`);
+      if (!q) throw Error('no cell ' + rr + ',' + cc);
+      if (q.ok) { await t.at(q.x, q.y); await sleep(60); return; }
+      if (t.p.touch) await t.p.drag(q.cx, q.cy, q.cx - q.dx * 80, q.cy - q.dy * 80, 6); else await t.p.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: q.cx, y: q.cy, deltaX: q.dx * 100, deltaY: q.dy * 100 });
+      await sleep(250);
+    }
+    throw Error('滑动后仍看不到单元格 ' + rr + ',' + cc);
+  };
+  const val = (rr, cc) => t.p.read(`document.getElementById('cell_${rr}_${cc}')?.value??null`);
+  const rowXY = async row => {
+    for (let k = 0; k < 12; k++) {
+      const q = await t.p.read(`(()=>{const e=document.querySelector('#panel [data-row="${row}"]'),b=e.getBoundingClientRect(),box=document.querySelector('#box')||document.querySelector('#panel');let a=box.getBoundingClientRect();const act=document.querySelector('#actions');const bottom=act?Math.min(a.bottom,act.getBoundingClientRect().top):a.bottom;return {x:b.left+b.width/2,y:b.top+b.height/2,ok:b.top>=a.top&&b.bottom<=bottom,cx:a.left+a.width/2,cy:(a.top+bottom)/2}})()`);
+      if (q.ok) return [q.x, q.y];
+      if (t.p.touch) await t.p.drag(q.cx, q.cy + 60, q.cx, q.cy - 60, 6); else await t.p.wheel(q.cx, q.cy, 120);
+    }
+    throw Error('滚动后仍看不到第 ' + row + ' 栏');
+  };
+  const X = [2, 5, 13, 24, 33, 37, 42], Y = [10, 16, 30, 59, 76, 79, 82];
+  await cell(-1, 0); await t.press('X enter'); await cell(-1, 1); await t.press('Y enter');
+  await cell(0, 0); for (const v of X) await t.press(String(v).split('').join(' ') + ' enter');
+  await cell(0, 1); for (const v of Y) await t.press(String(v).split('').join(' ') + ' enter');
+  r.check('数据已输入', (await val(6, 0)) === '42' && (await val(6, 1)) === '82', `${await val(6, 0)} ${await val(6, 1)}`);
+  await cell(0, 0);
+  const openStat = async re => { await t.press('menu'); await t.clickText(/Statistics/); await t.clickText(/Stat Calculations/); await t.clickText(re); await sleep(200); };
+  await openStat(/Two-Variable Statistics/);
+  const dlg = () => t.p.read(`(()=>{const p=document.querySelector('#panel');return {title:document.querySelector('#heading')?.textContent,rows:[...p.querySelectorAll('.dialogRow')].map(r=>[r.querySelector('span').textContent.trim(),(r.querySelector('input,select')||{}).value]),combos:p.querySelectorAll('.combo').length,desc:p.querySelector('p')?.textContent||''}})()`);
+  let d = await dlg(); r.check('对话框标题', d.title === 'Two-Variable Statistics', d.title);
+  r.check('对话框栏位与真机一致', JSON.stringify(d.rows.map(x => x[0])) === JSON.stringify(['X List:', 'Y List:', 'Frequency List:', 'Category List:', 'Include Categories:', '1st Result Column:']), JSON.stringify(d.rows));
+  r.check('默认值：X=\'x，Y 空，频数 1，第一结果列 c[]', d.rows[0][1] === "'x" && d.rows[1][1] === '' && d.rows[2][1] === '1' && d.rows[5][1] === 'c[]', JSON.stringify(d.rows.map(x => x[1])));
+  r.check('X/Y/频数/类别是可下拉的', d.combos === 4, d.combos);
+  const pick = async (row, text) => { await rowXY(row); const b = await t.p.read(`(()=>{const e=document.querySelector('#panel [data-row="${row}"]').closest('.combo').querySelector('button').getBoundingClientRect();return [e.left+e.width/2,e.top+e.height/2]})()`); await t.at(b[0], b[1]); await sleep(120); await t.clickText(new RegExp('^' + text + '$'), '#panel .comboList button'); };
+  await pick(1, "'y"); d = await dlg(); r.check('▸ 下拉选 \'y', d.rows[1][1] === "'y", d.rows[1][1]);
+  await t.clickText(/^OK$/, '#actions button, #panel button, button'); await sleep(250);
+  const col = async cc => { const out = []; for (let k = 0; k < 26; k++) out.push(await val(k, cc)); return out; };
+  let C = await col(2), D = await col(3), F = await t.p.read(`document.getElementById('cell_f_3')?.value`);
+  const want = ['Title', 'x̄', 'Σx', 'Σx²', 'sx := sₙ₋₁x', 'σx := σₙx', 'n', 'ȳ', 'Σy', 'Σy²', 'sy := sₙ₋₁y', 'σy := σₙy', 'Σxy', 'r', 'MinX', 'Q₁X', 'MedianX', 'Q₃X', 'MaxX', 'MinY', 'Q₁Y', 'MedianY', 'Q₃Y', 'MaxY', 'Σ(x-x̄)²', 'Σ(y-ȳ)²'];
+  r.check('C 列名称（参考手册 TwoVar 输出表的顺序）', JSON.stringify(C) === JSON.stringify(want), JSON.stringify(C));
+  r.check('D 列与真机照片一致', D[0] === 'Two-Variable Statistics' && D[1] === '22.2857' && D[2] === '156' && D[3] === '4996' && D[4] === '15.9135' && D[5] === '14.733' && D[6] === '7', JSON.stringify(D.slice(0, 7)));
+  r.check('公式格', /^=TwoVar\('x,'y,1\): CopyVar Stat\., Stat1\.$/.test(F || ''), F);
+  r.check('没有多余的确认页或结果弹窗', !(await t.p.read(`!!document.querySelector('#panel')?.offsetParent&&!document.querySelector('#cover').hidden`)));
+  await t.p.shot(SHOT('ST-twovar'));
+  /* 线性回归覆盖同一位置 */
+  await cell(0, 0); await openStat(/Linear Regression \(mx\+b\)/);
+  d = await dlg(); r.check('回归对话框栏位', JSON.stringify(d.rows.map(x => x[0])) === JSON.stringify(['X List:', 'Y List:', 'Save RegEqn to:', 'Frequency List:', 'Category List:', 'Include Categories:', '1st Result Column:']), JSON.stringify(d.rows.map(x => x[0])));
+  r.check('第一结果列默认是下一个空列 e[]', d.rows[6][1] === 'e[]', d.rows[6][1]);
+  await pick(1, "'y");
+  const res = await rowXY(6); await t.at(res[0], res[1]);
+  for (let k = 0; k < 4; k++) await t.press('del'); await t.press('C ctrl ('); 
+  d = await dlg(); r.check('第一结果列改成 c[]', d.rows[6][1].toLowerCase() === 'c[]', d.rows[6][1]);
+  await t.clickText(/^OK$/, '#actions button, #panel button, button'); await sleep(250);
+  d = await dlg(); r.check('目标列已有结果 → Data Loss 提示', d.title === 'Data Loss' && /overwrite data in the current column/.test(d.desc), d.title + ' / ' + d.desc);
+  await t.clickText(/^Cancel$/, '#actions button, button'); await sleep(150);
+  C = await col(2); r.check('取消后不改动', C[0] === 'Title' && C[1] === 'x̄', C.slice(0, 2).join(','));
+  await cell(0, 0); await openStat(/Linear Regression \(mx\+b\)/); await pick(1, "'y");
+  const res2 = await rowXY(6); await t.at(res2[0], res2[1]);
+  for (let k = 0; k < 4; k++) await t.press('del'); await t.press('C ctrl (');
+  await t.clickText(/^OK$/, '#actions button, #panel button, button'); await sleep(200); await t.clickText(/^OK$/, '#actions button, button'); await sleep(250);
+  C = await col(2); D = await col(3); F = await t.p.read(`document.getElementById('cell_f_3')?.value`);
+  r.check('覆盖后 C 列（参考手册 LinRegMx 输出表）', JSON.stringify(C.slice(0, 7)) === JSON.stringify(['Title', 'RegEqn', 'm', 'b', 'r²', 'r', 'Resid']) && !C[7], JSON.stringify(C.slice(0, 9)));
+  r.check('覆盖后 D 列与截图一致', D[0] === 'Linear Regression (mx+b)' && D[1] === 'm*x+b' && D[2] === '1.93259' && D[3] === '7.21662' && D[4] === '0.982254' && D[5] === '0.991088' && /^\{/.test(D[6] || ''), JSON.stringify(D.slice(0, 7)));
+  r.check('公式格', /^=LinRegMx\('x,'y,1\): CopyVar Stat\., Stat2\.$/.test(F || ''), F);
+  r.check('旧的双变量结果没有残留', !C[8] && !D[8], `${C[8]} ${D[8]}`);
+  r.check('方程存到 f1', /1\.93259|1\.932/.test(await t.p.read('S.funcs[0]||""')), await t.p.read('S.funcs[0]||""'));
+  await t.p.shot(SHOT('ST-linreg'));
+  /* 改数据：结果联动 */
+  await cell(0, 1); await t.press('del del 1 2 enter'); await sleep(150);
+  D = await col(3); r.check('改 B1 为 12 后结果自动更新', D[2] !== '1.93259' && D[2] !== '', D.slice(2, 4).join(','));
+  return r.done(true, 'C/D 两列：' + C.slice(0, 6).join(' | '));
+};
+
+tests['STc'] = async t => {
+  const r = rec('统计-计算器', 'Calculate → menu → Statistics → Stat Calculations → Two-Variable Statistics（X、Y 用 {…} 列表）→ OK → enter', '结果表含标题和参考手册列出的 25 项');
+  await newPage(t, 'A');
+  await t.p.type('xs:={2,5,13,24,33,37,42}'); await t.p.key('Enter'); await t.p.type('ys:={10,16,30,59,76,79,82}'); await t.p.key('Enter');
+  await t.press('menu'); await t.clickText(/Statistics/); await t.clickText(/Stat Calculations/); await t.clickText(/Two-Variable Statistics/); await sleep(200);
+  const inputs = await t.p.read(`[...document.querySelectorAll('#panel [data-row]')].map(e=>{const q=e.getBoundingClientRect();return [q.left+q.width/2,q.top+q.height/2]})`);
+  for (const [k, txt] of [[0, 'xs'], [1, 'ys']]) { await t.p.click(inputs[k][0], inputs[k][1]); await t.p.key('Backspace'); for (let z = 0; z < 6; z++) await t.p.key('Backspace'); await t.p.type(txt); }
+  await t.clickText(/^OK$/, '#actions button, button'); await sleep(200);
+  const f = await t.field(); r.check('命令写入输入行（TI 语法）', f.value === 'TwoVar xs,ys,1', f.value);
+  await t.press('enter'); await sleep(250);
+  const rows = await t.p.read(`[...document.querySelectorAll('#panel table.report tr')].map(tr=>tr.children[0].textContent.trim())`);
+  r.check('结果表 26 行（标题 + 25 项）', rows.length === 26 && rows[0] === 'Title' && rows[25] === 'Σ(y-ȳ)²', JSON.stringify(rows));
+  return r.done(true, rows.length + ' 行');
+};
+
 /* 六、数值表交叉验证 */
 tests['T6'] = async t => { const r = rec('六', '键入 7 个函数 → enter → 菜单 Table → Split-screen Table，看 x=2', '5, 8, 8388608, 0.25, 16, 32, 5/3'); await newPage(t, 'B');
   const fs_ = [['X x² + 1', 5], ['X ^ 2 + 1', 8], ['X ^ 2 3', 8388608], ['X ^ (-) 2', 0.25], ['X ^ X x²', 16], ['X ^ 2 X + 1', 32], ['( X x² + 1 ) ÷ ( X + 1 )', 5 / 3]];

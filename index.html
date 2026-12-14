@@ -37,7 +37,7 @@ body:not(.whole) #workspace.focused,body:not(.whole) #device.focused{outline:2px
 #panel{padding:.7em}.dialogRow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:.5em;align-items:center;padding:.21em 0}.dialogRow input,.dialogRow select{width:100%;font:inherit;min-width:0;background:#fff}.dialogRow input:focus{background:#fffde1}#actions{display:flex;justify-content:flex-end;padding-top:.5em;gap:.55em;margin-top:.5em;border-top:1px solid #cbcccd}#panel button{border-radius:3px;background:linear-gradient(white,#ddd);border:1px solid #979ca0;padding:.22em .8em;min-width:3.8em}#panel button:hover,#panel button.sel{background:#0074c4;color:#fff}#panel .ok{border-color:#0272c4;box-shadow:0 0 0 1px #0272c4}.palette{display:grid;gap:3px}#panel .palette button{min-width:0;padding:.38em .2em;font:1.04em Georgia,serif}
 #panel p{font-size:.84em;line-height:1.49;margin:8px 0}#panel h4{margin:.5em 0}#panel .catalogList{height:32cqh;overflow:auto;border:1px solid #8e969a;background:white}#panel .catalogList button{width:100%;text-align:left;border:0;background:white;border-radius:0}#panel .catalogList button:hover,#panel .catalogList button.sel{background:#0072bf;color:white}
 .homeGrid{display:grid;grid-template-columns:41% 59%;grid-template-rows:1fr auto;font-size:clamp(17px,2.8cqw,31px);background:linear-gradient(#f9f9f9,#e7e9e9);height:100%;overflow:auto}.homeGrid>div{padding:3% 5%;border-right:1px solid #afb6b9}.homeGrid h3{font-size:1.05em;font-weight:500;margin:.2em 0 .5em;color:#333b40}.homeGrid button{display:flex;gap:.55em;width:100%;padding:.35em .55em;text-align:left;align-items:center}.homeGrid .apps{grid-column:1/3;border-top:1px solid #a8b2b6;padding:1.25% 3% 2%}.apps .flex button{flex-direction:column;font-size:.62em;padding:7px 3px;white-space:normal;text-align:center;min-width:0}.apps svg{width:2.3em;height:2.3em}.homeGrid button.sel,.homeGrid button:hover{background:#0774bd;color:white}.homeGrid svg{width:1.2em;height:1.2em}
-#plot{position:relative;flex:1;min-height:0;min-width:0;overflow:hidden;background:white}#plane,#chart{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}#graphRow{display:flex;min-height:0;flex:1}.entryLine{display:flex;align-items:center;gap:7px;border-bottom:1px solid #838b91;padding:1px 4px;background:#ededed}.entryLine input{width:0;flex:1;border:1px solid #9da4aa;padding:3px 6px}.entryLine button{font-size:17px}.entryLine b{font:italic clamp(19px,2.55cqw,27px) Georgia}.entryLine .stack{display:flex;flex-direction:column;line-height:1;gap:1px}.entryLine .stack button{padding:0 5px;font-size:12px}#fnLabels{position:absolute;inset:0;pointer-events:none;overflow:hidden}#fnLabels .fl{position:absolute;white-space:nowrap;line-height:1.1;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff}#fnLabels .fl math{font-size:1em}#traceMsg{position:absolute;left:7px;top:7px;background:#fffffff5;border:1px solid #868e93;padding:4px 8px;pointer-events:none;max-width:96%;white-space:pre-wrap;font-size:clamp(14px,2.1cqw,22px)}#valueTable{width:42%;border-left:3px solid #727b7e;overflow:auto}.sheetTable{border-collapse:separate;border-spacing:0;width:100%;font-size:clamp(15px,2.2cqw,24px)}.sheetTable th,.sheetTable td{border-right:1px solid #9da4a8;border-bottom:1px solid #9da4a8;text-align:right;min-width:2.5em;padding:3px 5px;white-space:nowrap}.sheetTable th{background:#e1e3e5;font-weight:normal;text-align:center;color:#30363a}.sheetTable thead{position:sticky;top:0;z-index:2}.sheetTable input{width:100%;border:0;min-width:4.6em;text-align:right;box-shadow:none;padding:2px 5px;font:inherit;background:transparent}.sheetTable input:focus{outline:2px solid #0574bd;outline-offset:-2px;background:#e4f4ff}#sheet td{padding:0}#sheet thead input{text-align:center;color:#145d95;font-style:italic}#sheet .names{background:#f8fbff}.sheetTable .rowNumber{position:sticky;left:0;min-width:2em}.strip{background:#eff0f1;border-bottom:1px solid #9ca6ae;display:flex;align-items:center;padding:4px 7px;gap:10px}.strip input{flex:1}
+#plot{position:relative;flex:1;min-height:0;min-width:0;overflow:hidden;background:white}#plane,#chart{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}#graphRow{display:flex;min-height:0;flex:1}.entryLine{display:flex;align-items:center;gap:7px;border-bottom:1px solid #838b91;padding:1px 4px;background:#ededed}.entryLine input{width:0;flex:1;border:1px solid #9da4aa;padding:3px 6px}.entryLine button{font-size:17px}.entryLine b{font:italic clamp(19px,2.55cqw,27px) Georgia}.entryLine .stack{display:flex;flex-direction:column;line-height:1;gap:1px}.entryLine .stack button{padding:0 5px;font-size:12px}#panel .combo{position:relative;display:flex;flex:1;min-width:0}#panel .combo input{flex:1;min-width:0}#panel .comboBtn{flex:none;width:1.6em;border:1px solid #9aa3ad;border-left:0;background:#eef1f5;font-size:.8em;padding:0}#panel .comboList{position:absolute;left:0;right:0;top:100%;z-index:6;background:#fff;border:1px solid #2a5bd7;box-shadow:0 3px 8px #0003;max-height:9em;overflow:auto}#panel .comboList button{display:block;width:100%;text-align:left;padding:.25em .5em;background:#fff;border:0;font:inherit}#panel .comboList button:hover,#panel .comboList button:focus{background:#dbe7ff}#panel .comboEmpty{padding:.3em .5em;color:#666;font-size:.9em}#fnLabels{position:absolute;inset:0;pointer-events:none;overflow:hidden}#fnLabels .fl{position:absolute;white-space:nowrap;line-height:1.1;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff}#fnLabels .fl math{font-size:1em}#traceMsg{position:absolute;left:7px;top:7px;background:#fffffff5;border:1px solid #868e93;padding:4px 8px;pointer-events:none;max-width:96%;white-space:pre-wrap;font-size:clamp(14px,2.1cqw,22px)}#valueTable{width:42%;border-left:3px solid #727b7e;overflow:auto}.sheetTable{border-collapse:separate;border-spacing:0;width:100%;font-size:clamp(15px,2.2cqw,24px)}.sheetTable th,.sheetTable td{border-right:1px solid #9da4a8;border-bottom:1px solid #9da4a8;text-align:right;min-width:2.5em;padding:3px 5px;white-space:nowrap}.sheetTable th{background:#e1e3e5;font-weight:normal;text-align:center;color:#30363a}.sheetTable thead{position:sticky;top:0;z-index:2}.sheetTable input{width:100%;border:0;min-width:4.6em;text-align:right;box-shadow:none;padding:2px 5px;font:inherit;background:transparent}.sheetTable input:focus{outline:2px solid #0574bd;outline-offset:-2px;background:#e4f4ff}#sheet td{padding:0}#sheet thead input{text-align:center;color:#145d95;font-style:italic}#sheet .names{background:#f8fbff}.sheetTable .rowNumber{position:sticky;left:0;min-width:2em}.strip{background:#eff0f1;border-bottom:1px solid #9ca6ae;display:flex;align-items:center;padding:4px 7px;gap:10px}.strip input{flex:1}
 #notes{flex:1;resize:none;border:0;box-shadow:none;padding:15px;font:clamp(17px,2.6cqw,27px)/1.5 Arial,sans-serif}#notesWrap{flex:1;position:relative;display:flex;min-height:0;min-width:0}#notesWrap #notes{position:relative;min-width:0}#notes.rich{color:transparent;caret-color:#15191e;background:transparent}#notesInk{position:absolute;left:0;top:0;overflow:hidden;pointer-events:none;white-space:pre-wrap;overflow-wrap:break-word;padding:15px;box-sizing:border-box;font:clamp(17px,2.6cqw,27px)/1.5 Arial,sans-serif;color:#15191e;background:#fff}#notesInk .b{-webkit-text-stroke:.04em currentColor}#notesInk .i{font-style:italic}#notesInk .u{text-decoration:underline}.aux{padding:7px 11px;background:#e8ecef;border-top:1px solid #a4acb5}.aux button{padding:3px 6px}.mat{display:grid;gap:3px;overflow:auto}.mat input{width:100%;min-width:42px;text-align:center}.docList{display:flex;flex-wrap:wrap;gap:14px;padding:18px;overflow:auto}.docList button{background:#eef1f4;border:2px solid #9ba7b2;width:30%;height:135px;overflow:hidden;text-overflow:ellipsis}.docList button.sel{border-color:#0088df;background:#dbf0ff}
 @media(max-height:700px){#rail button{height:41px}#rail .group{margin-top:3px}}@media(max-width:790px){body:not(.whole){display:block;height:auto;overflow:auto}body:not(.whole) #rail{width:100%;flex-direction:row;position:sticky;top:0;overflow:auto;border-bottom:1px solid #bbb}body:not(.whole) #rail button{height:40px;padding:6px;flex-shrink:0}#rail button:hover:after{display:none}#rail .group{margin:0;border-top:0}body:not(.whole) main{flex-direction:column-reverse;gap:13px;padding:8px}#divider{display:none}#workspace{width:100%;flex:none;height:clamp(330px,55dvh,570px)}#status .arrow{padding:1px}#status button{padding-inline:3px}#status{gap:1px}.whole main{padding:3px}.whole #rail{width:44px}.pop{min-width:148px}.homeGrid>div{padding:4px}.homeGrid button{padding:5px}.dialogRow{grid-template-columns:1fr 1fr}}
 .mathshell{display:flex;flex:1;min-width:0;position:relative;align-items:center;min-height:1.9em;font-size:clamp(21px,3cqw,36px);background:white;cursor:text;overflow:hidden}
@@ -1751,6 +1751,16 @@ tCollect 只支持单变量的三角多项式	tCollect only handles trigonometri
 F 密度	F Pdf
 X 数组	X List
 Y 数组	Y List
+频数列表	Frequency List
+类别列表	Category List
+包括类别	Include Categories
+第一结果列	1st Result Column
+标题	Title
+数据丢失	Data Loss
+此操作可能会覆盖当前列中的数据。是否继续？	This operation may overwrite data in the current column(s). Do you wish to proceed?
+没有已命名的数组	No named lists
+错误	Error
+X1 数组	X1 List
 n 次根	nth Root
 t 区间	t Interval
 t 密度	t Pdf
@@ -2205,10 +2215,13 @@ function actions(fn,ok='OK',cancel=true){
 }
 function message(title,html){openBox(title,html);actions(()=>closeBox(),'OK',false)}
 function question(title,fields,fn,desc='',validate=null){
- openBox(title,(desc?'<p>'+esc(desc)+'</p>':'')+fields.map(([k,v='',opts],i)=>'<label class="dialogRow"><span>'+esc(tr(k))+'：</span>'+(opts?'<select data-row="'+i+'">'+opts.map(s=>'<option value="'+esc(s)+'" '+(s===v?'selected':'')+'>'+esc(tr(s))+'</option>').join('')+'</select>':'<input data-row="'+i+'" autocomplete="off" spellcheck="false" value="'+esc(v)+'">')+'</label>').join('')+'<div class="err" role="alert"></div>');
+ openBox(title,(desc?'<p>'+esc(desc)+'</p>':'')+fields.map(([k,v='',opts],i)=>'<label class="dialogRow"><span>'+esc(tr(k))+'：</span>'+(arr(opts)?'<select data-row="'+i+'">'+opts.map(s=>'<option value="'+esc(s)+'" '+(s===v?'selected':'')+'>'+esc(tr(s))+'</option>').join('')+'</select>':opts?.list?'<span class="combo"><input data-row="'+i+'" autocomplete="off" spellcheck="false" value="'+esc(v)+'"><button type="button" class="comboBtn" tabindex="-1" aria-label="'+esc(uiText('选择'))+'">▸</button></span>':'<input data-row="'+i+'" autocomplete="off" spellcheck="false" value="'+esc(v)+'">')+'</label>').join('')+'<div class="err" role="alert"></div>');
  let inputs=all('#panel [data-row]');cover.className='form';dialog.fields=inputs;dialog.idx=0;
  for(let [i,el] of inputs.entries()){softInput(el);el.onfocus=()=>{if(dialog)dialog.idx=i};el.oninput=()=>{$('#panel .err').textContent=''}}
- actions(()=>{let vals=inputs.map(q=>q.value.trim());try{if(validate)validate(vals);closeBox();fn(vals)}catch(e){if(dialog&&$('#panel .err'))$('#panel .err').textContent=e.message;else notify(e.message)}});
+ all('#panel .combo').forEach(box=>{let inp=box.querySelector('input'),row=+inp.dataset.row,list=fields[row][2].list;box.querySelector('button').onclick=e=>{e.preventDefault();let old=$('#panel .comboList');if(old){let same=old.parentNode===box;old.remove();if(same)return}
+  let ul=document.createElement('div');ul.className='comboList';for(let s of list.length?list:[]){let b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=ev=>{ev.preventDefault();inp.value=s;inp.dispatchEvent(new Event('input'));ul.remove();inp.focus()};ul.append(b)}
+  if(!list.length){let p=document.createElement('div');p.className='comboEmpty';p.textContent=uiText('没有已命名的数组');ul.append(p)}box.append(ul)}})
+ actions(()=>{let vals=inputs.map(q=>q.value.trim());try{if(validate)validate(vals);closeBox();fn(vals)}catch(e){if(dialog&&$('#panel .err')){let q=$('#panel .err');q.textContent=e.message;q.scrollIntoView({block:'nearest'})}else notify(e.message)}});
  if(inputs[0])focusField(0)
 }
 function focusField(i){let d=dialog,a=d.fields;d.idx=(i+a.length)%a.length;let el=a[d.idx];el.focus();el.select?.();el.scrollIntoView?.({block:'nearest',inline:'nearest'})}
@@ -2890,6 +2903,8 @@ function paint3D(){
 
 function colVals(i){return S.cols[i]?.data.filter(k=>k!=null&&k!==''&&isFinite(+k)).map(Number)||[]}
 function colId(i){return String.fromCharCode(65+i)}
+function uiText(x){return LANG==='en'?zhT(x):x}
+function cellShow(x){return x==null||x===''?'':typeof x==='string'?uiText(x):fmt(+x)}
 function syncCols(){S.cols.forEach((c,i)=>{if(c.name)S.vars[c.name]=colVals(i)})}
 function cellGo(){question('转至单元格',[['单元格','A1']],([s])=>{let a=s.toUpperCase();cellAt(+a.slice(1)-1,a.charCodeAt(0)-65)},'',([a])=>check(/^[A-Z]\d+$/i.test(a)))}
 function cellAt(r,i){let el=$('#cell_'+(r===-2?'f':Math.max(-1,Math.min(P.rowCount-1,r)))+'_'+Math.max(0,Math.min(S.cols.length-1,i)));if(el){active=el;el.focus();el.select()}}
@@ -2907,13 +2922,14 @@ function recalc(){syncCols();let st=new Map(),stack=[],cyc=false;
   try{if(j===-2){let v=evalCell(f);if(arr(v)&&v.length<=5000&&v.every(Number.isFinite))col.data=v}else col.data[j]=finite(evalCell(f))}catch{if(j>=0)col.data[j]=null}
   if(col.name)S.vars[col.name]=colVals(i);st.set(key,2)};
  S.cols.forEach((c,i)=>{if(c.formula)run(i,-2);for(let r of Object.keys(c.formulas||{}))run(i,+r)});
+ S.cols.forEach((c,i)=>{if(c.stat?.role==='values')statFill(i)});
  syncCols();if(cyc)notify('循环引用：相关单元格已清空，请修改公式');return !cyc}
 function shiftRefs(fn){const mv=f=>f&&f.replace(/\b([a-z])(\d+)\b(?!\s*\()/gi,(m,a,b)=>{let [ci,ri]=fn(a.toLowerCase().charCodeAt(0)-97,+b-1);if(ci<0||ci>25||ri<0)return m;return String.fromCharCode((a===a.toUpperCase()?65:97)+ci)+(ri+1)});
  for(let c of S.cols){c.formula=mv(c.formula)||c.formula||'';if(c.formulas)for(let k of Object.keys(c.formulas))c.formulas[k]=mv(c.formulas[k])}}
 function insertRows(j,cols){for(let k of cols){let c=S.cols[k];if(!c)continue;c.data.splice(j,0,null);if(c.formulas){let o={};for(let [r,f] of Object.entries(c.formulas))o[+r>=j?+r+1:r]=f;c.formulas=o}}shiftRefs((ci,ri)=>[ci,cols.includes(ci)&&ri>=j?ri+1:ri])}
 function insertCol(i){check(S.cols.length<26);shiftRefs((ci,ri)=>[ci>=i?ci+1:ci,ri]);S.cols.splice(i,0,{name:'',data:[]})}
 /* 读取多个数组时按行配对：任何一列缺值的行整行跳过 */
-function readLists(specs){let idx=specs.map(q=>{q=String(q).trim();let m=q.match(/^([a-z])\[\]$/i);if(m)return m[1].toUpperCase().charCodeAt(0)-65;return q?S.cols.findIndex(c=>c.name&&c.name===q.toLowerCase()):-1});
+function readLists(specs){let idx=specs.map(q=>{q=String(q).trim().replace(/^'/,'');let m=q.match(/^([a-z])\[\]$/i);if(m)return m[1].toUpperCase().charCodeAt(0)-65;return q?S.cols.findIndex(c=>c.name&&c.name===q.toLowerCase()):-1});
  if(specs.length>1&&idx.every(k=>k>=0&&S.cols[k])){let len=Math.max(...idx.map(k=>S.cols[k].data.length)),out=idx.map(()=>[]);for(let r=0;r<len;r++){let row=idx.map(k=>S.cols[k].data[r]);if(row.every(v=>v!=null&&v!==''&&isFinite(+v)))row.forEach((v,j)=>out[j].push(+v))}check(out[0].length);return out}
  return specs.map(readList)}
 function sheet(){
@@ -2922,14 +2938,14 @@ function sheet(){
  for(let jj=-2;jj<P.rowCount;jj++){let j=jj<0?-3-jj:jj;let line=document.createElement('tr');line.innerHTML='<th class="rowNumber">'+(j===-2?'':j<0?'◆':j+1)+'</th>';$(j<0?'#sheet thead':'#sheet tbody').append(line);
  S.cols.forEach((col,i)=>{
  let td=document.createElement('td'),el=document.createElement('input');line.append(td);td.append(el);softInput(el);el.id='cell_'+(j===-2?'f':j)+'_'+i;el.r=j;el.i=i;el.autocomplete='off';el.spellcheck=false;el.setAttribute('aria-label',colId(i)+(j<0?(j===-1?' 名称':' 公式'):j+1));
- function get(){return j===-1?col.name:j===-2?col.formula||'':col.data[j]==null?'':fmt(+col.data[j])}
- el.value=get();el.onfocus=()=>{active=el;P.cell=[j,i];if(col.formulas?.[j])el.value=col.formulas[j];$('#addr').textContent=colId(i)+(j<0?'':j+1);$('#cellVal').textContent=el.value;el.select()};
+ function get(){return j===-1?col.name:j===-2?col.formula||col.statFormula||'':cellShow(col.data[j])}
+ el.value=get();if(typeof col.data[j]==='string')el.style.textAlign='left';el.onfocus=()=>{active=el;P.cell=[j,i];if(col.formulas?.[j])el.value=col.formulas[j];$('#addr').textContent=colId(i)+(j<0?'':j+1);$('#cellVal').textContent=el.value;el.select()};
  el.oninput=()=>{$('#cellVal').textContent=el.value;el.dirty=true};
- el.onblur=()=>{if(!el.isConnected||!el.dirty)return;el.dirty=false;let v=el.value.trim();try{snapshot();
+ el.onblur=()=>{if(!el.isConnected||!el.dirty)return;el.dirty=false;let v=el.value.trim();try{snapshot();if(col.stat)unlinkStat(i);
  if(j===-1){v=v.toLowerCase();if(v&&(!/^[a-z][a-z0-9_]*$/.test(v)||S.cols.some(c=>c!==col&&c.name===v)))err('列表名称不可用');if(col.name)delete S.vars[col.name];col.name=v}
  else if(j===-2){if(v){let x=evalCell(v);check(arr(x)&&x.every(Number.isFinite));col.data=x}col.formula=v}
  else{col.data[j]=v?finite(evalCell(v)):null;col.formula='';if(!col.formulas)col.formulas={};if(v.startsWith('='))col.formulas[j]=v;else delete col.formulas[j]}
- recalc();commit();all('#sheet input').forEach(e=>{if(e!==el&&e.r>=0){let x=S.cols[e.i].data[e.r];e.value=x==null?'':fmt(+x)}})
+ recalc();commit();all('#sheet input').forEach(e=>{if(e!==el&&e.r>=0){let x=S.cols[e.i].data[e.r];e.value=cellShow(x);e.style.textAlign=typeof x==='string'?'left':''}})
  }catch(e){notify(e.message)}el.value=get()};
  el.onpaste=e=>{let s=e.clipboardData.getData('text');if(j<0||!s.match(/[\n\t,]/))return;e.preventDefault();let lines=s.replace(/\s+$/,'').split(/\r?\n/),cap=2500-j;
  const go=()=>protect(()=>{let vals=lines.slice(0,cap).map(r=>r.split(/[\t,]/).map(q=>q.trim()?finite(val(q)):null));snapshot();vals.forEach((a,k)=>a.forEach((x,h)=>{let c=S.cols[i+h];if(!c)return;c.data[j+k]=x;if(c.formulas)delete c.formulas[j+k];c.formula=''}));recalc();commit();render();if(lines.length>cap)notify(LANG==='en'?'Pasted the first '+cap+' rows.':'已粘贴前 '+cap+' 行。')});
@@ -2946,7 +2962,7 @@ function sheetKey(k){
 }
 function sheetMenu(){
  function change(fn){return ()=>{snapshot();let [r,i]=P.cell||[0,0];fn(S.cols[i],Math.max(r,0),i);recalc();render();commit()}}
- return [['动作',[['转至...',cellGo],['调整大小',[['行高...',()=>gridSize(false)],['列宽...',()=>gridSize(true)]]],['选择列',()=>cellAt(-1,P.cell[1])],['清除列',change(c=>{c.data=[];c.formula='';c.formulas={}})],['重新计算',change(()=>{})]]],['插入',[['单元格',change((c,j,i)=>insertRows(j,[i]))],['行',change((c,j)=>insertRows(j,S.cols.map((o,k)=>k)))],['列',change((c,j,i)=>insertCol(i))]]],['数据',[['生成序列...',()=>question('生成序列',[['表达式','n'],['变量','n'],['起点','1'],['终点','10']],([x,v,a,b])=>change(c=>{c.formula='=seq('+[x,v,a,b].join(',')+')'})())],['排序...',()=>question('排序',[['顺序','升序',['升序','降序']]],([s])=>change((c,j,i)=>{c.data=colVals(i).sort((x,y)=>s==='升序'?x-y:y-x);c.formula='';c.formulas={}})())],['快速绘图',()=>addPage(4)]]],['统计',statisticsMenu()],['表格',[['函数表',()=>{addPage(1);setTable(true)}]]]]
+ return [['动作',[['转至...',cellGo],['调整大小',[['行高...',()=>gridSize(false)],['列宽...',()=>gridSize(true)]]],['选择列',()=>cellAt(-1,P.cell[1])],['清除列',change((c,j,i)=>{unlinkStat(i);c.data=[];c.formula='';c.formulas={}})],['重新计算',change(()=>{})]]],['插入',[['单元格',change((c,j,i)=>insertRows(j,[i]))],['行',change((c,j)=>insertRows(j,S.cols.map((o,k)=>k)))],['列',change((c,j,i)=>insertCol(i))]]],['数据',[['生成序列...',()=>question('生成序列',[['表达式','n'],['变量','n'],['起点','1'],['终点','10']],([x,v,a,b])=>change(c=>{c.formula='=seq('+[x,v,a,b].join(',')+')'})())],['排序...',()=>question('排序',[['顺序','升序',['升序','降序']]],([s])=>change((c,j,i)=>{c.data=colVals(i).sort((x,y)=>s==='升序'?x-y:y-x);c.formula='';c.formulas={}})())],['快速绘图',()=>addPage(4)]]],['统计',statisticsMenu()],['表格',[['函数表',()=>{addPage(1);setTable(true)}]]]]
 }
 function gridSize(x){askNumbers(x?'列宽':'行高',[['像素',x?120:34]],([n])=>{check(n>=20&&n<=600);for(let t of all('#sheet input'))if(!x||t.i===P.cell[1])t.style[x?'width':'height']=n+'px'})}
 let notesFormat=null;
@@ -3006,7 +3022,7 @@ function plotData(){
 }
 function sheetPicture(c){let cols=S.cols.map((col,i)=>({i,col})).filter(({col,i})=>i<2||col.name||col.data.some(v=>v!=null&&v!=='')).slice(0,10),cw=Math.min(200,(1150-70)/Math.max(1,cols.length)),rh=36,top=88,rows=Math.min(19,Math.max(1,...cols.map(({col})=>col.data.length)));
  c.save();c.font='22px Arial';c.textBaseline='middle';c.textAlign='left';c.fillStyle='#e8ecf4';c.fillRect(0,top,1150,rh*2);c.fillStyle='#203b9f';cols.forEach(({i,col},k)=>{let x=70+k*cw;c.fillText(colId(i),x+8,top+rh/2,cw-14);c.fillText(col.name||'',x+8,top+rh*1.5,cw-14)});
- for(let r=0;r<rows;r++){let y=top+rh*(r+2.5);c.fillStyle='#6a7280';c.fillText(String(r+1),14,y);c.fillStyle='#111';cols.forEach(({col},k)=>{let v=col.data[r];if(v!=null&&v!=='')c.fillText(fmt(+v),70+k*cw+8,y,cw-14)})}
+ for(let r=0;r<rows;r++){let y=top+rh*(r+2.5);c.fillStyle='#6a7280';c.fillText(String(r+1),14,y);c.fillStyle='#111';cols.forEach(({col},k)=>{let v=col.data[r];if(v!=null&&v!=='')c.fillText(cellShow(v),70+k*cw+8,y,cw-14)})}
  c.strokeStyle='#c9cfda';c.lineWidth=1;for(let r=0;r<=rows+2;r++){c.beginPath();c.moveTo(0,top+r*rh);c.lineTo(1150,top+r*rh);c.stroke()}for(let k=0;k<=cols.length;k++){c.beginPath();c.moveTo(70+k*cw,top);c.lineTo(70+k*cw,top+(rows+2)*rh);c.stroke()}c.restore()}
 function capture(){if(active?.dirty&&active.r!=null&&active.isConnected)try{active.onblur()}catch{}let el=$('#plane')||$('#chart')||$('#surface');if(el?.id==='plane'&&G?.labels?.length&&G.W){let t=document.createElement('canvas');t.width=el.width;t.height=el.height;let c=t.getContext('2d'),d=el.width/G.W;c.drawImage(el,0,0);c.scale(d,d);c.font=G.F+'px Arial, sans-serif';c.textBaseline='middle';for(let o of G.labels){c.fillStyle=o.col;c.fillText(o.text,o.x0+6,o.cy)}el=t}if(!el){el=document.createElement('canvas');el.width=1150;el.height=855;let c=el.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,1150,855);c.fillStyle='#203b9f';c.fillRect(0,0,1150,68);c.fillStyle='white';c.font='32px Arial';c.fillText(book.title+'   '+(S.deg?'角度':'弧度'),30,45);c.fillStyle='#111';if(P.type===3&&!overlay)sheetPicture(c);else if(P.type===0&&!overlay)P.hist.slice(-10).forEach(({raw,result},i)=>{c.fillText(raw,20,125+i*72,660);c.textAlign='right';c.fillText(result,1118,125+i*72,410);c.textAlign='left'});else (P.notes||view.innerText).split('\n').slice(0,18).forEach((s,i)=>c.fillText(s,20,120+i*39,1110))}
  el.toBlob(b=>{let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=book.title+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)})}
@@ -3066,42 +3082,92 @@ function statisticsMenu(){
  let ops=group('升序排序|降序排序|累加和数组|填充|序列|差分数组|增广|数组转矩阵|矩阵转数组|左侧|中间|右侧',['sortA','sortD','cumSum','fill','seq','deltaList','augment','listToMat','matToList','left','mid','right']);
  return [['统计计算',regressNames.map((n,i)=>[n+'...',i===14?()=>multiReg(i):()=>regression(i)])],['统计结果',()=>statResult()],['数组计算',math],['数组运算',ops],['分布',distList()],['置信区间',intervalNames.map((n,i)=>[n+'...',i===7?()=>multiReg(14,1):()=>inference(i,false)])],['统计检验',testNames.map((n,i)=>[n+'...',i===12?anova2:i===10?()=>multiReg(14,2):()=>inference(i,true)])]]
 }
-function readList(s){if(/^[a-z]\[\]$/i.test(s)){let v=colVals(s.toUpperCase().charCodeAt(0)-65);check(v.length);return v}let v=val(s.replace(/\[\]$/,''));check(arr(v)&&v.length&&v.every(Number.isFinite));return v}
+function readList(s){s=String(s).trim().replace(/^'/,'');if(/^[a-z]\[\]$/i.test(s)){let v=colVals(s.toUpperCase().charCodeAt(0)-65);check(v.length);return v}let v=val(s.replace(/\[\]$/,''));check(arr(v)&&v.length&&v.every(Number.isFinite));return v}
 function statResult(name,rows){
  if(rows){S.results=rows;S.lastStat=name;commit()}
  if(!S.results.length)return notify('没有统计结果');
- message(S.lastStat||'统计结果','<table class="report">'+S.results.map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+(typeof v==='number'&&!isFinite(v)?'undef':typeset(typeof v==='string'?v:fmt(v)))+'</td></tr>').join('')+'</table>')
+ message(S.lastStat||'统计结果','<table class="report">'+S.results.map(([k,v])=>'<tr><td>'+esc(tr(k))+'</td><td>'+(typeof v==='number'&&!isFinite(v)?'undef':typeof v==='string'&&/[\u4e00-\u9fff]/.test(v)?esc(tr(v)):typeset(typeof v==='string'?v:statList(v)))+'</td></tr>').join('')+'</table>')
 }
 function basicStats(x,n='x'){
  let a=x.slice().sort((p,q)=>p-q),m=mean(x),s=sum(x.map(z=>(z-m)**2)),h=Math.floor(a.length/2),med=l=>l.length?numeric('median',[l]):NaN;
  return [[n+'̄',m],['Σ'+n,sum(a)],['Σ'+n+'²',sum(a.map(t=>t*t))],['s'+n,Math.sqrt(s/(a.length-1))],['σ'+n,Math.sqrt(s/a.length)],['n',a.length],['min'+n,a[0]],['Q₁',med(a.slice(0,h))],['Med',med(a)],['Q₃',med(a.slice(-h))],['max'+n,a.at(-1)],['SS'+n,s]]
 }
 function corr(x,y){let m=mean(x),n=mean(y),xx=sum(x.map(v=>(v-m)**2)),xy=sum(x.map((v,j)=>(v-m)*(y[j]-n))),yy=sum(y.map(v=>(v-n)**2));return [xy/Math.sqrt(xx*yy),xy/xx,n-m*xy/xx,xx,yy]}
+const STAT_CMD=['OneVar','TwoVar','LinRegMx','LinRegBx','MedMed','QuadReg','CubicReg','QuartReg','PowerReg','ExpReg','LnReg','SinReg','Logistic','LogisticD','MultReg','CorrMat'];
+/* stat.RegEqn 在结果表里显示模型的形式（参考手册各命令的 Output variable 表） */
+const STAT_FORM={2:'m*x+b',3:'a+b*x',4:'m*x+b',5:'a*x^2+b*x+c',6:'a*x^3+b*x^2+c*x+d',7:'a*x^4+b*x^3+c*x^2+d*x+e',8:'a*x^b',9:'a*b^x',10:'a+b*ln(x)',11:'a*sin(b*x+c)+d',12:'c/(1+a*e^(-b*x))',13:'c/(1+a*e^(-b*x))+d'};
+function colSpec(k){let c=S.cols[k];return c?.name?"'"+c.name:colId(k).toLowerCase()+'[]'}
+function colHasData(k){let c=S.cols[k];return !!c&&(c.data.some(v=>v!=null&&v!=='')||!!c.formula||!!c.statFormula||Object.keys(c.formulas||{}).length>0)}
+function firstEmptyCol(){let last=-1;S.cols.forEach((c,k)=>{if(colHasData(k))last=k});return last+1}
+function colIndexOf(spec){let m=String(spec||'').trim().match(/^([a-z])(\[\])?$/i);return m?m[1].toUpperCase().charCodeAt(0)-65:-1}
+function statFields(i,n){
+ let sheet=P.type===3,names=S.cols.filter(c=>c.name).map(c=>"'"+c.name),cur=sheet?Math.max(0,P.cell?.[1]??0):0,num=k=>S.cols[k]?.data.some(v=>v!=null&&v!==''&&isFinite(+v)),f=[];
+ let x0=sheet?(num(cur)?cur:Math.max(0,S.cols.findIndex((c,k)=>num(k)))):0;
+ for(let j=0;j<n;j++)f.push({k:'x'+j,label:i===0?'X'+(j+1)+' 数组':j?'Y 数组':'X 数组',def:sheet?(j===0?colSpec(x0):''):(S.cols[j]?.name||''),opts:{list:names}});
+ if(i>=2&&i<=13)f.push({k:'eq',label:'将方程保存至',def:'f1',opts:['无',...range(20).map(k=>'f'+(k+1))]});
+ f.push({k:'freq',label:'频数列表',def:'1',opts:{list:names}},{k:'cat',label:'类别列表',def:'',opts:{list:names}},{k:'inc',label:'包括类别',def:''});
+ if(sheet)f.push({k:'out',label:'第一结果列',def:colId(Math.min(24,firstEmptyCol())).toLowerCase()+'[]'});
+ return f}
+/* 旧版本存下的参数是数组：[X…, 频数, 方程] */
+function statArgs(i,n,v){if(!arr(v))return v;let o={freq:v[n]??'1'};for(let j=0;j<n;j++)o['x'+j]=v[j];if(v[n+1]!=null)o.eq=v[n+1];return o}
+function statCommand(i,n,o){let a=[...range(n).map(j=>String(o['x'+j]||'').replace(/^'/,'')),String(o.freq||'1').replace(/^'/,'')];if(String(o.cat||'').trim())a.push(String(o.cat).replace(/^'/,''),String(o.inc||''));
+ return STAT_CMD[i]+' '+(i===0?n+',':'')+a.join(',')+(o.eq&&o.eq!=='无'?': CopyVar stat.RegEqn,'+o.eq:'')}
+function statData(i,n,o){
+ let xs=range(n).map(j=>String(o['x'+j]??'').trim());xs.forEach(q=>{if(!q)err(LANG==='en'?'Choose a list for every X/Y List field.':'请为每个数组栏选择一个数组。')});
+ let isCol=q=>/^'/.test(q)||/^[a-z]\[\]$/i.test(q)||S.cols.some(c=>c.name&&c.name===q.toLowerCase()),fq=String(o.freq??'1').trim()||'1',ct=String(o.cat??'').trim(),fqCol=fq!=='1'&&isCol(fq),specs=[...xs];
+ if(fqCol)specs.push(fq);if(ct)specs.push(ct);
+ let L=specs.length>1||i?readLists(specs):specs.map(readList),cat=ct?L.pop():null,w=fqCol?L.pop():fq==='1'?1:val(fq);
+ if(cat){let inc=String(o.inc??'').trim();if(!inc)err(LANG==='en'?'Include Categories is empty.':'“包括类别”是空的。');let I=val(inc);I=arr(I)?I:[I];let keep=cat.map(c=>I.includes(c));L=L.map(a=>a.filter((_,r)=>keep[r]));if(arr(w))w=w.filter((_,r)=>keep[r]);check(L[0].length)}
+ if(w!==1){check(arr(w)&&w.every(k=>Number.isInteger(k)&&k>=0)&&sum(w)>0&&sum(w)<30000&&L.every(a=>a.length===w.length));L=L.map(a=>a.flatMap((v,j)=>range(w[j]).fill(v)))}
+ if(i&&i!==15){check(L.every(a=>a.length===L[0].length));if(L[0].length<2)err('至少需要两行完整的 X、Y 数据')}
+ return L}
+/* 输出项目与顺序取自参考手册的 Output variable 表；第一行是“标题” */
+function statRows(i,n,L){
+ const five=a=>{let s=a.slice().sort((p,q)=>p-q),h=Math.floor(s.length/2),med=l=>l.length?numeric('median',[l]):NaN;return [s[0],med(s.slice(0,h)),med(s),med(s.slice(-h)),s.at(-1)]};
+ const one=x=>{let m=mean(x),ss=sum(x.map(z=>(z-m)**2)),[mn,q1,md,q3,mx]=five(x);return {m,sum:sum(x),sq:sum(x.map(t=>t*t)),s:Math.sqrt(ss/(x.length-1)),sg:Math.sqrt(ss/x.length),n:x.length,mn,q1,md,q3,mx,ss}};
+ let title=['标题',regressNames[i]];
+ if(i===0){let R=L.map(one),v=k=>n===1?R[0][k]:R.map(r=>r[k]);
+  return {rows:[title,['x̄',v('m')],['Σx',v('sum')],['Σx²',v('sq')],['sx := sₙ₋₁x',v('s')],['σx := σₙx',v('sg')],['n',v('n')],['MinX',v('mn')],['Q₁X',v('q1')],['MedianX',v('md')],['Q₃X',v('q3')],['MaxX',v('mx')],['SSX',v('ss')]]}}
+ let [x,y]=L,[r,m,b]=corr(x,y);
+ if(i===1){let a=one(x),c=one(y);
+  return {rows:[title,['x̄',a.m],['Σx',a.sum],['Σx²',a.sq],['sx := sₙ₋₁x',a.s],['σx := σₙx',a.sg],['n',a.n],['ȳ',c.m],['Σy',c.sum],['Σy²',c.sq],['sy := sₙ₋₁y',c.s],['σy := σₙy',c.sg],['Σxy',sum(x.map((z,j)=>z*y[j]))],['r',r],
+   ['MinX',a.mn],['Q₁X',a.q1],['MedianX',a.md],['Q₃X',a.q3],['MaxX',a.mx],['MinY',c.mn],['Q₁Y',c.q1],['MedianY',c.md],['Q₃Y',c.q3],['MaxY',c.mx],['Σ(x-x̄)²',a.ss],['Σ(y-ȳ)²',c.ss]]}}
+ if(i===15)return {rows:[title,['r',[[1,r],[r,1]]]]};
+ let eq,out,extra=[],trans=null;
+ if(i===2||i===3){eq=polynomial([b,m],'x');out=i===2?[['m',m],['b',b]]:[['a',b],['b',m]];extra=[['r²',r*r],['r',r]]}
+ if(i===4){check(x.length>=3);let q=x.map((v,j)=>[v,y[j]]).sort((a,b)=>a[0]-b[0]),k=Math.round(q.length/3),[l,c,h]=[q.slice(0,k),q.slice(k,-k),q.slice(-k)].map(p=>[0,1].map(t=>numeric('median',[p.map(z=>z[t])])));m=(h[1]-l[1])/(h[0]-l[0]);b=mean([l,c,h].map(([u,w])=>w-m*u));eq=polynomial([b,m],'x');out=[['m',m],['b',b]]}
+ if(i>=5&&i<=7){let d=i-2;check(x.length>=d);let A=range(d).map(u=>range(d).map(j=>sum(x.map(t=>t**(u+j))))),B=range(d).map(u=>[sum(x.map((t,j)=>t**u*y[j]))]);let p=op('*',gauss(A,'inv'),B).flat();eq=polynomial(p,'x');out=p.slice().reverse().map((v,j)=>['abcde'[j],v])}
+ if(i>=8&&i<=10){let tx=i===9?x:x.map(Math.log),ty=i===10?y:y.map(Math.log);tx.concat(ty).forEach(finite);let [R,B,A]=corr(tx,ty),a=i===10?A:Math.exp(A),bb=i===9?Math.exp(B):B;
+  eq=i===10?fmt(a)+'+('+fmt(bb)+')*ln(x)':i===9?fmt(a)+'*'+fmt(bb)+'^x':fmt(a)+'*x^('+fmt(bb)+')';out=[['a',a],['b',bb]];extra=[['r²',R*R],['r',R]];trans=tx.map((t,j)=>ty[j]-(A+B*t))}
+ if(i>=11&&i<=13){[eq,out]=nonlinear(i,x,y);if(i===11&&S.deg){let [a,bb,c,d]=out.map(row=>row[1]);eq=a+'*sin(('+bb+'*x+('+c+'))*180/π)+('+d+')'}}
+ let t=parse(eq),res=x.map((v,j)=>y[j]-ev(t,{x:v}));res.forEach(finite);
+ if(i>=5&&i<=7)extra=[['R²',finite(1-sum(res.map(v=>v*v))/sum(y.map(v=>(v-mean(y))**2)))]];
+ return {rows:[title,['RegEqn',STAT_FORM[i]],...out,...extra,['Resid',res],...(trans?[['ResidTrans',trans]]:[])],eq,res}}
+function statSave(i,o,R){if(R.res)S.vars.resid=R.res;if(R.eq&&o.eq&&o.eq!=='无'){let k=+String(o.eq).slice(1)-1;while(S.funcs.length<=k)S.funcs.push('');S.funcs[k]=R.eq}S.results=R.rows;S.lastStat=regressNames[i]}
 function regression(i,count=0,done=null){
- if(!i&&!count)return question(regressNames[i],[['数组个数','1']],([n])=>regression(0,+n),'',([n])=>check(Number.isInteger(+n)&&+n>0&&+n<=6));
- let n=count||2,fields=range(n).map(j=>[count?'X'+(j+1)+' 数组':(j?'Y':'X')+' 数组',S.cols[j].name||(P.type===3?colId(j).toLowerCase()+'[]':'')]);
- fields.push(['频数数组','1']);if(i>=2&&i!==15)fields.push(['将方程保存至','f1',['无',...range(20).map(k=>'f'+(k+1))]]);
- let values;let compute=v=>{
- if(!done){let command=['OneVar','TwoVar','LinRegMx','LinRegBx','MedMed','QuadReg','CubicReg','QuartReg','PowerReg','ExpReg','LnReg','SinReg','Logistic','LogisticD','MultReg','CorrMat'][i]+' '+(i===0?n+',':'')+v.join(',');
- if(P.type===0){P.statDraft={command,i,n,v};if(active)active.select();insert(command);return}
- if(P.type===3){question(regressNames[i],[],()=>performStats(i,n,v),command);return}
- }
- 
- let [x,y]=values,out=[],a=basicStats(x);
- if(i===0){for(let j=0;j<n;j++)out.push(...basicStats(values[j]).map(([k,a])=>[(n===1?'':(j+1)+'·')+k,a]));return statResult(regressNames[i],out)}
- let [r,m,b]=corr(x,y);
- if(i===1)return statResult(regressNames[i],[...a,...basicStats(y,'y'),['Σxy',sum(x.map((z,j)=>z*y[j]))],['r',r]]);
- if(i===15)return statResult(regressNames[i],[['r',[[1,r],[r,1]]]]);
- let eq;
- if(i===2||i===3){eq=polynomial([b,m],'x');out=i===2?[['m',m],['b',b]]:[['a',b],['b',m]]}
- if(i===4){check(x.length>=3);let q=x.map((v,j)=>[v,y[j]]).sort((a,b)=>a[0]-b[0]),n=Math.round(q.length/3),[l,c,h]=[q.slice(0,n),q.slice(n,-n),q.slice(-n)].map(p=>[0,1].map(k=>numeric('median',[p.map(t=>t[k])])));m=(h[1]-l[1])/(h[0]-l[0]);b=mean([l,c,h].map(([x,y])=>y-m*x));eq=polynomial([b,m],'x');out=[['m',m],['b',b]]}
- if(i>=5&&i<=7){let d=i-2;check(x.length>=d);let A=range(d).map(u=>range(d).map(j=>sum(x.map(t=>t**(u+j))))),B=range(d).map(u=>[sum(x.map((t,j)=>t**u*y[j]))]);let p=op('*',gauss(A,'inv'),B).flat();eq=polynomial(p,'x');out=p.reverse().map((v,j)=>['abcde'[j],v])}
- if(i===8||i===9||i===10){let [R,B,A]=corr(i===9?x:x.map(Math.log),i===10?y:y.map(Math.log));r=R;let a=i===10?A:Math.exp(A),b=i===9?Math.exp(B):B;eq=i===10?fmt(a)+'+('+fmt(b)+')*ln(x)':i===9?fmt(a)+'*'+fmt(b)+'^x':fmt(a)+'*x^('+fmt(b)+')';out=[['a',a],['b',b]]}
- if(i>=11&&i<=13){[eq,out]=nonlinear(i,x,y);if(i===11&&S.deg){let [a,b,c,d]=out.map(row=>row[1]);eq=a+'*sin(('+b+'*x+('+c+'))*180/π)+('+d+')'}}let t=parse(eq),res=x.map((v,j)=>y[j]-ev(t,{x:v})),q=1-sum(res.map(v=>v*v))/sum(y.map(v=>(v-mean(y))**2));finite(q);
- S.vars.resid=res;if(v[n+1]!=='无'){let k=+v[n+1].slice(1)-1;while(S.funcs.length<=k)S.funcs.push('');S.funcs[k]=eq}
- statResult(regressNames[i],[['回归方程',eq],...out,['R²',q],...([2,3,8,9,10].includes(i)?[['r',r]]:[])])
- };let validate=v=>{let ls=i?readLists(v.slice(0,n)):v.slice(0,n).map(readList);if(i&&i!==15&&ls[0].length<2)err('至少需要两行完整的 X、Y 数据');let w=val(v[n]);if(i)check(ls.every(a=>a.length===ls[0].length));if(w!==1){check(arr(w)&&w.every(k=>Number.isInteger(k)&&k>=0)&&sum(w)>0&&sum(w)<30000&&ls.every(a=>a.length===w.length));ls=ls.map(a=>a.flatMap((v,j)=>range(w[j]).fill(v)))}values=ls};if(done){validate(done);compute(done)}else question(regressNames[i],fields,compute,'',validate)
+ if(!i&&!count&&!done)return question(regressNames[i],[['数组个数','1']],([n])=>regression(0,+n),'',([n])=>check(Number.isInteger(+n)&&+n>0&&+n<=20));
+ let n=count||2;
+ if(done){let o=statArgs(i,n,done),R=statRows(i,n,statData(i,n,o));statSave(i,o,R);commit();return R}
+ let F=statFields(i,n),obj=vals=>Object.fromEntries(F.map((f,k)=>[f.k,vals[k]]));
+ question(regressNames[i],F.map(f=>[f.label,f.def,f.opts]),vals=>{let o=obj(vals);
+  if(P.type===3)return statToSheet(i,n,o);
+  if(P.type===0){let command=statCommand(i,n,o);P.statDraft={command,i,n,v:o};if(active)active.select();insert(command);return}
+  let R=statRows(i,n,statData(i,n,o));statSave(i,o,R);commit();statResult()},'',vals=>{let o=obj(vals);if(P.type===3){let c=colIndexOf(o.out);if(c<0||c>24)err(LANG==='en'?'1st Result Column must be a column letter such as c[].':'“第一结果列”要填列字母，例如 c[]。')}statRows(i,n,statData(i,n,o))})
 }
+/* 表格：结果写进两列（名称、数值），与数据联动；目标列已有内容时先确认 */
+function statToSheet(i,n,o){
+ let c=colIndexOf(o.out),busy=[c,c+1].some(colHasData);
+ const go=()=>{snapshot();while(S.cols.length<c+2)S.cols.push({name:'',data:[]});for(let k of [c,c+1])unlinkStat(k);
+  let id=S.statSeq=(S.statSeq||0)+1,args=[...range(n).map(j=>o['x'+j]),o.freq||'1',...(String(o.cat||'').trim()?[o.cat,o.inc]:[])];
+  S.cols[c].stat={id,role:'names'};S.cols[c+1].stat={id,role:'values',i,n,o};S.cols[c+1].statFormula='='+STAT_CMD[i]+'('+(i===0?n+',':'')+args.join(',')+'): CopyVar Stat., Stat'+id+'.';
+  recalc();commit();render();P.cell=[0,c+1];cellAt(0,c+1)};
+ if(busy)question('数据丢失',[],go,LANG==='en'?'This operation may overwrite data in the current column(s). Do you wish to proceed?':'此操作可能会覆盖当前列中的数据。是否继续？');else go()}
+function statList(v){return arr(v)&&!v.some(arr)?'{'+v.map(fmt).join(',')+'}':fmt(v)}
+function statCell(v){return typeof v==='number'?(isFinite(v)?v:'undef'):typeof v==='string'?v:statList(v)}
+function statFill(k){let V=S.cols[k],s=V?.stat,N=S.cols[k-1];if(!s||s.role!=='values')return;if(N?.stat?.id!==s.id){unlinkStat(k);return}
+ let rows;try{let R=statRows(s.i,s.n,statData(s.i,s.n,s.o));statSave(s.i,s.o,R);rows=R.rows}catch(e){rows=[['标题',regressNames[s.i]],['错误',e.message||'请检查输入']]}
+ N.data=rows.map(r=>r[0]);V.data=rows.map(r=>statCell(r[1]));N.formula=V.formula='';N.formulas={};V.formulas={}}
+function unlinkStat(k){let id=S.cols[k]?.stat?.id;if(id==null)return;for(let c of S.cols)if(c.stat?.id===id){delete c.stat;delete c.statFormula}}
 function inference(i,test){
  let title=(test?testNames:intervalNames)[i],f=[],row=(s,v='')=>f.push([s,v]),two=[2,3,5].includes(i),p=i>=4,isT=i===1||i===3;
  if(test&&i===6)f=[['观测值',S.cols[0].name],['期望值',S.cols[1].name],['自由度','']];
@@ -3133,16 +3199,14 @@ function inference(i,test){
 
 
 function performStats(i,n,v){
- let command=['OneVar','TwoVar','LinRegMx','LinRegBx','MedMed','QuadReg','CubicReg','QuartReg','PowerReg','ExpReg','LnReg','SinReg','Logistic','LogisticD','MultReg','CorrMat'][i]+' '+(i===0?n+',':'')+v.join(',');
- regression(i,n,v);
+ let o=statArgs(i,n,v),command=statCommand(i,n,o);regression(i,n,o);
  if(P.type===0&&S.results.length){
  let out=S.results.map(([k,z])=>[k,Number.isFinite(z)||arr(z)||typeof z==='string'?z:'undef']);
- let result=out.slice(0,3).map(([k,z])=>k+' = '+(typeof z==='string'?z:fmt(z))).join(', ');
- P.hist.push({raw:command,result,stats:{command,name:regressNames[i],out,i,n,v}});if(P.hist.length>150)P.hist.shift();
+ let result=out.slice(1,4).map(([k,z])=>k+' = '+(typeof z==='string'?z:fmt(z))).join(', ');
+ P.hist.push({raw:command,result,stats:{command,name:regressNames[i],out,i,n,v:o}});if(P.hist.length>150)P.hist.shift();
  P.draft='';render();commit();statResult(regressNames[i],out)
  }
 }
-
 ;
 
 const tplDefs=[

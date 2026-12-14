@@ -84,7 +84,7 @@ module.exports = { Page, sleep, T, fresh, depth, READ_FIELD, READ_GLYPHS, READ_K
 /* 找到屏幕上显示某段文字的菜单项/按钮（只读位置），然后用真实点击点它 */
 T.prototype.clickText = async function (re, scope = 'button') {
   const r = await this.p.read(`(()=>{const re=new RegExp(${JSON.stringify(re.source)},${JSON.stringify(re.flags)});const c=[...document.querySelectorAll(${JSON.stringify(scope)})].filter(e=>e.offsetParent&&re.test(e.textContent.trim()));if(!c.length)return null;const e=c[c.length-1],b=e.getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2,e.textContent.trim().slice(0,40)]})()`);
-  if (!r) throw Error('屏幕上找不到：' + re);
+  if (!r) { try { await this.p.shot('shots/notfound-' + Date.now() + '.png'); } catch {} throw Error('屏幕上找不到：' + re); }
   await this.at(r[0], r[1]); await sleep(150); return r[2];
 };
 T.prototype.menuTexts = function () { return this.p.read(`[...document.querySelectorAll('button')].filter(b=>b.offsetParent&&b.closest('[class*=menu],#menus,.popup')).map(b=>b.textContent.trim().slice(0,40))`); };

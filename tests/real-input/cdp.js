@@ -9,6 +9,8 @@ class Page {
     const p = new Page(t.webSocketDebuggerUrl, t.id, port);
     await p.ready;
     await p.send('Page.enable'); await p.send('Runtime.enable');
+    /* 页面处于前台、拥有焦点（真机上前台页面就是这样）；否则无界面浏览器里触摸不会触发 focus 事件 */
+    await p.send('Emulation.setFocusEmulationEnabled', { enabled: true });
     p.errors = [];
     p.listeners.push(d => {
       if (d.method === 'Runtime.exceptionThrown') p.errors.push(d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text);
