@@ -3057,7 +3057,7 @@ function regression(i,count=0,done=null){
  if(i>=11&&i<=13){[eq,out]=nonlinear(i,x,y);if(i===11&&S.deg){let [a,b,c,d]=out.map(row=>row[1]);eq=a+'*sin(('+b+'*x+('+c+'))*180/π)+('+d+')'}}let t=parse(eq),res=x.map((v,j)=>y[j]-ev(t,{x:v})),q=1-sum(res.map(v=>v*v))/sum(y.map(v=>(v-mean(y))**2));finite(q);
  S.vars.resid=res;if(v[n+1]!=='无'){let k=+v[n+1].slice(1)-1;while(S.funcs.length<=k)S.funcs.push('');S.funcs[k]=eq}
  statResult(regressNames[i],[['回归方程',eq],...out,['R²',q],...([2,3,8,9,10].includes(i)?[['r',r]]:[])])
- };let validate=v=>{let ls=i?readLists(v.slice(0,n)):v.slice(0,n).map(readList);if(i&&i!==15&&ls[0].length<2)err('至少需要两行完整的 X、Y 数据');w=val(v[n]);if(i)check(ls.every(a=>a.length===ls[0].length));if(w!==1){check(arr(w)&&w.every(k=>Number.isInteger(k)&&k>=0)&&sum(w)>0&&sum(w)<30000&&ls.every(a=>a.length===w.length));ls=ls.map(a=>a.flatMap((v,j)=>range(w[j]).fill(v)))}values=ls};if(done){validate(done);compute(done)}else question(regressNames[i],fields,compute,'',validate)
+ };let validate=v=>{let ls=i?readLists(v.slice(0,n)):v.slice(0,n).map(readList);if(i&&i!==15&&ls[0].length<2)err('至少需要两行完整的 X、Y 数据');let w=val(v[n]);if(i)check(ls.every(a=>a.length===ls[0].length));if(w!==1){check(arr(w)&&w.every(k=>Number.isInteger(k)&&k>=0)&&sum(w)>0&&sum(w)<30000&&ls.every(a=>a.length===w.length));ls=ls.map(a=>a.flatMap((v,j)=>range(w[j]).fill(v)))}values=ls};if(done){validate(done);compute(done)}else question(regressNames[i],fields,compute,'',validate)
 }
 function inference(i,test){
  let title=(test?testNames:intervalNames)[i],f=[],row=(s,v='')=>f.push([s,v]),two=[2,3,5].includes(i),p=i>=4,isT=i===1||i===3;
