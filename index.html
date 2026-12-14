@@ -38,7 +38,7 @@ body:not(.whole) #workspace.focused,body:not(.whole) #device.focused{outline:2px
 #panel p{font-size:.84em;line-height:1.49;margin:8px 0}#panel h4{margin:.5em 0}#panel .catalogList{height:32cqh;overflow:auto;border:1px solid #8e969a;background:white}#panel .catalogList button{width:100%;text-align:left;border:0;background:white;border-radius:0}#panel .catalogList button:hover,#panel .catalogList button.sel{background:#0072bf;color:white}
 .homeGrid{display:grid;grid-template-columns:41% 59%;grid-template-rows:1fr auto;font-size:clamp(17px,2.8cqw,31px);background:linear-gradient(#f9f9f9,#e7e9e9);height:100%;overflow:auto}.homeGrid>div{padding:3% 5%;border-right:1px solid #afb6b9}.homeGrid h3{font-size:1.05em;font-weight:500;margin:.2em 0 .5em;color:#333b40}.homeGrid button{display:flex;gap:.55em;width:100%;padding:.35em .55em;text-align:left;align-items:center}.homeGrid .apps{grid-column:1/3;border-top:1px solid #a8b2b6;padding:1.25% 3% 2%}.apps .flex button{flex-direction:column;font-size:.62em;padding:7px 3px;white-space:normal;text-align:center;min-width:0}.apps svg{width:2.3em;height:2.3em}.homeGrid button.sel,.homeGrid button:hover{background:#0774bd;color:white}.homeGrid svg{width:1.2em;height:1.2em}
 #plot{position:relative;flex:1;min-height:0;min-width:0;overflow:hidden;background:white}#plane,#chart{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}#graphRow{display:flex;min-height:0;flex:1}.entryLine{display:flex;align-items:center;gap:7px;border-bottom:1px solid #838b91;padding:1px 4px;background:#ededed}.entryLine input{width:0;flex:1;border:1px solid #9da4aa;padding:3px 6px}.entryLine button{font-size:17px}.entryLine b{font:italic clamp(19px,2.55cqw,27px) Georgia}.entryLine .stack{display:flex;flex-direction:column;line-height:1;gap:1px}.entryLine .stack button{padding:0 5px;font-size:12px}#traceMsg{position:absolute;left:7px;top:7px;background:#fffffff5;border:1px solid #868e93;padding:4px 8px;pointer-events:none;max-width:96%;white-space:pre-wrap;font-size:clamp(14px,2.1cqw,22px)}#valueTable{width:42%;border-left:3px solid #727b7e;overflow:auto}.sheetTable{border-collapse:separate;border-spacing:0;width:100%;font-size:clamp(15px,2.2cqw,24px)}.sheetTable th,.sheetTable td{border-right:1px solid #9da4a8;border-bottom:1px solid #9da4a8;text-align:right;min-width:2.5em;padding:3px 5px;white-space:nowrap}.sheetTable th{background:#e1e3e5;font-weight:normal;text-align:center;color:#30363a}.sheetTable thead{position:sticky;top:0;z-index:2}.sheetTable input{width:100%;border:0;min-width:4.6em;text-align:right;box-shadow:none;padding:2px 5px;font:inherit;background:transparent}.sheetTable input:focus{outline:2px solid #0574bd;outline-offset:-2px;background:#e4f4ff}#sheet td{padding:0}#sheet thead input{text-align:center;color:#145d95;font-style:italic}#sheet .names{background:#f8fbff}.sheetTable .rowNumber{position:sticky;left:0;min-width:2em}.strip{background:#eff0f1;border-bottom:1px solid #9ca6ae;display:flex;align-items:center;padding:4px 7px;gap:10px}.strip input{flex:1}
-#notes{flex:1;resize:none;border:0;box-shadow:none;padding:15px;font:clamp(17px,2.6cqw,27px)/1.5 Arial,sans-serif}.aux{padding:7px 11px;background:#e8ecef;border-top:1px solid #a4acb5}.aux button{padding:3px 6px}.mat{display:grid;gap:3px;overflow:auto}.mat input{width:100%;min-width:42px;text-align:center}.docList{display:flex;flex-wrap:wrap;gap:14px;padding:18px;overflow:auto}.docList button{background:#eef1f4;border:2px solid #9ba7b2;width:30%;height:135px;overflow:hidden;text-overflow:ellipsis}.docList button.sel{border-color:#0088df;background:#dbf0ff}
+#notes{flex:1;resize:none;border:0;box-shadow:none;padding:15px;font:clamp(17px,2.6cqw,27px)/1.5 Arial,sans-serif}#notesWrap{flex:1;position:relative;display:flex;min-height:0;min-width:0}#notesWrap #notes{position:relative;min-width:0}#notes.rich{color:transparent;caret-color:#15191e;background:transparent}#notesInk{position:absolute;left:0;top:0;overflow:hidden;pointer-events:none;white-space:pre-wrap;overflow-wrap:break-word;padding:15px;box-sizing:border-box;font:clamp(17px,2.6cqw,27px)/1.5 Arial,sans-serif;color:#15191e;background:#fff}#notesInk .b{-webkit-text-stroke:.04em currentColor}#notesInk .i{font-style:italic}#notesInk .u{text-decoration:underline}.aux{padding:7px 11px;background:#e8ecef;border-top:1px solid #a4acb5}.aux button{padding:3px 6px}.mat{display:grid;gap:3px;overflow:auto}.mat input{width:100%;min-width:42px;text-align:center}.docList{display:flex;flex-wrap:wrap;gap:14px;padding:18px;overflow:auto}.docList button{background:#eef1f4;border:2px solid #9ba7b2;width:30%;height:135px;overflow:hidden;text-overflow:ellipsis}.docList button.sel{border-color:#0088df;background:#dbf0ff}
 @media(max-height:700px){#rail button{height:41px}#rail .group{margin-top:3px}}@media(max-width:790px){body:not(.whole){display:block;height:auto;overflow:auto}body:not(.whole) #rail{width:100%;flex-direction:row;position:sticky;top:0;overflow:auto;border-bottom:1px solid #bbb}body:not(.whole) #rail button{height:40px;padding:6px;flex-shrink:0}#rail button:hover:after{display:none}#rail .group{margin:0;border-top:0}body:not(.whole) main{flex-direction:column-reverse;gap:13px;padding:8px}#divider{display:none}#workspace{width:100%;flex:none;height:clamp(330px,55dvh,570px)}#status .arrow{padding:1px}#status button{padding-inline:3px}#status{gap:1px}.whole main{padding:3px}.whole #rail{width:44px}.pop{min-width:148px}.homeGrid>div{padding:4px}.homeGrid button{padding:5px}.dialogRow{grid-template-columns:1fr 1fr}}
 .mathshell{display:flex;flex:1;min-width:0;position:relative;align-items:center;min-height:1.9em;font-size:clamp(21px,3cqw,36px);background:white;cursor:text;overflow:hidden}
 .mathshell .written{box-sizing:border-box;display:block;max-width:100%;padding:6px 9px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;white-space:nowrap;font-size:1em;line-height:1.35;min-height:1.85em}
@@ -192,6 +192,7 @@ function surd2(x){if(!isFinite(x)||Math.abs(x)>1e4||Math.abs(x)<1e-6)return null
  for(let c=1;c<=12;c++)for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){let m=R[i],n=R[j],rm=Math.sqrt(m),rn=Math.sqrt(n);for(let a=-12;a<=12;a++){if(!a)continue;let b=(x*c-a*rm)/rn,B=Math.round(b);if(B&&Math.abs(B)<=12&&Math.abs(b-B)<1e-9&&Math.abs((a*rm+B*rn)/c-x)<1e-11*Math.max(1,Math.abs(x))&&g(g(a,B),c)===1){let num=a>0&&B>0||a<0&&B>0?t(B,n)+(a>0?'+':'')+t(a,m):t(a,m)+(B>0?'+':'')+t(B,n);return c===1?num:'('+num+')/'+c}}}return null}
 function parse(src){
  let str=src.toLowerCase().replace(/\binfinity\b/g,'inf').replaceAll('χ²','chi2').replaceAll('θ','theta').replaceAll('ℯ','e').replaceAll('ᴇ','e').replaceAll('⁻','-').replaceAll('⁄','/').replaceAll('³','^3').replaceAll('π',' pi ').replaceAll('²','^2').replaceAll('√','sqrt').replaceAll('∫','integral').replaceAll('∞','inf').replaceAll('−','-').replace(/[×·]/g,'*').replaceAll('÷','/').replaceAll('{','[').replaceAll('}',']').replace(/\]\s*\[/g,'],[').replace(/\s+/g,' ').trim();
+ if(/\d*\.\d*\.|\.\./.test(str))err('语法错误：数字中有多个小数点');
  let t=str.match(/(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?|[a-z_][a-z_0-9]*|:=|\S/g)||[],i=0;
  if(t.length>500)err('表达式过长');
  function read(p=0){
@@ -223,7 +224,9 @@ if(arr(a)&&arr(b)){if(o==='*'&&matrix(a)){let c=matrix(b)?trans(b):null;return a
 return arr(a)?a.map(v=>op(o,v,b)):b.map(v=>op(o,a,v))}
 switch(o){case '+':return a+b;case '-':return a-b;case '*':return a*b;case '/':return a/b;case '^':{if(a<0&&!Number.isInteger(b)){let [p,q]=frac(b).split('/').map(Number);if(q&&q%2)return (-1)**p*(-a)**b}return a**b;}case '≠':return +(a!==b);case '<':return +(a<b);case '>':return +(a>b);case '≤':return +(a<=b);case '≥':return +(a>=b);case '=':return +(a===b)}err()}
 function comb(n,r,p=false){check(Number.isInteger(n)&&Number.isInteger(r)&&n>=r&&r>=0&&n<=1e5);let a=1;for(let i=1;i<=r;i++)a*= (n-i+1)/(p?1:i);return a}
-function normal(z){if(z>8)return 1;if(z< -8)return 0;let a=z,s=z;for(let i=3;i<220;i+=2){a*=z*z/i;s+=a}return Math.max(0,Math.min(1,0.5+s*Math.exp(-z*z/2)/Math.sqrt(2*pi)))}
+function normQ(z){if(Number.isNaN(z))return NaN;if(z<0)return 1-normQ(-z);if(z<3){let a=z,s=z;for(let i=3;i<220;i+=2){a*=z*z/i;s+=a}return Math.max(0,0.5-s*Math.exp(-z*z/2)/Math.sqrt(2*pi))}if(z>38.5)return 0;let t=0;for(let k=200;k>=1;k--)t=k/(z+t);return Math.exp(-z*z/2)/Math.sqrt(2*pi)/(z+t)}
+function normal(z){return z<0?normQ(-z):1-normQ(z)}
+function ncdf(a,b){if(a>=0)return Math.max(0,normQ(a)-normQ(b));if(b<=0)return Math.max(0,normQ(-b)-normQ(-a));return Math.max(0,1-normQ(-a)-normQ(b))}
 function interval(n,f,a,b){check(Number.isSafeInteger(a)&&Number.isSafeInteger(b)&&b>=a&&b-a<10000);let r=n==='sum'?0:1;for(let i=a;i<=b;i++)r=n==='sum'?r+f(i):r*f(i);return r}
 function prob(n,p,l,h){check(Number.isInteger(n)&&n>=0&&n<=5000&&p>=0&&p<=1&&l<=h);if(p===0||p===1)return +(l<=n*p&&h>=n*p);let t=n*Math.log(1-p),s=0;for(let k=0;k<=Math.min(n,h);k++){if(k>=l)s+=Math.exp(t);t+=Math.log((n-k)*p/((k+1)*(1-p)))}return Math.min(1,s)}
 function numeric(n,A){let [x,y,z,w]=A,a=angle(),L=arr(x)?x:A;
@@ -236,8 +239,8 @@ case 'ln':return Math.log(x);case 'log':return Math.log(x)/Math.log(y??10);case 
 case 'mod':return ((x%y)+y)%y;case 'gcd':case 'lcm':{check(Number.isSafeInteger(x)&&Number.isSafeInteger(y));let u=x,v=y;while(v)[u,v]=[v,u%v];return Math.abs(n==='gcd'?u:x*y/u)}
 case 'ncr':return comb(x,y);case 'npr':return comb(x,y,true);
 case 'normpdf':case 'normalpdf':check((z??1)>0);return Math.exp(-.5*((x-(y??0))/(z??1))**2)/(Math.sqrt(2*pi)*(z??1));
-case 'normcdf':case 'normalcdf':check((w??1)>0&&(y===undefined||y>=x));return y===undefined?normal(x):normal((y-(z??0))/(w??1))-normal((x-(z??0))/(w??1));
-case 'invnorm':{check(x>0&&x<1&&(z??1)>0);let l=-9,r=9;for(let i=0;i<60;i++){let m=(l+r)/2;if(normal(m)<x)l=m;else r=m}if(Math.abs(l)<1e-12)l=0;return l*(z??1)+(y??0)}
+case 'normcdf':case 'normalcdf':check((w??1)>0&&(y===undefined||y>=x));return y===undefined?normal(x):ncdf((x-(z??0))/(w??1),(y-(z??0))/(w??1));
+case 'invnorm':{check(x>0&&x<1&&(z??1)>0);let lo=x<.5,p=lo?x:1-x,l=0,r=39;for(let i=0;i<300;i++){let m=(l+r)/2;if(m===l||m===r)break;if(normQ(m)>p)l=m;else r=m}let v=(l+r)/2;if(lo)v=-v;if(Math.abs(v)<1e-12)v=0;return v*(z??1)+(y??0)}
 case 'binompdf':case 'binomcdf':case 'poisspdf':case 'poisscdf':case 'geompdf':case 'geomcdf':case 'tpdf':case 'tcdf':case 'invt':case 'chi2pdf':case 'chi2cdf':case 'invchi2':case 'fpdf':case 'fcdf':case 'invf':return extraDist(n,A);
 case 'sum':return sum(L);case 'mean':if(arr(x)&&arr(y))return wstat('mean',x,y);return mean(L);case 'min':case 'max':return Math[n](...L);case 'median':{if(arr(x)&&arr(y))return wstat('median',x,y);let b=L.slice().sort((u,v)=>u-v);return (b[Math.floor(b.length/2)]+b[Math.floor((b.length-1)/2)])/2}
 case 'stdev':case 'stdevsamp':case 'stdevpop':case 'variance':{if(arr(x)&&arr(y))return wstat(n,x,y);let m=mean(L),v=sum(L.map(t=>(t-m)**2))/(L.length-(n==='stdevpop'?0:1));return n==='variance'?v:Math.sqrt(v)}
@@ -278,7 +281,12 @@ function derive(t,x){if(++budget>150000)err('求导过于复杂');if(!depends(t,
 let [n,u,v]=t,a=derive(u,x),b=derive(v,x),m=S.deg?div('pi',180):1;
 switch(n){case 'neg':return mul(-1,a);case '+':case '-':return bin(n,a,b);case '*':return add(mul(a,v),mul(u,b));case '/':return div(sub(mul(a,v),mul(u,b)),pow(v,2));case '^':if(u==='e')return mul(t,b);if(b===0)return mul(mul(v,pow(u,sub(v,1))),a);return mul(t,add(mul(b,['ln',u]),div(mul(v,a),u)));
 case 'sin':return mul(mul(m,a),['cos',u]);case 'cos':return mul(mul(-1,mul(m,a)),['sin',u]);case 'tan':return div(mul(m,a),pow(['cos',u],2));
-case 'abs':return mul(a,div(u,t));case 'ln':return div(a,u);case 'log':if(b===0)return div(a,mul(u,['ln',v??10]));break;case 'sqrt':return div(a,mul(2,t));case 'exp':return mul(a,t);case 'asin':case 'acos':return div(mul(n==='asin'?1:-1,a),mul(m,['sqrt',sub(1,pow(u,2))]));case 'atan':return div(a,mul(m,add(1,pow(u,2))))}err('暂不支持该函数的符号求导')}
+case 'abs':return mul(a,div(u,t));case 'ln':return div(a,u);case 'log':if(b===0)return div(a,mul(u,['ln',v??10]));break;case 'sqrt':return div(a,mul(2,t));case 'exp':return mul(a,t);case 'asin':case 'acos':return div(mul(n==='asin'?1:-1,a),mul(m,['sqrt',sub(1,pow(u,2))]));case 'atan':return div(a,mul(m,add(1,pow(u,2))));
+case 'sinh':return mul(a,['cosh',u]);case 'cosh':return mul(a,['sinh',u]);case 'tanh':return div(a,pow(['cosh',u],2));
+case 'sec':return mul(mul(m,a),mul(t,['tan',u]));case 'csc':return mul(mul(-1,mul(m,a)),mul(t,['cot',u]));case 'cot':return div(mul(-1,mul(m,a)),pow(['sin',u],2));
+case 'asinh':return div(a,['sqrt',add(pow(u,2),1)]);case 'acosh':return div(a,['sqrt',sub(pow(u,2),1)]);case 'atanh':return div(a,sub(1,pow(u,2)));case 'root':return derive(['^',u,['/',1,v]],x)}
+{let D=typeof n!=='string'?null:has(S.defs,n)?S.defs[n]:/^f[1-9]\d?$/.test(n)&&S.funcs?.[+n.slice(1)-1]?{args:['x'],expr:S.funcs[+n.slice(1)-1]}:null;if(D&&D.args.length===t.length-1){let sb=q=>typeof q==='string'&&D.args.includes(q)?t[1+D.args.indexOf(q)]:arr(q)?q.map((z,i)=>i?sb(z):z):q;return derive(sb(parse(D.expr)),x)}}
+err('暂不支持该函数的符号求导')}
 function poly(t,x){if(t===x)return [0,1];if(!depends(t,x))return [finite(ev(t))];if(!arr(t)||!['+','-','*','/','^','neg'].includes(t[0]))err('此命令需要单变量多项式');let [n,u,v]=t,A=poly(u,x);if(n==='neg')return A.map(q=>-q);
 let B=poly(v,x);function prod(a,b){if(a.length+b.length>84)err('次数过高');let c=range(a.length+b.length-1).fill(0);a.forEach((q,i)=>b.forEach((r,j)=>c[i+j]+=q*r));return c}
 switch(n){case '+':case '-':return range(Math.max(A.length,B.length)).map(i=>op(n,A[i]??0,B[i]??0));case '*':return prod(A,B);case '/':if(B.length===1)return A.map(q=>finite(q/B[0]));break;case '^':if(B.length===1&&Number.isInteger(B[0])&&B[0]>=0&&B[0]<=80){let c=[1];for(let i=0;i<B[0];i++)c=prod(c,A);return c}}
@@ -289,12 +297,13 @@ let [n,u,v]=t;if(n==='+'||n==='-')return bin(n,primitive(u,x),primitive(v,x));if
 if(n==='^'&&!depends(u,x)&&ev(u)>0&&ev(u)!==1){let q=poly(v,x);if(q.length===2&&q[1])return div(t,mul(q[1],u==='e'?1:['ln',u]))}let a=poly(u,x);if(a.length!==2||!a[1])err('暂不支持该原函数，可尝试定积分');let b=a[1];
 if(n==='^'&&!depends(v,x)){let k=ev(v)+1;return k===0?div(['ln',['abs',u]],b):div(pow(u,k),k*b)}
 if(n==='ln'&&u===x)return sub(mul(x,t),x);if(n==='exp')return div(t,b);if(n==='sin'||n==='cos')return div(n==='sin'?mul(-1,['cos',u]):['sin',u],mul(b,S.deg?div('pi',180):1));if(n==='sqrt')return primitive(pow(u,.5),x);err('暂不支持该原函数，可尝试定积分')}
-function roots(f,l,r,N=600){check(r>l);let res=[],a=l,b=f(l),push=v=>{if(Math.abs(f(v))<1e-7&&!res.some(w=>Math.abs(w-v)<1e-7))res.push(Math.abs(v)<1e-12?0:v)};
-if(b===0)push(l);for(let i=1;i<=N;i++){let x=l+(r-l)*i/N,y=f(x);if(y===0)push(x);else if(y*b<0){let L=a,R=x;for(let j=0;j<55;j++){let m=(L+R)/2;if(f(m)*b>0)L=m;else R=m}push((L+R)/2)}a=x;b=y;if(res.length>=60)break}return res}
+function roots(f,l,r,N=600){check(r>l);let res=[],a=l,b=f(l),push=v=>{let y=Math.abs(f(v)),h=1e-6*Math.max(1,Math.abs(v)),sc=Math.abs(f(v+h))+Math.abs(f(v-h));if((y<1e-7||Number.isFinite(sc)&&y<1e-6*sc)&&!res.some(w=>Math.abs(w-v)<1e-7*Math.max(1,Math.abs(v))))res.push(Math.abs(v)<1e-12?0:v)};
+if(b===0)push(l);for(let i=1;i<=N;i++){let x=l+(r-l)*i/N,y=f(x);if(y===0)push(x);else if(y*b<0){let L=a,R=x;for(let j=0;j<200;j++){let m=(L+R)/2;if(m===L||m===R)break;if(f(m)*b>0)L=m;else R=m}push((L+R)/2)}a=x;b=y;if(res.length>=60)break}return res}
 function proots(c){while(c.length&&c.at(-1)===0)c.pop();if(c.length<2)return [];if(c.length===2)return [-c[0]/c[1]];
 if(c.length===3){let [d,b,a]=c,D=b*b-4*a*d;return D<0?[]:D===0?[-b/(2*a)]:[(-b-Math.sqrt(D))/(2*a),(-b+Math.sqrt(D))/(2*a)].sort((a,b)=>a-b)}
 if(c.length>14)err('次数过高');let R=1+Math.max(...c.slice(0,-1).map(v=>Math.abs(v/c.at(-1)))),f=x=>c.reduceRight((v,w)=>v*x+w,0),pts=[-R,...proots(c.slice(1).map((q,i)=>q*(i+1))).filter(x=>Math.abs(x)<R),R],ans=[];
-for(let i=1;i<pts.length;i++){let a=pts[i-1],b=pts[i];if(Math.abs(f(b))<1e-10)ans.push(b);else if(Math.abs(f(a))>=1e-10)ans.push(...roots(f,a,b,1))}return ans}
+let sc=x=>c.reduceRight((v,w)=>v*Math.abs(x)+Math.abs(w),0),zero=x=>Math.abs(f(x))<=Math.max(1e-10*Math.min(1,sc(x)),1e-12*sc(x));
+for(let i=1;i<pts.length;i++){let a=pts[i-1],b=pts[i];if(zero(b))ans.push(b);else if(!zero(a))ans.push(...roots(f,a,b,1))}return ans.map(v=>{let r=Math.round(v);return r!==v&&Math.abs(r-v)<1e-9*Math.max(1,Math.abs(v))&&Math.abs(f(r))<=Math.abs(f(v))?r:v})}
 function factor(c,x){let r=proots(c.slice()),s='';for(let v of r){if(!Number.isInteger(v)&&frac(v)===fmt(v))continue;while(c.length>1){let a=c.slice(1);for(let i=a.length-2;i>=0;i--)a[i]+=a[i+1]*v;if(Math.abs(c[0]+a[0]*v)>1e-9)break;c=a;s+='*(' +x+(v===0?'':v<0?'+'+frac(-v):'-'+frac(v))+')'}}
 let p=polynomial(c,x);return s?(p==='1'?s.slice(1):(c.length>1?'('+p+')':p)+s):p}
 function baseCalc(raw,approx=false){budget=0;let t=parse(raw),[n,u,x,l,r]=arr(t)?t:[],result,value,decimal,mode='=';
@@ -308,7 +317,7 @@ if(n==='nsolve'){if(t.length!==3&&t.length!==5)err('请给出变量及完整的�
 else{if(!c)err('请用 nSolve(方程,变量,下界,上界) 数值求解');let vs=proots(c);result=!c.length?'所有实数':vs.length?vs.map(v=>x+' = '+(approx?fmt(v):exact(v))).join('  or  '):'无实根';
 if(vs.length)value=vs.length===1?vs[0]:vs;
 if(n==='csolve'&&!vs.length&&c.length===3){let [d,b,a]=c;result=x+' = '+fmt(-b/(2*a))+' ± '+exact(Math.sqrt(4*a*d-b*b)/Math.abs(2*a))+'*i'}
-if(vs.length&&c.length>3)mode='≈';
+if(vs.length&&c.length>3&&!vs.every(v=>{let w=snapNum(v),q=frac(w);if(!/^-?\d+(\/\d+)?$/.test(q))return false;let [a,b]=q.split('/').map(Number),z=a/(b||1);return Math.abs(c.reduceRight((s,k)=>s*z+k,0))<=1e-12*c.reduceRight((s,k)=>s*Math.abs(z)+Math.abs(k),0)}))mode='≈';
 if(!approx&&vs.length===2&&c.length===3&&c.every(Number.isSafeInteger)){let [d,b,a]=c,D=b*b-4*a*d;if(D<1e10&&!Number.isInteger(Math.sqrt(D))){let q=radical(D),den=2*Math.abs(a),mid=-b*Math.sign(a),coef=q.includes('*')?parseInt(q):1,g=numeric('gcd',[numeric('gcd',[mid,den]),coef]);den/=g;mid/=g;coef/=g;q=(coef===1?'':coef+'*')+q.slice(q.indexOf('√'));let form=(mid||'')+' ± '+q;result=x+' = '+(den===1?form.trim():mid?'('+form+')/'+den:form.trim()+'/'+den)}}}}
 else if(['expand','simplify','factor'].includes(n)){x=x||'x';let c=poly(u,x);result=n==='factor'?factor(c,x):polynomial(c,x)}
 else if(['diff','d','derivative'].includes(n)){x=x||'x';check(typeof x==='string');let k=l===undefined?1:ev(l);check(k>=1&&k<=5&&Number.isInteger(k));while(k--)u=derive(u,x);try{result=polynomial(poly(u,x),x)}catch{result=show(u)}}
@@ -664,7 +673,7 @@ function extraDist(n,A){
  let pdf=n.endsWith('pdf'),geo=n.startsWith('geom'),a=pdf||z!==undefined?y:geo?1:0,b=z??y;
  check(Number.isInteger(a)&&Number.isInteger(b)&&a<=b&&a>=(geo?1:0));
  if(geo){check(x>0&&x<=1);return (1-x)**(a-1)*(1-(1-x)**(b-a+1))}
- check(x>=0&&isFinite(x));if(!x)return +(a===0);if(pdf)return Math.exp(-x+y*Math.log(x)-logGamma(y+1));return Math.max(0,(a?incGamma(a,x):1)-incGamma(b+1,x))}
+ check(x>=0&&isFinite(x));if(!x)return +(a===0);if(pdf)return Math.exp(-x+y*Math.log(x)-logGamma(y+1));if(b-a<=200000){let s=0,lp=-x+a*Math.log(x)-logGamma(a+1);for(let k=a;k<=b;k++){s+=Math.exp(lp);lp+=Math.log(x/(k+1));if(k>x&&Math.exp(lp)<1e-17*s)break}return Math.min(1,s)}return Math.max(0,(a?incGamma(a,x):1)-incGamma(b+1,x))}
  let pdf=n.endsWith('pdf'),inv=n.startsWith('inv'),d=pdf||inv?y:z,e=pdf||inv?z:w;
  check(d>0&&isFinite(d));let a=d/2,b=e/2,cdf;
  if(n==='tpdf'||n==='tcdf'||n==='invt'){
@@ -804,7 +813,7 @@ function integralCore(f,a,b){
 /* ---------- 无穷级数 ---------- */
 function infSum(f,a){check(Number.isInteger(a));let N=a+4000,s=0,c=0,t=[];for(let k=a;k<N;k++){let v=finite(f(k)),y=v-c,z=s+y;c=z-s-y;s=z;if(k>=N-40)t.push(s)}
  let last=f(N),prev=f(N-1);
- if(Math.sign(last)*Math.sign(prev)<0){let q=[];for(let k=0;k<24;k++){q.push(s);s+=f(N+k)}for(let j=0;j<22;j++)q=q.slice(1).map((v,i)=>(v+q[i])/2);return q[0]}
+ if(Math.sign(last)*Math.sign(prev)<0){{let m=[N,10*N,100*N,1000*N].map(k=>Math.abs(f(k)));if(!m.every(Number.isFinite)||!(m[3]<1e-12*Math.max(1,Math.abs(s))||m.slice(1).every((v,i)=>v<.95*m[i])))err('级数发散（undef）')}let q=[];for(let k=0;k<24;k++){q.push(s);s+=f(N+k)}for(let j=0;j<22;j++)q=q.slice(1).map((v,i)=>(v+q[i])/2);return q[0]}
  if(Math.abs(last)>1e-7*Math.max(1,Math.abs(s)))err('级数发散（undef）');
  let tail;try{tail=integral(f,N-.5,Infinity)}catch{err('级数发散（undef）')}return s+tail}
 /* ---------- 多元多项式 / 有理式（用于化简、展开、参数方程） ---------- */
@@ -955,19 +964,35 @@ function solveAll(n,eq,x,approx,dom){
  if(D){lo=D[0];hi=D[1]}else if(!c&&trigIn(f)){lo=0;hi=S.deg?360:2*pi;note='  （0≤'+x+'≤'+(S.deg?'360':'2π')+'，其他区间请用 | 限定）'}
  let vs=c?(c.length?proots(c.slice()):null):numRoots(g,lo,hi,isFinite(lo)&&isFinite(hi)?6000:4000);
  if(c&&vs)vs=vs.filter(v=>inDom(v,D));else if(!c)vs=vs.filter(v=>inDom(v,D?D:[lo,hi]));
- if(rel){let rs=(vs||[]).slice().sort((a,b)=>a-b),inc=rel==='≤'||rel==='≥',test=v=>{let y=g(v);return rel==='<'||rel==='≤'?y<0:y>0},pieces=[],L=D?D[0]:-Infinity,H=D?D[1]:Infinity,cuts=[L,...rs,H];
-  for(let i=0;i<cuts.length-1;i++){let a=cuts[i],b=cuts[i+1],m=!isFinite(a)&&!isFinite(b)?0:!isFinite(a)?b-1:!isFinite(b)?a+1:(a+b)/2;if(!(a<b)||!test(m))continue;
-   let la=isFinite(a)?(i===0&&D?showVal(a,approx)+(D[2]?' < ':' ≤ '):showVal(a,approx)+(inc?' ≤ ':' < ')):'',rb=isFinite(b)?(i===cuts.length-2&&D?(D[3]?' < ':' ≤ ')+showVal(b,approx):(inc?' ≤ ':' < ')+showVal(b,approx)):'';
-   let p=la+x+rb;if(!la)p=x+rb;if(!rb)p=isFinite(a)?x+(inc?' ≥ ':' > ')+showVal(a,approx):x;pieces.push([a,b,p])}
-  for(let i=pieces.length-1;i>0;i--)if(pieces[i][0]===pieces[i-1][1]&&inc&&Math.abs(g(pieces[i][0]))<1e-12){/* merge touching */}
-  if(!pieces.length)return {result:'false',mode:'='};if(pieces.length===1&&!isFinite(pieces[0][0])&&!isFinite(pieces[0][1]))return {result:'true',mode:'='};
-  return {result:pieces.map(p=>p[2]).join(' or '),mode:'='}}
+ if(vs)vs=vs.map(v=>v||0);let poles=c?[]:polesOf(f,x,D?D[0]:lo,D?D[1]:hi);if(!c&&poles.length&&vs)vs=vs.filter(v=>!isHole(g,v,poles));
+ if(rel){
+  let L=D?D[0]:note?lo:-Infinity,H=D?D[1]:note?hi:Infinity;if(!(L<H))return {result:L===H&&!D?.[2]&&!D?.[3]&&Number.isFinite(g(L))&&(rel==='≤'?g(L)<=0:rel==='≥'?g(L)>=0:false)?x+' = '+showVal(L,approx):'false',mode:'='};
+  const same=(a,b)=>a===b||isFinite(a)&&isFinite(b)&&Math.abs(a-b)<=1e-10*Math.max(1,Math.abs(a)),sv=v=>showVal(v,approx);
+  let edges=c?[]:edgesOf(g,L,H),rs=(vs||[]).filter(v=>!poles.some(p=>same(p,v))).sort((a,b)=>a-b),inc=rel==='≤'||rel==='≥',lt=rel==='<'||rel==='≤',
+   sat=v=>{let y=g(v);if(!Number.isFinite(y))return false;if(Math.abs(y)<=1e-13)return inc;return lt?y<0:y>0},pts=[];
+  for(let v of [...rs,...poles,...edges])if(v>L&&v<H&&!pts.some(w=>same(w,v)))pts.push(v);pts.sort((a,b)=>a-b);
+  let cuts=[L,...pts,H],incl=v=>{if(!isFinite(v)||poles.some(p=>same(p,v)))return false;if(D&&(v===D[0]&&D[2]||v===D[1]&&D[3]))return false;if(rs.some(r=>same(r,v)))return inc;return sat(v)},pieces=[];
+  for(let i=0;i<cuts.length-1;i++){let a=cuts[i],b=cuts[i+1];if(!(a<b))continue;let m=!isFinite(a)&&!isFinite(b)?0:!isFinite(a)?b-1-Math.abs(b)*.5:!isFinite(b)?a+1+Math.abs(a)*.5:(a+b)/2;if(!sat(m))continue;pieces.push({a,b,ia:incl(a),ib:incl(b)})}
+  if(inc)for(let v of rs)if(v>=L&&v<=H&&inDom(v,D)&&!pieces.some(p=>same(p.a,v)||same(p.b,v)))pieces.push({a:v,b:v,ia:true,ib:true});
+  pieces.sort((p,q)=>p.a-q.a);let out=[];for(let p of pieces){let o=out.at(-1);if(o&&same(o.b,p.a)&&(o.ib||p.ia)){o.b=p.b;o.ib=p.ib}else out.push({...p})}
+  if(!out.length)return {result:'false'+note,mode:'='};
+  if(out.length===1&&out[0].a===-Infinity&&out[0].b===Infinity)return {result:'true',mode:'='};
+  return {result:out.map(({a,b,ia,ib})=>same(a,b)?x+' = '+sv(a):isFinite(a)&&isFinite(b)?sv(a)+(ia?' ≤ ':' < ')+x+(ib?' ≤ ':' < ')+sv(b):isFinite(a)?x+(ia?' ≥ ':' > ')+sv(a):isFinite(b)?x+(ib?' ≤ ':' < ')+sv(b):'true').join(' or ')+note,mode:'='}}
  if(c&&!c.length)return {result:'true',mode:'='};
  if(!vs.length)return {result:n==='zeros'?'[ ]':'false'+note,mode:'='};
  let exactAll=vs.every(v=>exact(snapNum(v))!==fmt(snapNum(v))||Number.isInteger(snapNum(v)));
  let ap=approx||!exactAll;S.ans=vs.length===1?vs[0]:vs;
  if(n==='zeros')return {result:'['+vs.map(v=>showVal(v,ap)).join(', ')+']',mode:ap?'≈':'='};
  return {result:vs.map(v=>x+' = '+showVal(v,ap)).join(' or ')+note,mode:ap&&!approx?'≈':'='}}
+/* 分母的零点（极点）、定义域边界、可去间断点 */
+function polesOf(f,x,lo,hi){let ds=[],out=[];(function w(t){if(!arr(t))return;if(t[0]==='/'&&depends(t[2],x))ds.push(t[2]);if(t[0]==='^'&&depends(t[1],x)){let k=NaN;try{if(!depends(t[2],x))k=ev(t[2])}catch{}if(k<0)ds.push(t[1])}if(['tan','sec'].includes(t[0])&&depends(t[1],x))ds.push(['cos',t[1]]);if(['cot','csc'].includes(t[0])&&depends(t[1],x))ds.push(['sin',t[1]]);t.slice(1).forEach(w)})(f);
+ for(let d of ds){let z=[];try{let c=poly(d,x);while(c.length&&Math.abs(c.at(-1))<1e-14)c.pop();z=proots(c)}catch{try{z=numRoots(gfun(d,x),lo,hi,isFinite(lo)&&isFinite(hi)?4000:3000)}catch{}}for(let v of z){v=snapNum(v)||0;if(v>=lo&&v<=hi&&!out.some(w=>Math.abs(w-v)<1e-9*Math.max(1,Math.abs(v))))out.push(v)}}
+ return out.sort((a,b)=>a-b)}
+function isHole(g,v,poles){return poles.some(p=>{if(Math.abs(p-v)>=1e-6*Math.max(1,Math.abs(p)))return false;let h=1e-5*Math.max(1,Math.abs(p));return [1,-1].every(s=>{let y=g(p+s*h);return Number.isFinite(y)&&Math.abs(y)<1e-3})})}
+function edgesOf(g,lo,hi){let N=1200,pts=[],out=[];if(isFinite(lo)&&isFinite(hi))for(let i=0;i<=N;i++)pts.push(lo+(hi-lo)*i/N);else{let U=Math.asinh(1e4);for(let i=0;i<=N;i++){let v=Math.sinh(-U+2*U*i/N);if(v>=lo&&v<=hi)pts.push(v)}}
+ let ok=pts.map(v=>Number.isFinite(g(v)));
+ for(let i=1;i<pts.length;i++)if(ok[i]!==ok[i-1]){let a=pts[i-1],b=pts[i],fa=ok[i-1];for(let j=0;j<200;j++){let m=(a+b)/2;if(m===a||m===b)break;if(Number.isFinite(g(m))===fa)a=m;else b=m}let e=fa?a:b;e=snapNum(e);if(Math.abs(e)<1e-12)e=0;if(!out.some(w=>Math.abs(w-e)<1e-9*Math.max(1,Math.abs(e))))out.push(e)}
+ return out}
 function checkSol(f,x,r){let vs=freeVars(f);vs.delete(x);let ok=0;for(let j=0;j<30&&ok<3;j++){let env=Object.fromEntries([...vs].map((v,i)=>[v,((j*7+i*13)%19-9)/2.3+.17]));let xv;try{xv=ev(r,env)}catch{continue}if(!Number.isFinite(xv))continue;let y;try{y=ev(f,{...env,[x]:xv})}catch{continue}if(!Number.isFinite(y))continue;if(Math.abs(y)>1e-7*Math.max(1,Math.abs(xv)))return false;ok++}return ok>0}
 function nlSystem(eqs,vars,approx){let fs=eqs.map(e=>e[0]==='='?sub(e[1],e[2]):e),n=vars.length;check(n===fs.length&&n<=4);
  let F=p=>fs.map(f=>ev(f,Object.fromEntries(vars.map((v,i)=>[v,p[i]])))),sols=[],grid=n===1?[[-8],[-3],[-1],[0.5],[2],[6]]:[];
@@ -998,7 +1023,10 @@ function logExact(v,tol){if(!Number.isFinite(v)||!v||!(tol<1e-6*Math.max(1,Math.
  let r=near(v/(pi*pi),12,24);if(r)return coef(r[0],r[1],'π^2');
  return null}
 function niceSnap(v,tol){if(Math.abs(v)<tol)return 0;for(let z of [1,pi,Math.E,Math.SQRT2,Math.sqrt(3)]){let q=v/z;for(let d=1;d<=360;d++){let p=Math.round(q*d);if(p&&Math.abs(q-p/d)*Math.abs(z)<tol)return p/d*z}}return null}
-function limitCalc(u,x,a,dir){if(!dir&&isFinite(a)){let g=h=>{try{let p=ev(u,{[x]:a+h}),q=ev(u,{[x]:a-h});return Number.isFinite(p)&&Number.isFinite(q)?(p+q)/2:NaN}catch{return NaN}},ys=range(8).map(k=>g(.4/2**k));if(ys.every(Number.isFinite)){let T=[ys],be=Infinity,best;for(let k=1;k<6;k++){let p=T[k-1],q=[];for(let i=1;i<p.length;i++)q.push((4**k*p[i]-p[i-1])/(4**k-1));T.push(q);let e=Math.abs(q.at(-1)-q.at(-2));if(e<be){be=e;best=q.at(-1)}}let s1=limitCalc(u,x,a,1),s2=limitCalc(u,x,a,-1);if(typeof s1==='string'||typeof s2==='string'||s1===undefined)return s1===s2?s1:'undef';if(be<1e-7*Math.max(1,Math.abs(best))){let v=niceSnap(best,Math.max(be*50,1e-12*Math.max(1,Math.abs(best))));if(v===null)return logExact(best,Math.max(be*50,1e-12*Math.max(1,Math.abs(best))))??{approx:best};if(v===0||Number.isInteger(v))return v;return exact(v)}return s1}}let side=(s,B=isFinite(a)?10:4)=>{let hs=range(11).map(k=>1/(B*2**k)),g=h=>ev(u,{[x]:isFinite(a)?a+s*h:Math.sign(a)*Math.round(1/h)});
+function oscill(u,x,a,s){let ys=[];for(let k=0;k<24;k++){let h=10**(-1.5-k*.24),y;try{y=ev(u,{[x]:a+s*h})}catch{y=NaN}ys.push(y)}
+ if(!ys.every(Number.isFinite))return false;let d=ys.slice(1).map((v,i)=>v-ys[i]),ch=0;for(let i=1;i<d.length;i++)if(d[i]*d[i-1]<0)ch++;if(ch<6)return false;
+ const amp=A=>Math.max(...A)-Math.min(...A),a1=amp(ys.slice(0,12)),a2=amp(ys.slice(12)),M=Math.max(...ys.map(Math.abs));return a2>.3*a1&&a2>.05*M}
+function limitCalc(u,x,a,dir){if(isFinite(a)&&(dir>0?[1]:dir<0?[-1]:[1,-1]).some(s=>oscill(u,x,a,s)))return 'undef';if(!dir&&isFinite(a)){let g=h=>{try{let p=ev(u,{[x]:a+h}),q=ev(u,{[x]:a-h});return Number.isFinite(p)&&Number.isFinite(q)?(p+q)/2:NaN}catch{return NaN}},ys=range(8).map(k=>g(.4/2**k));if(ys.every(Number.isFinite)){let T=[ys],be=Infinity,best;for(let k=1;k<6;k++){let p=T[k-1],q=[];for(let i=1;i<p.length;i++)q.push((4**k*p[i]-p[i-1])/(4**k-1));T.push(q);let e=Math.abs(q.at(-1)-q.at(-2));if(e<be){be=e;best=q.at(-1)}}let s1=limitCalc(u,x,a,1),s2=limitCalc(u,x,a,-1);if(typeof s1==='string'||typeof s2==='string'||s1===undefined)return s1===s2?s1:'undef';if(be<1e-7*Math.max(1,Math.abs(best))){let v=niceSnap(best,Math.max(be*50,1e-12*Math.max(1,Math.abs(best))));if(v===null)return logExact(best,Math.max(be*50,1e-12*Math.max(1,Math.abs(best))))??{approx:best};if(v===0||Number.isInteger(v))return v;return exact(v)}return s1}}let side=(s,B=isFinite(a)?10:4)=>{let hs=range(11).map(k=>1/(B*2**k)),g=h=>ev(u,{[x]:isFinite(a)?a+s*h:Math.sign(a)*Math.round(1/h)});
   let ys=hs.map(h=>{try{return g(h)}catch{return NaN}});{let j=ys.findIndex(v=>!Number.isFinite(v)),t=ys.slice(j);if(j>=3&&t.every(v=>v===t[0]&&Math.abs(v)===Infinity)&&ys.slice(0,j).every((v,i,A)=>!i||Math.sign(t[0])*(v-A[i-1])>0))return {v:t[0]}}if(ys.slice(-6).some(v=>!Number.isFinite(v)))return {v:NaN};
   let T=[ys.slice()];for(let k=1;k<8;k++){let p=T[k-1],q=[];for(let i=1;i<p.length;i++)q.push((2**k*p[i]-p[i-1])/(2**k-1));T.push(q)}
   let best=ys.at(-1),be=Math.abs(ys.at(-1)-ys.at(-2));for(let k=1;k<8;k++){let r=T[k],e=Math.abs(r.at(-1)-r.at(-2));if(e<be&&Number.isFinite(r.at(-1))){be=e;best=r.at(-1)}}
@@ -1025,14 +1053,14 @@ function symSum(u,k,a,b){let c=poly(u,k),d=c.length-1;check(d>=0&&d<=8);let A=ev
  for(let i=0;i<m;i++){let p=[1],den=1;for(let j=0;j<m;j++)if(j!==i){p=p.map((v,q)=>v*-N[j]+(p[q-1]||0)).concat([p.at(-1)]);den*=N[i]-N[j]}p.forEach((v,q)=>coef[q]+=Y[i]*v/den)}
  coef=coef.map(v=>{let r=Math.round(v*1e6)/1e6;return Math.abs(v-r)<1e-7?r:v});return coef}
 /* ---------- 大整数精确运算 ---------- */
-function bigEval(t){const B=BigInt,ab=v=>v<0n?-v:v,g=(a,b)=>{a=ab(a);b=ab(b);while(b){[a,b]=[b,a%b]}return a},mk=(n,d=1n)=>{if(d===0n)throw 0;if(d<0n){n=-n;d=-d}let q=g(n,d)||1n;return {n:n/q,d:d/q}},I=r=>{if(r.d!==1n)throw 0;return r.n};
+function bigEval(t){let big=false;const B=BigInt,LIM=9007199254740991n,ab=v=>v<0n?-v:v,g=(a,b)=>{a=ab(a);b=ab(b);while(b){[a,b]=[b,a%b]}return a},mk=(n,d=1n)=>{if(d===0n)throw 0;if(d<0n){n=-n;d=-d}let q=g(n,d)||1n,r={n:n/q,d:d/q};if(ab(r.n)>LIM||r.d>LIM)big=true;return r},I=r=>{if(r.d!==1n)throw 0;return r.n};
  const fac=n=>{if(n<0n||n>3000n)throw 0;let r=1n;for(let i=2n;i<=n;i++)r*=i;return r};
- const E=t=>{if(typeof t==='number'){if(!Number.isSafeInteger(t))throw 0;return mk(B(t))}if(!arr(t))throw 0;let [o,u,v]=t;
+ const E=t=>{if(typeof t==='number'){if(!Number.isSafeInteger(t))throw 0;return mk(B(t))}if(t==='ans'){let b=S.ansBig;if(b&&b.v===S.ans)return mk(B(b.n),B(b.d));throw 0}if(!arr(t))throw 0;let [o,u,v]=t;
   switch(o){case 'neg':{let a=E(u);return mk(-a.n,a.d)}case '+':case '-':{let a=E(u),b=E(v);return mk(o==='+'?a.n*b.d+b.n*a.d:a.n*b.d-b.n*a.d,a.d*b.d)}case '*':{let a=E(u),b=E(v);return mk(a.n*b.n,a.d*b.d)}case '/':{let a=E(u),b=E(v);return mk(a.n*b.d,a.d*b.n)}
    case '^':{let a=E(u),k=I(E(v));if(ab(k)>20000n)throw 0;if(k<0n)return mk(a.d**-k,a.n**-k);return mk(a.n**k,a.d**k)}case '!':case 'factorial':return mk(fac(I(E(u))));
    case 'ncr':case 'npr':{let n=I(E(u)),r=I(E(v));if(r<0n||r>n)throw 0;let p=1n;for(let i=0n;i<r;i++)p*=n-i;return mk(o==='npr'?p:p/fac(r))}
    case 'mod':{let a=I(E(u)),b=I(E(v));return mk(((a%b)+b)%b)}case 'gcd':return mk(g(I(E(u)),I(E(v))));default:throw 0}};
- try{let r=E(t),lim=9007199254740991n;if(ab(r.n)<=lim&&r.d<=lim)return null;return r}catch{return null}}
+ try{let r=E(t);return big?r:null}catch{return null}}
 function bigSci(n,d=1n){let neg=n<0n;if(neg)n=-n;let s=(n*10n**40n/d).toString(),e=s.length-41,m=s[0]+'.'+s.slice(1,S.digits).replace(/0+$/,'');return (neg?'-':'')+m.replace(/\.$/,'')+'E'+e}
 /* ---------- 三角展开 ---------- */
 function tExp(t){if(!arr(t))return t;let a=t.map((q,i)=>i?tExp(q):q),[o,u]=a;
@@ -1050,7 +1078,14 @@ function deSolve(eqs,x,y){let [l,r]=topSplit(eqs,'=');check(r!==undefined);const
  let A=derive(F,y);if(depends(A,y))err('暂不支持该微分方程');let Bq=sub(F,mul(A,y)),B=niceStr(Bq,x);B=parse(B.replace(/π/g,'pi'));
  let M=primitive(mul(-1,A),x),mu=pow('e',M),I=primitive(mul(mu,B),x);return y+' = '+niceStr(div(add(I,'c1'),mu),x)}
 /* ---------- 新入口 ---------- */
-function calc(raw,approx=false){S.memo=new Map();let r;try{r=calcX(raw,approx)}catch(e){if(e instanceof RangeError)err('运算过于复杂');throw e}finally{S.memo=null;S.domain=null}return r}
+function calc(raw,approx=false){S.memo=new Map();let r,prev=S.ans,px=S.ansExpr,src=raw;S.ansExpr=null;
+ if(px&&/\bans\b/i.test(raw))src=raw.replace(/\bans\b/gi,'('+px+')');
+ try{try{r=calcX(src,approx)}catch(e){if(e instanceof RangeError)err('运算过于复杂');let z=null;if(book.cas&&/超出实数范围/.test(e.message)&&!/:=|→|\b(?:solve|nsolve|zeros|integral|int|diff|sum|product|limit|seq|desolve)\s*\(/i.test(src)){try{z=complexCalc(src,approx)}catch{}}if(z&&/\bi\b/.test(z.result))r=z;else throw e}}
+ catch(e){S.ansExpr=px;throw e}finally{S.memo=null;S.domain=null}
+ r.raw=raw;if(S.ans===prev)ansFrom(r.result);return r}
+/* 把本次结果写入 Ans：数值直接保存，含变量或 i 的结果按表达式保存 */
+function ansFrom(res){let s=String(res).trim();if(!s||/[=<>≤≥≠±]|\bor\b|\band\b|^(?:true|false|done|undef)$|[\u4e00-\u9fff]/i.test(s))return;let t;try{t=parse(s)}catch{return}
+ let v;try{v=ev(t)}catch{}if(typeof v==='number'&&!Number.isNaN(v)||arr(v)&&v.flat(9).every(Number.isFinite)){S.ans=v;return}if(freeVars(t).size||/\bi\b/.test(s))S.ansExpr=s}
 
 /* ---------- 精确模式下的符号常数（ln(2)、sin(1)、e^2、π/4+1 …） ---------- */
 const SYMOPS=['+','-','*','/','^','neg','sqrt','root','ln','log','exp','abs','sin','cos','tan','sec','csc','cot','asin','acos','atan','sinh','cosh','tanh'];
@@ -1082,6 +1117,31 @@ function symConst(t,v){
  if(!Number.isFinite(w)||Math.abs(w-v)>1e-9*Math.max(1,Math.abs(v)))return null;
  if(/\d\.\d|\dE-?\d/i.test(out))return null;{let m=out.match(/^-([^+\-]+)\+(\d+(?:\/\d+)?)$/);if(m)out=m[2]+'-'+m[1]}return out}
 
+function intRat(R){let L=1,g=(a,b)=>b?g(b,a%b):a;for(let M of [R.n,R.d])for(let {c} of M.values()){let q=frac(c).split('/'),d=+(q[1]||1);if(!Number.isInteger(d)||d>1e6)return [R.n,R.d];L=L*d/g(L,d)}return L===1?[R.n,R.d]:[mpScale(R.n,L),mpScale(R.d,L)]}
+function tCollect(t){let vs=[...freeVars(t)];if(vs.length!==1)err('tCollect 只支持单变量的三角多项式');let x=vs[0],g=gfun(t,x),U=S.deg?180/pi:1,N=64,K=12,ys=range(N).map(j=>g(2*pi*j/N*U));if(!ys.every(Number.isFinite))err('tCollect 只支持单变量的三角多项式');
+ let A=[],B=[];for(let k=0;k<=K;k++){let ca=0,sb=0;for(let j=0;j<N;j++){ca+=ys[j]*Math.cos(2*pi*k*j/N);sb+=ys[j]*Math.sin(2*pi*k*j/N)}A.push(ca*(k?2:1)/N);B.push(sb*2/N)}
+ for(let r of [.37,1.91,4.03,5.55]){let y=A[0];for(let k=1;k<=K;k++)y+=A[k]*Math.cos(k*r)+B[k]*Math.sin(k*r);if(!(Math.abs(y-g(r*U))<1e-9*Math.max(1,Math.abs(y))))err('tCollect 只支持单变量的三角多项式')}
+ let out=[];const add=(c,body)=>{if(Math.abs(c)<1e-11)return;let e=exact(snapNum(c));if(!body)return out.push(e);let m=e.match(/^(-?)(\d+)\/(\d+)$/);out.push(m?m[1]+(m[2]==='1'?'':m[2]+'*')+body+'/'+m[3]:e==='1'?body:e==='-1'?'-'+body:e+'*'+body)};
+ add(A[0],'');for(let k=1;k<=K;k++){let arg=k===1?x:k+'*'+x;add(A[k],'cos('+arg+')');add(B[k],'sin('+arg+')')}
+ return out.length?out.join('+').replace(/\+-/g,'-'):'0'}
+function convertExpr(src,kind,base){let t=parse(src),B=base?parse(base):null;
+ const W=q=>{if(!arr(q))return q;let [o,...xs]=q,a=xs.map(W),u=a[0];
+  if(kind==='ln'&&o==='log')return ['/',['ln',u],['ln',a[1]??10]];
+  if(kind==='logbase'){if(o==='ln')return ['/',['log',u,B],['log','e',B]];if(o==='log')return ['/',['log',u,B],['log',a[1]??10,B]]}
+  if(kind==='exp'){if(o==='sinh')return ['/',['-',['^','e',u],['^','e',['neg',u]]],2];if(o==='cosh')return ['/',['+',['^','e',u],['^','e',['neg',u]]],2];if(o==='tanh')return ['/',['-',['^','e',['*',2,u]],1],['+',['^','e',['*',2,u]],1]];if(o==='^'&&typeof u==='number'&&u>0)return ['^','e',['*',a[1],['ln',u]]]}
+  if((kind==='sin'||kind==='cos')&&o==='tan')return ['/',['sin',u],['cos',u]];
+  if(o==='^'&&arr(u)&&(kind==='sin'&&u[0]==='cos'||kind==='cos'&&u[0]==='sin')&&Number.isInteger(a[1])&&a[1]>0&&a[1]%2===0){let r=['-',1,['^',[kind,u[1]],2]];return a[1]===2?r:['^',r,a[1]/2]}
+  return [o,...a]};
+ return pretty(show(W(t))).replace(/\bsqrt\(/g,'√(')}
+function anova2(){question('双向方差分析',[['数组 1',S.cols[0].name||'a[]'],['数组 2',S.cols[1].name||'b[]'],['数组 3',S.cols[2]?.name||''],['数组 4',''],['行因子水平数','1']],vs=>{
+ let lv=Number(vs.pop()),L=vs.filter(q=>String(q).trim()).map(readList),k=L.length,n=L[0]?.length;check(k>=2&&L.every(a=>a.length===n)&&Number.isInteger(lv)&&lv>=1);
+ let all=L.flat(),G0=mean(all),SST=sum(all.map(v=>(v-G0)**2)),rows,f=(ss,d,dE,MSE)=>{let F=ss/d/MSE;return [F,1-extraDist('fcdf',[0,F,d,dE])]};
+ if(lv===1){check(n>=2);let cm=L.map(mean),rm=range(n).map(j=>mean(L.map(a=>a[j]))),SSA=n*sum(cm.map(m=>(m-G0)**2)),SSB=k*sum(rm.map(m=>(m-G0)**2)),SSE=SST-SSA-SSB,dA=k-1,dB=n-1,dE=dA*dB,MSE=SSE/dE;check(MSE>0);let [FA,pA]=f(SSA,dA,dE,MSE),[FB,pB]=f(SSB,dB,dE,MSE);
+  rows=[['因子 F',FA],['因子 p',pA],['因子 df',dA],['因子 SS',SSA],['因子 MS',SSA/dA],['区组 F',FB],['区组 p',pB],['区组 df',dB],['区组 SS',SSB],['区组 MS',SSB/dB],['误差 df',dE],['误差 SS',SSE],['误差 MS',MSE],['s',Math.sqrt(MSE)]]}
+ else{check(n%lv===0&&n/lv>=2);let m=n/lv,cell=(i,r)=>L[i].slice(r*m,(r+1)*m),cm=L.map(mean),rm=range(lv).map(r=>mean(L.flatMap((a,i)=>cell(i,r)))),SSA=lv*m*sum(cm.map(v=>(v-G0)**2)),SSB=k*m*sum(rm.map(v=>(v-G0)**2)),SSE=sum(L.flatMap((a,i)=>range(lv).flatMap(r=>{let c=cell(i,r),mu=mean(c);return c.map(v=>(v-mu)**2)}))),SSI=SST-SSA-SSB-SSE,dA=k-1,dB=lv-1,dI=dA*dB,dE=k*lv*(m-1),MSE=SSE/dE;check(MSE>0);
+  let [FA,pA]=f(SSA,dA,dE,MSE),[FB,pB]=f(SSB,dB,dE,MSE),[FI,pI]=f(SSI,dI,dE,MSE);
+  rows=[['列因子 F',FA],['列因子 p',pA],['列因子 df',dA],['列因子 SS',SSA],['列因子 MS',SSA/dA],['行因子 F',FB],['行因子 p',pB],['行因子 df',dB],['行因子 SS',SSB],['行因子 MS',SSB/dB],['交互作用 F',FI],['交互作用 p',pI],['交互作用 df',dI],['交互作用 SS',SSI],['交互作用 MS',SSI/dI],['误差 df',dE],['误差 SS',SSE],['误差 MS',MSE],['s',Math.sqrt(MSE)]]}
+ statResult('双向方差分析',rows)},'每个数组是列因子的一个水平。行因子水平数为 1 时按区组设计计算；大于 1 时，每个数组按顺序等分给各行因子水平作为重复观测。')}
 function substT(t,x,v){return t===x?v:arr(t)?t.map((q,i)=>i?substT(q,x,v):q):t}
 function recogConst(v,tol){if(!Number.isFinite(v))return null;let w=snapNum(v),e=exact(w);if(e!==fmt(w)||ratQ(w))return e;
  for(let [z,n] of [[Math.sqrt(pi),'√(π)'],[Math.sqrt(2*pi),'√(2*π)'],[pi*pi,'π^2'],[pi*Math.SQRT2,'√(2)*π']]){let q=v/z;for(let d=1;d<=12;d++){let p=Math.round(q*d);if(p&&Math.abs(p)<=48&&Math.abs(q-p/d)*z<tol){let g=(a,b)=>b?g(b,a%b):Math.abs(a),G=g(p,d);p/=G;d/=G;return (p===1?'':p===-1?'-':p+'*')+n+(d>1?'/'+d:'')}}}
@@ -1093,6 +1153,10 @@ function symSolve(eq,x,res,dom){if(!arr(eq)||eq[0]!=='=')return null;if(/[^\sx-z
   let w=snapNum(v),e=exact(w),sym=e!==fmt(w)?e:null;if(!sym)try{sym=symConst(r,v)}catch{}if(!sym)return null;outs.push([v,sym])}
  let tl=Math.max(1e-8,3*10**(1-(S.digits||12))),used=nums.map(n=>outs.find(([v])=>Math.abs(v-n)<tl*Math.max(1,Math.abs(n))));if(new Set(used).size!==used.length)return null;if(used.some(u=>!u))return null;
  return used.map(u=>x+' = '+u[1]).join(' or ')}
+function inlineCas(s,approx){for(let k=0;k<8;k++){let re=/\b(diff|derivative|integral|int|taylor|expand|factor|tcollect|texpand|comdenom|getnum|getdenom|limit)\s*\(/gi,m,hit=false;
+ while((m=re.exec(s))){let i=m.index,j=i+m[0].length,d=1;for(;j<s.length&&d;j++){if(s[j]==='(')d++;else if(s[j]===')')d--}if(d)break;let call=s.slice(i,j);if(call.length===s.trim().length)continue;
+  let r;try{r=calcX(call,approx)}catch{continue}let v=String(r?.result??'').replace(/\s*\+\s*C$/,'');if(!v||/[=<>≤≥]|\bor\b|undef|[\u4e00-\u9fff]/.test(v)||v.toLowerCase()===call.toLowerCase())continue;
+  s=s.slice(0,i)+'('+v+')'+s.slice(j);hit=true;break}if(!hit)return s}return s}
 function splitArgs(s){return topSplit(s,',').map(q=>q.trim())}
 function calcX(raw,approx){
  let s=raw.trim().replace(/>=/g,'≥').replace(/<=/g,'≤').replace(/!=/g,'≠').replace(/\s+and\s+/gi,' and ');
@@ -1103,7 +1167,7 @@ function calcX(raw,approx){
   for(let c of conds){c=c.trim();let m=c.match(/^([a-zA-Z]\w*)\s*=\s*([^=].*)$/);if(m){subs.push([m[1].toLowerCase(),m[2]]);continue}
    let tk=c.split(/(≤|≥|<|>)/).map(q=>q.trim());check(tk.length===3||tk.length===5);
    let vi=tk.findIndex((q,i)=>i%2===0&&/^[a-zA-Z]\w*$/.test(q)&&!['pi','e'].includes(q.toLowerCase()));check(vi>=0);let v=tk[vi].toLowerCase(),d=dom[v]??[-Infinity,Infinity,false,false];
-   for(let i=0;i<tk.length;i+=2){if(i===vi)continue;let b=val(tk[i].replace(/π/g,'pi')),o=i<vi?tk[i+1]:tk[i-1],left=i<vi;let lower=left?(o==='<'||o==='≤'):(o==='>'||o==='≥'),strict=o==='<'||o==='>';if(lower){d[0]=b;d[2]=strict}else{d[1]=b;d[3]=strict}}dom[v]=d}
+   for(let i=0;i<tk.length;i+=2){if(i===vi)continue;let b=val(tk[i].replace(/π/g,'pi')),o=i<vi?tk[i+1]:tk[i-1],left=i<vi;let lower=left?(o==='<'||o==='≤'):(o==='>'||o==='≥'),strict=o==='<'||o==='>';if(lower){if(b>d[0]||b===d[0]&&strict){d[0]=b;d[2]=strict}}else{if(b<d[1]||b===d[1]&&strict){d[1]=b;d[3]=strict}}}dom[v]=d}
   if(Object.keys(dom).length)S.domain=dom;
   if(!subs.length)return calcX(main,approx);
   const rep=(str)=>subs.reduce((q,[v,w])=>q.replace(new RegExp('(?<![A-Za-z_])'+v+'(?![A-Za-z0-9_(])','gi'),'('+w+')'),str);
@@ -1114,16 +1178,21 @@ function calcX(raw,approx){
  /* solve(... and ..., {x,y}) */
  let m=s.match(/^(solve|csolve|nsolve)\s*\((.*)\)$/is);
  if(m){let a=splitArgs(m[2]);if(a.length>=2&&topSplit(a[0],' and ').length>1){a[0]='{'+topSplit(a[0],' and ').join(',')+'}';s=m[1]+'('+a.join(',')+')'}}
- m=s.match(/^desolve\s*\((.*)\)$/is);if(m){let a=splitArgs(m[1]);check(a.length===3);return done(pretty(deSolve(a[0],a[1].toLowerCase(),a[2].toLowerCase())))}
+ m=s.match(/^desolve\s*\((.*)\)$/is);if(m){if(!book.cas)err('CAS 已关闭。按 ⌂ on，点击顶部「CAS 关闭」启用。');let a=splitArgs(m[1]);check(a.length===3);return done(pretty(deSolve(a[0],a[1].toLowerCase(),a[2].toLowerCase())))}
  {let q=s.match(/^int\s*\((.*)\)$/is);if(q&&splitArgs(q[1]).length===1){let r=calcX('floor('+q[1]+')',approx);r.raw=raw;return r}}
+ if(book.cas)s=inlineCas(s,approx);
  let t;try{t=parse(s)}catch(e){return calc0(s,approx)}
  let [n,a,b,c,d]=arr(t)?t:[];
  if(!book.cas)return calc0(s,approx);
  /* 大整数 */
- if(!approx&&!/[a-z]/i.test(s.replace(/\b(mod|ncr|npr|gcd|factorial)\b/gi,''))){let r=bigEval(t);if(r){S.ans=Number(r.n)/Number(r.d);return done(r.n.toString()+(r.d===1n?'':'/'+r.d),'=',bigSci(r.n,r.d))}}
+ if(!approx&&!/[a-z]/i.test(s.replace(/\b(mod|ncr|npr|gcd|factorial|ans)\b/gi,''))){let r=bigEval(t);if(r){S.ans=Number(r.n)/Number(r.d);S.ansBig={n:String(r.n),d:String(r.d),v:S.ans};let LIM=9007199254740991n,sm=(r.n<0n?-r.n:r.n)<=LIM&&r.d<=LIM;return done(r.n.toString()+(r.d===1n?'':'/'+r.d),'=',sm?(r.d===1n?'':fmt(S.ans)):bigSci(r.n,r.d))}}
  try{
  if(n==='texpand'){return done(niceStr(tExp(a),'x'))}
- if(n==='tcollect')err('暂不支持 tCollect');
+ if(n==='tcollect')return done(tCollect(a));
+ if(['comdenom','getnum','getdenom'].includes(n)&&t.length===2&&freeVars(a).size){MAINV=[...freeVars(a)][0];let [N,Dn]=intRat(ratNorm(ratOf(a))),ns=pretty(mpStr(N)),ds=pretty(mpStr(Dn));if(n==='getnum')return done(ns);if(n==='getdenom')return done(ds);return done(ds==='1'?ns:(/[+\-]/.test(ns.replace(/^-/,''))?'('+ns+')':ns)+'/'+(/[+\-*\/]/.test(ds)?'('+ds+')':ds))}
+ if(n==='cfactor'){let x=typeof b==='string'?b:[...freeVars(a)][0]||'x',co=poly(a,x);while(co.length&&!co.at(-1))co.pop();check(co.length>1);let lead=co.at(-1),fs=cRoots(co).map(z=>{let w=cStr([-z[0],-z[1]],approx);return '('+x+(w==='0'?'':/^-/.test(w)?w:'+'+w)+')'});return done((lead===1?'':lead===-1?'-':(approx?fmt(lead):exact(lead))+'*')+fs.join('*'))}
+ if(n==='series'){let x=typeof b==='string'?b:'x',k=c===undefined?6:ev(c),at=d===undefined?0:ev(d);return done(niceStr(parse(taylor(a,x,k,at)),x))}
+ if(n==='dominantterm'){let x=typeof b==='string'?b:'x',at=c===undefined?0:ev(c),p=parse(taylor(a,x,8,at)),q=null;MAINV=x;let terms=[...ratOf(p).n.values()].filter(o=>Math.abs(o.c)>1e-12);check(terms.length);let lo=terms.reduce((m,o)=>(o.m[x]||0)<(m.m[x]||0)?o:m);return done(pretty(mpStr(new Map([[0,lo]]))))}
  if(n==='solve'||n==='zeros'){if(a?.[0]==='list'){let vars=b?.[0]==='list'?b.slice(1):[b];let lin=true;try{return calc0(s,approx)}catch(e){if(!/一次方程/.test(e.message))throw e;lin=false}return done(...Object.values(nlSystem(a.slice(1),vars,approx)))}
   if(n==='solve'&&!S.domain){let f=a?.[0]==='='?sub(a[1],a[2]):a;let poly1=false;try{poly(f,b??'x');poly1=true}catch{}if(poly1&&!(arr(a)&&['<','>','≤','≥'].includes(a[0])))return calc0(s,approx)}
   let r=solveAll(n,a,b??'x',approx,S.domain);if(!approx&&r.mode==='≈'&&!/\d\.\d|\.\d/.test(s)){let sy=null;try{sy=symSolve(a,b??'x',r.result,S.domain?.[b??'x'])}catch{}if(sy)return done(sy,'=')}return done(r.result,r.mode)}
@@ -1151,11 +1220,12 @@ function calc0(raw,approx=false){
  budget=0;let s=raw.trim().replace(/≥/g,'≥').replace(/>=/g,'≥').replace(/<=/g,'≤').replace(/!=/g,'≠').replace(/^randseed\s+(.+)$/i,'randSeed($1)').replace(/^(.*?)→\s*(\w+)$/,'$2:=$1').replace(/°/g,S.deg?'':'*π/180');
  let done=result=>({raw,result:String(result),mode:'='}),number=a=>{let r=fmt(a);S.ans=a;return done(r)};
  if(/(?:^|[^a-zA-Z_])i\b|\b(?:conj|imag|real|arg)\(/i.test(s)&&!/\b(?:sum|product|seq|integral|diff|solve|nsolve|constructmat)\s*\(/i.test(s)&&!has(S.vars,'i')&&!/^i:=/.test(s))return complexCalc(s,approx);
+ {let cv=s.match(/^(.*?)\s*[▸▶]\s*(ln|exp|sin|cos|logbase\s*\((.+)\))\s*$/i);if(cv&&book.cas){let r=convertExpr(cv[1],cv[2].toLowerCase().replace(/\(.*/,''),cv[3]);return done(r)}}
  if(/[▸▶]/.test(s))return convertUnit(s);if(s.startsWith('©'))return done('');
  if(/^delvar\s/i.test(s)){for(let k of s.slice(7).toLowerCase().split(',')){k=k.trim();if(S.locked?.includes(k))err('变量已锁定');delete S.vars[k];delete S.defs[k]}return done('Done')}
- let def=s.match(/^(?:define\s+)?([a-z]\w*)\(([\w, ]+)\)\s*(?::=|=)(.+)$/i);
+ s=s.replace(/^define\s+lib(?:pub|priv)\s+/i,'Define ');let def=s.match(/^(?:define\s+)?([a-z]\w*)\(([\w, ]+)\)\s*(?::=|=)(.+)$/i);
  if(def&&(/:=/.test(s)||/^define/i.test(s))){let [,k,a,expr]=def;k=k.toLowerCase();parse(expr);check(!['constructor','prototype'].includes(k));S.defs[k]={args:a.toLowerCase().split(',').map(v=>v.trim()),expr};if(/^f[1-9]\d?$/.test(k)&&a==='x')S.funcs[+k.slice(1)-1]=expr;return done('Done')}
- s=s.replace(/^define\s+([a-z]\w*)\s*=/i,'$1:=');
+ s=s.replace(/^define\s+lib(?:pub|priv)\s+/i,'Define ').replace(/^define\s+([a-z]\w*)\s*=/i,'$1:=');
  let t=parse(s),[n,a,b,c,d]=arr(t)?t:[];
  if(n==='sqrt'&&book.cas){try{let v=ev(a);if(v<0)return complexCalc(s,approx)}catch{}}if(n==='solve'&&a?.[0]==='list'&&!book.cas){let vs=linearSystem(a,b);S.ans=vs;return done(vs.map((v,i)=>b[i+1]+' = '+fmt(v)).join(' , '))}if(n===':='&&S.locked?.includes(a))err('变量已锁定');if(!book.cas){if(['solve','csolve','expand','simplify','zeros','czeros','impdif','completesquare','taylor','d','diff','derivative','limit','polyquotient','polyremainder','polygcd'].includes(n)||n==='factor'&&typeof a!=='number'||(n==='integral'||n==='int')&&c==null)err('CAS 已关闭。按 ⌂ on，点击顶部「CAS 关闭」启用。');approx=approx||!book.exactMode&&!/^[\d+\-*/()\s\[\]{}^!,]+$/.test(s)}if(n==='randseed'){setSeed(ev(a));return done('Done')}
  if(['coeff','degree','polyroots','zeros','completesquare','polyremainder','polyquotient','cpolyroots','czeros','polygcd'].includes(n)){
@@ -1288,7 +1358,9 @@ function documentData(){return {vars:{},defs:{},digits:6,deg:false,ans:0,funcs:[
 function newPage(type,problem=0){return {type,problem,hist:[],draft:'',notes:'',shapes:[],window:[-10,10,-6.66666666666667,6.66666666666667,1,1],marks:[],grid:0,plot:'Dot Plot',fx:0,lines:[],axes:true,ends:true,labels:true,hide:[],traceStep:.1}}
 function fresh(){return {version:3,title:'Doc',pos:0,problems:[documentData()],pages:[newPage(-1)],scratch:{data:documentData(),pages:[newPage(0),newPage(1)]},sp:-1,order:'A',cas:false,wiz:true,whole:false}}
 function usePage(){P=book.sp>=0?book.scratch.pages[book.sp]:book.pages[book.pos];S=book.sp>=0?book.scratch.data:book.problems[P.problem]}
-function commit(mark=true){if(mark)dirty=true;try{localStorage.setItem(keyStore,JSON.stringify(book))}catch{notify('请用左侧文件夹导出 JSON 保存。')}updateStatus()}
+let savedJSON=null,externalJSON=null;
+function commit(mark=true){if(mark)dirty=true;let v=JSON.stringify(book);if(v!==savedJSON){try{localStorage.setItem(keyStore,v);savedJSON=v;externalJSON=null}catch{notify('请用左侧文件夹导出 JSON 保存。')}}updateStatus()}
+function adoptExternal(){if(!externalJSON)return;let v=externalJSON;externalJSON=null;try{let d=importBook(v);d.whole=book.whole;book=d;savedJSON=v;render();notify('已载入其他标签页保存的最新内容。',3500)}catch{}}
 function snapshot(){if(!book)return;let v=JSON.stringify(book);if(v!==undo.at(-1)){undo.push(v);if(undo.length>22)undo.shift()}redo=[]}
 function restore(a,b){if(!a.length)return;b.push(JSON.stringify(book));let wh=book.whole;book=JSON.parse(a.pop());book.whole=wh;render();commit()}
 function go(i){if(i<0||i>=book.pages.length)return;book.sp=-1;book.pos=i;render();commit(false)}
@@ -1316,6 +1388,7 @@ function updateStatus(){
 }
 function modifiers(){$('#mods').textContent=[ctrl?'ctrl':'',shift?'⇧':'',caps?'CAPS':''].filter(Boolean).join(' ');for(let [k,v] of [['ctrl',ctrl],['shift',shift]])$('#keys [data-key="'+k+'"]')?.classList.toggle('lit',v)}
 function render(){
+ if(active?.dirty&&active.isConnected&&active.r!=null&&typeof active.onblur==='function')try{active.onblur()}catch{}
  clearMenu();closeBox(false);notify('');overlay='';active=null;ctrl=shift=false;usePage();tool=null;view.replaceChildren();updateStatus();
  switch(P.type){case -1:addPicker();break;case 0:calculator();break;case 1:case 2:graphs();break;case 3:sheet();break;case 4:chart();break;case 5:case 7:notes();break}
 }
@@ -1348,13 +1421,13 @@ function showHome(){
 function homeMove(d){let a=all('.homeGrid button,.docList button');homeIndex=(homeIndex+d+a.length)%a.length;a.forEach((b,i)=>b.classList.toggle('sel',i===homeIndex))}
 function sorter(){overlay='sort';view.innerHTML='<div class="docList"></div>';book.pages.forEach((p,i)=>button($('.docList'),pageNumber(i)+'  '+(types[p.type]||'+'),()=>go(i)));homeIndex=book.pos;homeMove(0)}
 function fileMenu(){return [['New Document',newDoc],['Open from Computer',openFile],['Save to Computer',fileSave],['Close Document',newDoc]]}
-function insertMenu(){return [['Problem',()=>addPage(-1,true)],['Page',()=>addPage(-1)],...[0,1,2,3,4,5,6,9,7,8].map(i=>[types[i],[8,9].includes(i)?null:()=>addPage(i)])]}
-function addPicker(){openMenu('',[0,1,2,3,4,5,6,9,7,8].map(i=>['Add '+types[i],[8,9].includes(i)?null:()=>addPage(i)]))}
+function insertMenu(){return [['Problem',()=>addPage(-1,true)],['Page',()=>addPage(-1)],...[0,1,2,3,4,5,6,9,7,8].map(i=>[types[i],()=>addPage(i)])]}
+function addPicker(){openMenu('',[0,1,2,3,4,5,6,9,7,8].map(i=>['Add '+types[i],()=>addPage(i)]))}
 function documents(){openMenu('Documents',[['File',[['New Document',newDoc],['Open Document',openFile],['Close',newDoc],['Save',fileSave],['Save As...',fileSave]]],['Edit',[['Undo',()=>restore(undo,redo)],['Redo',()=>restore(redo,undo)],['Cut',()=>shortcut('X')],['Copy',()=>shortcut('C')],['Paste',()=>shortcut('V')],['Select All',()=>shortcut('A')]]],['View',[['页面排序器',sorter],['当前页面',()=>go(book.pos)],['全屏',()=>$('#fullscreen').click()]]],['Insert',insertMenu()],['Page Layout',[['Select Layout',()=>setTable(!P.table)],['Delete Page',deletePage]]],['Problem & Page',[['Page Sorter',sorter],['Insert Problem',()=>addPage(-1,true)],['Insert Page',()=>addPage(-1)],['Delete Page',deletePage]]],['Settings & Status',settings]])}
 function deletePage(){question('Delete Page',[],()=>{snapshot();book.pages.splice(book.pos,1);if(!book.pages.length)book.pages=[newPage(-1)];go(Math.min(book.pos,book.pages.length-1))},'删除当前文档页面？')}
 function settings(){return newSettings()}
 function docSettings(){return documentSettings()}
-function help(){if(LANG==='en')return message('CX II CAS · Graphing Calculator',HELP_EN());message('CX II CAS · 图形计算器','<h4>在手机上使用</h4><p>主页轻触 A 计算、B 图形。屏幕下方的键盘可直接点按。小屏手机向上滑动按键区可用字母键。横放手机可并排看图和按键。工具栏的键盘图标切换系统键盘，可用于粘贴或输入公式。点分享图标复制网址或保存二维码。记录保存在本机当前浏览器中。</p><h4>开始使用</h4><p>按主页中间的 CAS 状态可直接切换符号运算，也可从主页 5 → 1 修改文档设置。首次打开为 CAS 关闭。工具栏的双窗口图标切换整机和大屏。按 ⌂ on 回主页，按左侧的 便签本键在临时计算和绘图之间切换。按 ctrl 再按 doc 插入页面。鼠标点击算式可直接编辑，拖选可替换。历史行改完按 enter 会生成新记录。</p><h4>常用路径</h4><p>计算页 menu 5 4 2 生成随机整数。menu 5 5 '+book.order+' 打开二项 PDF，Tab 换栏，Enter 确认，再按 Enter 计算。点电池图标可切换分布编号。输入框支持粘贴 LaTeX，包括分数、根式、矩阵、定积分与求和。</p><p>绘图页输入函数后按 enter。Tab 显示下一行，↑ 调回已有函数。menu 6 1 找零点，menu 6 4 找交点，用鼠标或键盘指定上下界。ctrl G 切换输入行，ctrl T 切换表格。Esc 逐层退出。</p><p>电脑键盘可用 F1 打开帮助、F2 打开菜单、F3 返回主页、F4 切换临时草稿。点工具栏文件夹导出 JSON。浏览器自动保留本地进度。</p><h4>适用范围</h4><p>这是独立学习工具，未使用 TI 固件。锁形图标仅指 CAS 关闭，不具有考试安全功能。灰色项目暂未实现。图形分析适用于 y=f(x)，几何和三维视图仅覆盖部分工具，数据采集页支持手动输入。目录列出本版命令。点击状态栏角度可切换弧度和角度。CAS 支持部分多项式和基本初等函数，使用双精度与数值方法，近似求根可能漏根，间断点附近需核对。复数仅支持基本运算，部分统计向导和几何构造步骤与实机有差异。程序页仅可编辑文本，无法执行 TI-Basic、Python、Widget 或打开 .tns。没有考试模式。导出图像时，图形页保存绘图区域，计算页保存文本摘要。</p><h4>核对资料</h4><p>按实机照片设置菜单、颜色与顺序。下列官方资料可联网查看。</p><p><a href="https://education.ti.com/-/media/2A5950CB2BCE45A0818BB759B0AB400E#page=90" target="_blank" rel="noopener">TI 中文 CAS 参考指南</a>　<a href="https://education.ti.com/en/customer-support/knowledge-base/ti-nspire-family/product-usage/29570" target="_blank" rel="noopener">二项分布示例</a>　<a href="https://education.ti.com/-/media/8E397FE4BC834CB988CD75EB8B2F7402#page=55" target="_blank" rel="noopener">目录与向导</a>　<a href="https://education.ti.com/html/eguides/nspire/EG_Nspire/EN/content/eg_onlinecalc/m_onlinecalc/oc_keyboard_cas.HTML" target="_blank" rel="noopener">在线版快捷键</a></p>')}
+function help(){if(LANG==='en')return message('CX II CAS · Graphing Calculator',HELP_EN());message('CX II CAS · 图形计算器','<h4>在手机上使用</h4><p>主页轻触 A 计算、B 图形。屏幕下方的键盘可直接点按。小屏手机向上滑动按键区可用字母键。横放手机可并排看图和按键。工具栏的键盘图标切换系统键盘，可用于粘贴或输入公式。点分享图标复制网址或保存二维码。记录保存在本机当前浏览器中。</p><h4>开始使用</h4><p>按主页中间的 CAS 状态可直接切换符号运算，也可从主页 5 → 1 修改文档设置。首次打开为 CAS 关闭。工具栏的双窗口图标切换整机和大屏。按 ⌂ on 回主页，按左侧的 便签本键在临时计算和绘图之间切换。按 ctrl 再按 doc 插入页面。鼠标点击算式可直接编辑，拖选可替换。历史行改完按 enter 会生成新记录。</p><h4>常用路径</h4><p>计算页 menu 5 4 2 生成随机整数。menu 5 5 '+book.order+' 打开二项 PDF，Tab 换栏，Enter 确认，再按 Enter 计算。点电池图标可切换分布编号。输入框支持粘贴 LaTeX，包括分数、根式、矩阵、定积分与求和。</p><p>绘图页输入函数后按 enter。Tab 显示下一行，↑ 调回已有函数。menu 6 1 找零点，menu 6 4 找交点，用鼠标或键盘指定上下界。ctrl G 切换输入行，ctrl T 切换表格。Esc 逐层退出。</p><p>电脑键盘可用 F1 打开帮助、F2 打开菜单、F3 返回主页、F4 切换临时草稿。点工具栏文件夹导出 JSON。浏览器自动保留本地进度。</p><h4>适用范围</h4><p>这是独立学习工具，未使用 TI 固件。锁形图标仅指 CAS 关闭，不具有考试安全功能。灰色项目暂未实现。图形分析适用于 y=f(x)，几何和三维视图仅覆盖部分工具，数据采集页支持手动输入。目录列出本版命令。点击状态栏角度可切换弧度和角度。CAS 支持部分多项式和基本初等函数，使用双精度与数值方法，近似求根可能漏根，间断点附近需核对。复数仅支持基本运算，部分统计向导和几何构造步骤与实机有差异。程序页的「检查语法并存储」可保存 Define 函数（含单行 Return 的 Func），其他 TI-Basic 程序、Python、Widget 和 .tns 文件都不能运行或打开。没有考试模式。导出图像时，图形页保存绘图区域，计算页保存文本摘要，表格页保存单元格。</p><h4>核对资料</h4><p>按实机照片设置菜单、颜色与顺序。下列官方资料可联网查看。</p><p><a href="https://education.ti.com/-/media/2A5950CB2BCE45A0818BB759B0AB400E#page=90" target="_blank" rel="noopener">TI 中文 CAS 参考指南</a>　<a href="https://education.ti.com/en/customer-support/knowledge-base/ti-nspire-family/product-usage/29570" target="_blank" rel="noopener">二项分布示例</a>　<a href="https://education.ti.com/-/media/8E397FE4BC834CB988CD75EB8B2F7402#page=55" target="_blank" rel="noopener">目录与向导</a>　<a href="https://education.ti.com/html/eguides/nspire/EG_Nspire/EN/content/eg_onlinecalc/m_onlinecalc/oc_keyboard_cas.HTML" target="_blank" rel="noopener">在线版快捷键</a></p>')}
 function unsupported(label){notify(label+' · 此功能尚未实现',2600)}
 
 
@@ -1365,8 +1438,36 @@ function unsupported(label){notify(label+' · 此功能尚未实现',2600)}
 const LANG=(()=>{let q=/[?&]lang=(en|zh)\b/.exec(location.search)?.[1];if(q)return q;try{let v=localStorage.getItem('cx-lang');if(v==='en'||v==='zh')return v}catch{}return /^zh/i.test(navigator.language||'zh')?'zh':'en'})();
 function setLang(l){let ok=false;try{localStorage.setItem('cx-lang',l);ok=localStorage.getItem('cx-lang')===l}catch{}try{commit(false)}catch{}
  if(ok&&!/[?&]lang=/.test(location.search))location.reload();else{let u=new URL(location.href);u.searchParams.set('lang',l);location.replace(u.href)}}
-const HELP_EN=()=>'<h4>On a phone</h4><p>On the home screen tap A for Calculator and B for Graphs. Tap the keys below the screen. On small phones swipe the keypad up for the letter keys. Turn the phone sideways to see the screen and keys side by side. The keyboard icon in the toolbar opens the system keyboard for pasting or typing formulas. The share icon copies the link or saves a QR code. Your history stays in this browser on this device.</p><h4>Getting started</h4><p>Tap the CAS status in the middle of the home screen to switch symbolic calculation on or off, or change Document Settings from home 5 → 1. CAS is off the first time you open it. The two-window toolbar icon switches between the handheld and large-screen views. Press ⌂ on for home; the scratchpad key on the left switches between quick calculations and graphs. Press ctrl then doc to insert a page. Click an expression to edit it, or drag to select and replace. Edit a history line and press enter to make a new entry. The 中/EN button in the toolbar switches the language.</p><h4>Common paths</h4><p>Calculator: menu 5 4 2 makes random integers. menu 5 5 '+book.order+' opens Binomial Pdf; Tab moves between fields, Enter confirms, Enter again calculates. Tap the battery icon to switch the distribution numbering. Input boxes accept pasted LaTeX, including fractions, roots, matrices, definite integrals and sums.</p><p>Graphs: type a function and press enter. Tab shows the next line, ↑ recalls existing functions. menu 6 1 finds zeros, menu 6 4 finds intersections; set the bounds with the mouse or keys. ctrl G toggles the entry line, ctrl T toggles the table. Esc steps back out.</p><p>On a computer keyboard: F1 help, F2 menu, F3 home, F4 scratchpad. The folder in the toolbar exports JSON. The browser keeps your progress automatically.</p><h4>Scope</h4><p>This is an independent study tool and contains no TI firmware. The lock icon only means CAS is off; it is not an exam lock. Grey items are not available yet. Graph analysis works for y=f(x); geometry and 3D cover only some tools; Data Collection accepts typed data. The Catalog lists the commands in this version. Tap the angle in the status bar to switch between radians and degrees. CAS covers polynomials and elementary functions using double precision and numerical methods: numeric root finding can miss roots, so check near discontinuities. Complex numbers support basic operations only, and some statistics wizards and geometry steps differ from the handheld. Program pages are text only and cannot run TI-Basic, Python, Widgets or open .tns files. There is no exam mode. Image export saves the plot area on graph pages and a text summary on calculator pages.</p><h4>References</h4><p>Menus, colours and order follow photos of the real handheld. These official TI pages need internet.</p><p><a href="https://education.ti.com/-/media/2A5950CB2BCE45A0818BB759B0AB400E#page=90" target="_blank" rel="noopener">CAS Reference Guide (Chinese)</a>　<a href="https://education.ti.com/en/customer-support/knowledge-base/ti-nspire-family/product-usage/29570" target="_blank" rel="noopener">Binomial example</a>　<a href="https://education.ti.com/-/media/8E397FE4BC834CB988CD75EB8B2F7402#page=55" target="_blank" rel="noopener">Catalog and wizards</a>　<a href="https://education.ti.com/html/eguides/nspire/EG_Nspire/EN/content/eg_onlinecalc/m_onlinecalc/oc_keyboard_cas.HTML" target="_blank" rel="noopener">Online keyboard shortcuts</a></p>';
-const ZH_EN=`值	Value
+const HELP_EN=()=>'<h4>On a phone</h4><p>On the home screen tap A for Calculator and B for Graphs. Tap the keys below the screen. On small phones swipe the keypad up for the letter keys. Turn the phone sideways to see the screen and keys side by side. The keyboard icon in the toolbar opens the system keyboard for pasting or typing formulas. The share icon copies the link or saves a QR code. Your history stays in this browser on this device.</p><h4>Getting started</h4><p>Tap the CAS status in the middle of the home screen to switch symbolic calculation on or off, or change Document Settings from home 5 → 1. CAS is off the first time you open it. The two-window toolbar icon switches between the handheld and large-screen views. Press ⌂ on for home; the scratchpad key on the left switches between quick calculations and graphs. Press ctrl then doc to insert a page. Click an expression to edit it, or drag to select and replace. Edit a history line and press enter to make a new entry. The 中/EN button in the toolbar switches the language.</p><h4>Common paths</h4><p>Calculator: menu 5 4 2 makes random integers. menu 5 5 '+book.order+' opens Binomial Pdf; Tab moves between fields, Enter confirms, Enter again calculates. Tap the battery icon to switch the distribution numbering. Input boxes accept pasted LaTeX, including fractions, roots, matrices, definite integrals and sums.</p><p>Graphs: type a function and press enter. Tab shows the next line, ↑ recalls existing functions. menu 6 1 finds zeros, menu 6 4 finds intersections; set the bounds with the mouse or keys. ctrl G toggles the entry line, ctrl T toggles the table. Esc steps back out.</p><p>On a computer keyboard: F1 help, F2 menu, F3 home, F4 scratchpad. The folder in the toolbar exports JSON. The browser keeps your progress automatically.</p><h4>Scope</h4><p>This is an independent study tool and contains no TI firmware. The lock icon only means CAS is off; it is not an exam lock. Grey items are not available yet. Graph analysis works for y=f(x); geometry and 3D cover only some tools; Data Collection accepts typed data. The Catalog lists the commands in this version. Tap the angle in the status bar to switch between radians and degrees. CAS covers polynomials and elementary functions using double precision and numerical methods: numeric root finding can miss roots, so check near discontinuities. Complex numbers support basic operations only, and some statistics wizards and geometry steps differ from the handheld. On program pages, Check Syntax & Store saves Define functions (including a Func with a single Return). Other TI-Basic programs, Python, Widgets and .tns files cannot be run or opened. There is no exam mode. Image export saves the plot area on graph pages and a text summary on calculator pages and the cells on spreadsheet pages.</p><h4>References</h4><p>Menus, colours and order follow photos of the real handheld. These official TI pages need internet.</p><p><a href="https://education.ti.com/-/media/2A5950CB2BCE45A0818BB759B0AB400E#page=90" target="_blank" rel="noopener">CAS Reference Guide (Chinese)</a>　<a href="https://education.ti.com/en/customer-support/knowledge-base/ti-nspire-family/product-usage/29570" target="_blank" rel="noopener">Binomial example</a>　<a href="https://education.ti.com/-/media/8E397FE4BC834CB988CD75EB8B2F7402#page=55" target="_blank" rel="noopener">Catalog and wizards</a>　<a href="https://education.ti.com/html/eguides/nspire/EG_Nspire/EN/content/eg_onlinecalc/m_onlinecalc/oc_keyboard_cas.HTML" target="_blank" rel="noopener">Online keyboard shortcuts</a></p>';
+const ZH_EN=`语法错误：数字中有多个小数点	Syntax error: a number has more than one decimal point
+tCollect 只支持单变量的三角多项式	tCollect only handles trigonometric polynomials in one variable
+行因子水平数	Row factor levels
+列因子	Column factor
+行因子	Row factor
+交互作用	Interaction
+因子	Factor
+区组	Block
+误差	Error
+每个数组是列因子的一个水平。行因子水平数为 1 时按区组设计计算；大于 1 时，每个数组按顺序等分给各行因子水平作为重复观测。	Each list is one level of the column factor. With 1 row factor level the test uses a block design; with more, each list is split in order into equal groups of replicates, one group per row level.
+已载入其他标签页保存的最新内容。	Loaded the newer version saved in another tab.
+开口方向	Opens
+左右	Left / right
+上下	Up / down
+暂不支持旋转的圆锥曲线。	Rotated conics are not supported yet.
+请先绘制圆、椭圆、双曲线或抛物线。	Draw a circle, ellipse, hyperbola or parabola first.
+双曲线	Hyperbola
+抛物线	Parabola
+选择曲线	Choose Curve
+曲线	Curve
+离线版不支持轨迹作图，可用「几何追踪」记录点的运动路径。	Locus is not available offline. Use Geometry Trace to record the path of a point.
+循环引用：相关单元格已清空，请修改公式	Circular reference: the cells involved were cleared. Edit the formulas.
+只能导入文本格式的程序文件。	Only plain-text program files can be imported.
+检查语法并存储	Check Syntax & Store
+离线版没有库文档，无法创建库快捷方式。	There are no library documents offline, so library shortcuts cannot be created.
+日期无效：	Invalid date: 
+至少需要两行完整的 X、Y 数据	At least two complete rows of X and Y data are needed
+成功次数 x 必须是 0 到 n 之间的整数	The number of successes x must be a whole number from 0 to n
+值	Value
 列	Column
 圆	Circle
 幂	Power
@@ -2251,8 +2352,21 @@ function texExpression(raw,map=null){
  function args(end){let values=[],joined='',close=null;do{if(values.length){let a=ts[p++];joined+=map?token(a,','):'\\mathpunct{,}'}let v=row();values.push(v);joined+=v}while(ts[p]?.s===',');if(ts[p]?.s===end)close=ts[p++];return {joined,close,values}}
  let t=args(';').joined;if(p<ts.length)throw Error('Unbalanced expression');return t
 }
+/* 求导范围、函数的幂、对数底数：按括号边界截取 */
+function latexFix(s){
+ s=s.replace(/\\(sinh|cosh|tanh|sec|csc|cot)\b/g,'$1').replace(/\\(log|ln)(?=_)/g,'$1');
+ const grab=(i)=>{let o=s[i],c={'(':')','{':'}','[':']'}[o];if(c){let d=0;for(let j=i;j<s.length;j++){if(s[j]===o)d++;else if(s[j]===c&&!--d)return [s.slice(i+1,j),j+1]}return null}let m=s.slice(i).match(/^\\?[a-zA-Zπθ]+(?:\^\{?[\w.]+\}?)?|^[\d.]+/);return m?[m[0],i+m[0].length]:null};
+ const term=(i)=>{let d=0,j=i;for(;j<s.length;j++){let ch=s[j];if('({['.includes(ch))d++;else if(')}]'.includes(ch)){if(!d)break;d--}else if(!d&&/[+\-=,<>]/.test(ch)&&j>i&&!/[\^_{(]/.test(s[j-1]))break}return [s.slice(i,j),j]};
+ const D=/\\(?:d?frac|tfrac)\s*\{\s*(?:d|\\partial)\s*(?:\^\s*\{?\s*(\d)\s*\}?)?\s*\}\s*\{\s*(?:d|\\partial)\s*([a-z])\s*(?:\^\s*\{?\s*(\d)\s*\}?)?\s*\}\s*/;
+ for(let k=0;k<12;k++){let m=s.match(D);if(!m)break;let i=m.index+m[0].length,g='({['.includes(s[i])?grab(i):term(i);if(!g||!g[0].trim())break;let n=m[1]||m[3];s=s.slice(0,m.index)+'diff('+g[0]+','+m[2]+(n&&n!=='1'?','+n:'')+')'+s.slice(g[1])}
+ const P=/(?<![a-zA-Z])(a?sin|a?cos|a?tan|sec|csc|cot|sinh|cosh|tanh|ln|log)\s*\^\s*(?:\{([^{}]+)\}|\(([^()]+)\)|(\d+))\s*/;
+ for(let k=0;k<12;k++){let m=s.match(P);if(!m)break;let i=m.index+m[0].length;if(i>=s.length)break;let g=s[i]==='('||s[i]==='{'?grab(i):grab(i);if(!g)break;let e=(m[2]||m[3]||m[4]).trim(),f=m[1];s=s.slice(0,m.index)+(e==='-1'&&/^(sin|cos|tan)$/.test(f)?'a'+f+'('+g[0]+')':'('+f+'('+g[0]+'))^('+e+')')+s.slice(g[1])}
+ s=s.replace(/(?<![a-zA-Z\\])(sinh|cosh|tanh|sin|cos|tan|sec|csc|cot|ln|log)\s+(\d*\.?\d+[a-zA-Z]?(?![a-zA-Z])|\\?(?:pi|theta)\b|[a-zA-Zπθ](?![a-zA-Z]))/g,'$1($2)');
+ for(let k=0;k<12;k++){let m=s.match(/(?<![a-zA-Z])log_\s*(?:\{([^{}]+)\}|([\w.]))\s*/);if(!m)break;let i=m.index+m[0].length,g=i<s.length?grab(i):null;if(!g)break;s=s.slice(0,m.index)+'log('+g[0]+','+(m[1]||m[2])+')'+s.slice(g[1])}
+ return s}
 function fromLatex(text){
- let s=text.trim().replace(/^\\[\[(]|\\[\])]$/g,'').replace(/\\(?:sin|cos|tan)\^\{-1\}/g,q=>'a'+q.slice(1,4)).replace(/^\$+|\$+$/g,'').replace(/\\(?:left|right|,|;|!|quad|displaystyle)\s*/g,'').replace(/\\(?:cdot|times)/g,'*').replace(/\\div/g,'/').replace(/\\pi\b/g,'π').replace(/\\infty/g,'∞').replace(/\\(?:mathrm|operatorname|text)\{([a-zA-Z]+)\}/g,'$1').replace(/\\(sin|cos|tan|ln|log|exp|abs|arcsin|arccos|arctan)\b/g,'$1').replace(/arc(sin|cos|tan)/g,'a$1');
+ let s=text.trim().replace(/([\w)}])\\(?=(?:sinh|cosh|tanh|sin|cos|tan|sec|csc|cot|ln|log|exp|sqrt|frac|pi|theta)\b)/g,'$1 \\').replace(/\\left\s*\|([\s\S]*?)\\right\s*\|/g,'abs($1)').replace(/\\lvert([\s\S]*?)\\rvert/g,'abs($1)').replace(/\^\s*\{\s*\\circ\s*\}|\^\s*\\circ|\\degree/g,'°').replace(/^\\[\[(]|\\[\])]$/g,'').replace(/\\(?:sin|cos|tan)\^\{-1\}/g,q=>'a'+q.slice(1,4)).replace(/^\$+|\$+$/g,'').replace(/\\(?:left|right|,|;|!|quad|displaystyle)\s*/g,'').replace(/\\(?:cdot|times)/g,'*').replace(/\\div/g,'/').replace(/\\pi\b/g,'π').replace(/\\infty/g,'∞').replace(/\\(?:mathrm|operatorname|text)\{([a-zA-Z]+)\}/g,'$1').replace(/\\(sin|cos|tan|ln|log|exp|abs|arcsin|arccos|arctan)\b/g,'$1').replace(/arc(sin|cos|tan)/g,'a$1');
+ s=latexFix(s);
  s=s.replace(/\\begin\{[bp]?matrix\}([\s\S]*?)\\end\{[bp]?matrix\}/g,(_,body)=>'[['+body.split('\\\\').map(row=>row.replaceAll('&',',')).join('],[')+']]');
  for(let j=0;j<24;j++){let v=s.replace(/\\(?:d?frac|tfrac)\s*\{d\}\s*\{d\s*([a-z])\}\s*(.*)$/,'diff($2,$1)').replace(/\\(?:d?frac|tfrac)\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g,'(($1)/($2))').replace(/\\sqrt\[([^\]]+)\]\{([^{}]*)\}/g,'root($2,$1)').replace(/\\sqrt\s*\{([^{}]*)\}/g,'sqrt($1)').replace(/\^\{([^{}]*)\}/g,'^($1)');if(s===v)break;s=v}
  s=s.replace(/^\\lim_\{([a-z])\s*\\to\s*([^}]+)\}\s*(.+)$/,'limit($3,$1,$2)').replace(/\\ln/g,'ln');
@@ -2355,7 +2469,7 @@ function multiReg(index,mode=0){
  let names=S.cols.filter(col=>col.name).map(col=>col.name),f=[['X 数组',names.slice(0,2).join(',')],['Y 数组',names[2]||'']];
  if(mode===1)f.push(['置信水平','0.95']);
  question(!mode?regressNames[index]:mode===1?intervalNames[7]:testNames[10],f,([xs,ys,conf])=>{
- let y=readList(ys),x=xs.split(',').map(readList),n=y.length,h=x.length,k=h+1,df=n-k;
+ let ls=readLists([...xs.split(','),ys]),y=ls.pop(),x=ls,n=y.length,h=x.length,k=h+1,df=n-k;
  check(h>0&&df>0&&x.every(a=>a.length===n));let A=[range(n).fill(1),...x],B=trans(A),M=gauss(op('*',A,B),'inv'),b=op('*',op('*',M,A),y),pred=op('*',B,b),res=y.map((v,j)=>v-pred[j]),ss=dot(res,res),q=1-ss/sum(y.map(t=>(t-mean(y))**2)),rows=[['R²',q],['df',df],['s',Math.sqrt(ss/df)]];
  b.forEach((v,j)=>{let e=Math.sqrt(M[j][j]*ss/df);rows.push(['b'+j,v]);if(mode===1){let d=e*extraDist('invt',[(1+val(conf))/2,df]);rows.push(['区间',[v-d,v+d]])}if(mode===2){rows.push(['t',v/e],['p',2*extraDist('tcdf',[Math.abs(v/e),Infinity,df])])}});
  S.vars.resid=res;statResult(!mode?regressNames[index]:mode===1?intervalNames[7]:testNames[10],rows)
@@ -2447,12 +2561,35 @@ function hideGraph(){openMenu('Hide/Show',S.funcs.map((f,i)=>[(P.hide.includes(i
 function curveStyle(){let options=S.funcs.map((_,i)=>'f'+(i+1));check(options.length);question('Attributes',[['Graph',options[0],options],['Color','Blue',['Blue','Red','Green','Purple','Orange','Teal']],['Line Style','Solid',['Solid','Dashed','Dotted']],['Thickness','2',['1','2','3','4']]],([f,color,mode,w])=>{(P.styles??={})[+f.slice(1)-1]={color:colors[['Blue','Red','Green','Purple','Orange','Teal'].indexOf(color)],mode,w:+w};draw();commit()})}
 function slider(){question('Slider Settings',[['Variable','a'],['Value','1'],['Minimum','-5'],['Maximum','5'],['Step Size','0.1']],([k,v,l,h,s])=>{check(/^[a-z][a-z0-9]*$/i.test(k)&&+h>+l&&+s>0);S.vars[k]=+v;P.slider=[k,+l,+h,+s];commit();draw()})}
 function otherCurve(kind){
- let forms={web:[['g(x)','cos(x)'],['x₀','1'],['n','10']],parametric:[['x(t)','cos(t)'],['y(t)','sin(t)'],['tMin','0'],['tMax','2π']],polar:[['r(θ)','2cos(3θ)'],['θMin','0'],['θMax','2π']],scatter:[['x',S.cols[0].name],['y',S.cols[1].name]],sequence:[['u(n)','n'],['nMin','1'],['nMax','10']],relation:[['Relation','x^2+y^2=9']],ode:[["y' =",'x-y'],['x₀','0'],['y₀','1']]};
+ let forms={web:[['g(x)','cos(x)'],['x₀','1'],['n','10']],parametric:[['x(t)','cos(t)'],['y(t)','sin(t)'],['tMin','0'],['tMax',S.deg?'360':'2π']],polar:[['r(θ)','2cos(3θ)'],['θMin','0'],['θMax',S.deg?'360':'2π']],scatter:[['x',S.cols[0].name],['y',S.cols[1].name]],sequence:[['u(n)','n'],['nMin','1'],['nMax','10']],relation:[['Relation','x^2+y^2=9']],ode:[["y' =",'x-y'],['x₀','0'],['y₀','1']]};
  question(kind,forms[kind],a=>addCurve(kind,a),'',a=>{for(let x of a)parse(x)})}
 function addCurve(kind,a){snapshot();P.lines.push({kind,a});hideLine();draw();commit()}
-function equations(){return [['Line',()=>question('Line',[['m',1],['b',0]],([m,b])=>{showLine();insert('('+m+')*x+('+b+')');commitGraph()})],['Parabola',()=>question('Parabola',[['a',1],['h',0],['k',0]],([a,h,k])=>{showLine();insert('('+a+')*(x-('+h+'))^2+('+k+')');commitGraph()})],['Circle',()=>askNumbers('Circle',[['h',0],['k',0],['r',3]],([x,y,r])=>addCurve('ellipse',[x,y,r,r]))],['Ellipse',()=>askNumbers('Ellipse',[['h',0],['k',0],['a',4],['b',2]],a=>addCurve('ellipse',a))],['Hyperbola',()=>otherCurve('relation')],['Conic',()=>otherCurve('relation')]]}
-function conic(i){let q=P.lines.find(t=>t.kind==='ellipse');if(!q)return notify('Select a circle or ellipse first.');let [h,k,a,b]=q.a,u=a>=b?1:0,c=Math.sqrt(Math.abs(a*a-b*b));let pts=j=>[[h+u*j,k+(1-u)*j],[h-u*j,k-(1-u)*j]];
- if(i<3){for(let [x,y] of i===0?[[h,k]]:pts(i===1?Math.max(a,b):c))P.marks.push({x,y});draw();commit()}else notify(['','','','x = '+h+', y = '+k,c?(u?'x':'y')+' = '+(u?h:k)+' ± '+short(Math.max(a,b)**2/c):'Undefined','None',a===b?'r = '+a:'Not a circle','e = '+short(c/Math.max(a,b)),short(2*Math.min(a,b)**2/Math.max(a,b))][i])}
+function equations(){return [['Line',()=>question('Line',[['m',1],['b',0]],([m,b])=>{showLine();insert('('+m+')*x+('+b+')');commitGraph()})],['Parabola',()=>question('Parabola',[['a',1],['h',0],['k',0]],([a,h,k])=>{showLine();insert('('+a+')*(x-('+h+'))^2+('+k+')');commitGraph()})],['Circle',()=>askNumbers('Circle',[['h',0],['k',0],['r',3]],([x,y,r])=>addCurve('ellipse',[x,y,r,r]))],['Ellipse',()=>askNumbers('Ellipse',[['h',0],['k',0],['a',4],['b',2]],a=>addCurve('ellipse',a))],['Hyperbola',()=>question('Hyperbola',[['开口方向','左右',['左右','上下']],['h','0'],['k','0'],['a','2'],['b','1']],([o,h,k,a,b])=>{let v=[h,k,a,b].map(q=>finite(val(q)));check(v[2]>0&&v[3]>0);addCurve('hyperbola',[...v,o==='上下'?'y':'x'])})],['Conic',()=>otherCurve('relation')]]}
+function conicInfo(q){
+ if(q.kind==='ellipse'){let [h,k,a,b]=q.a.map(Number);return {type:a===b?'circle':'ellipse',h,k,a,b}}
+ if(q.kind==='hyperbola'){let [h,k,a,b,o]=q.a;return {type:'hyperbola',h:+h,k:+k,a:+a,b:+b,o}}
+ if(q.kind!=='relation')return null;let u;try{u=parse(q.a[0])}catch{return null}let f=u[0]==='='?sub(u[1],u[2]):u,F=(x,y)=>ev(f,{x,y}),c0,A,C,D,E,B;
+ try{c0=F(0,0);A=(F(1,0)+F(-1,0))/2-c0;D=(F(1,0)-F(-1,0))/2;C=(F(0,1)+F(0,-1))/2-c0;E=(F(0,1)-F(0,-1))/2;B=F(1,1)-A-C-D-E-c0}catch{return null}
+ const M=(x,y)=>A*x*x+B*x*y+C*y*y+D*x+E*y+c0;for(let [x,y] of [[2.3,-1.7],[-3.1,.6],[.7,2.9],[5.2,4.4]]){let v;try{v=F(x,y)}catch{return null}if(!(Math.abs(v-M(x,y))<=1e-8*Math.max(1,Math.abs(v))))return null}
+ [A,B,C,D,E,c0]=[A,B,C,D,E,c0].map(v=>Math.abs(v)<1e-12?0:v);if(B)return {type:'rotated'};
+ if(A&&C){let h=-D/(2*A),k=-E/(2*C),R=-c0+D*D/(4*A)+E*E/(4*C);if(!R)return null;
+  if(A*C>0){let a2=R/A,b2=R/C;if(a2<=0||b2<=0)return null;let a=Math.sqrt(a2),b=Math.sqrt(b2);return {type:Math.abs(a-b)<=1e-12*Math.max(a,b)?'circle':'ellipse',h,k,a,b}}
+  return R/A>0?{type:'hyperbola',h,k,a:Math.sqrt(R/A),b:Math.sqrt(-R/C),o:'x'}:{type:'hyperbola',h,k,a:Math.sqrt(R/C),b:Math.sqrt(-R/A),o:'y'}}
+ if(C&&D){let k=-E/(2*C);return {type:'parabola',h:(E*E/(4*C)-c0)/D,k,p:-D/(4*C),o:'x'}}
+ if(A&&E){let h=-D/(2*A);return {type:'parabola',h,k:(D*D/(4*A)-c0)/E,p:-E/(4*A),o:'y'}}
+ return null}
+function conicText(i,c){let {type,h,k,a,b}=c,P2=(x,y)=>'('+short(x)+', '+short(y)+')',ln=(m,x0,y0)=>{let q=y0-m*x0;return 'y = '+(m===1?'':m===-1?'-':short(m))+'x'+(Math.abs(q)<1e-12?'':(q>0?' + ':' - ')+short(Math.abs(q)))};
+ if(type==='parabola'){let {p,o}=c,Fc=o==='x'?[h+p,k]:[h,k+p];return [[null,'None'],[[[h,k]],P2(h,k)],[[Fc],P2(...Fc)],[null,o==='x'?'y = '+short(k):'x = '+short(h)],[null,o==='x'?'x = '+short(h-p):'y = '+short(k-p)],[null,'None'],[null,'Not a circle'],[null,'e = 1'],[null,short(Math.abs(4*p))]][i]}
+ let hy=type==='hyperbola',u=hy?c.o==='x':a>=b,A=hy?a:Math.max(a,b),Bm=hy?b:Math.min(a,b),cc=hy?Math.hypot(a,b):Math.sqrt(Math.abs(a*a-b*b)),along=d=>u?[[h+d,k],[h-d,k]]:[[h,k+d],[h,k-d]],pts=d=>{let v=along(d);return [v,v.map(q=>P2(...q)).join('   ')]};
+ switch(i){case 0:return [[[h,k]],P2(h,k)];case 1:return pts(A);case 2:return cc?pts(cc):[[[h,k]],P2(h,k)];case 3:return [null,'x = '+short(h)+', y = '+short(k)];
+  case 4:return [null,cc?(u?'x':'y')+' = '+short(u?h:k)+' ± '+short(A*A/cc):'Undefined'];
+  case 5:{if(!hy)return [null,'None'];let m=c.o==='x'?b/a:a/b;return [null,ln(m,h,k)+',   '+ln(-m,h,k)]}
+  case 6:return [null,type==='circle'?'r = '+short(a):'Not a circle'];case 7:return [null,'e = '+short(cc/A)];case 8:return [null,short(2*Bm*Bm/A)]}}
+function conic(i){let list=P.lines.map((q,j)=>({q,j,c:conicInfo(q)})).filter(o=>o.c&&o.c.type!=='rotated');
+ if(!list.length)return notify(P.lines.some(q=>conicInfo(q)?.type==='rotated')?'暂不支持旋转的圆锥曲线。':'请先绘制圆、椭圆、双曲线或抛物线。');
+ const name=o=>(o.j+1)+'. '+({circle:'圆',ellipse:'椭圆',hyperbola:'双曲线',parabola:'抛物线'})[o.c.type]+'  '+(o.q.kind==='relation'?o.q.a[0]:'('+short(o.c.h)+', '+short(o.c.k)+')');
+ const run=o=>{let [pts,txt]=conicText(i,o.c);if(pts){for(let [x,y] of pts)P.marks.push({x,y});draw();commit()}notify((list.length>1?name(o)+'：  ':'')+txt,5000)};
+ if(list.length===1)return run(list[0]);let names=list.map(name);question('选择曲线',[['曲线',names.at(-1),names]],([n])=>run(list[Math.max(0,names.indexOf(n))]))}
 function surface(el){
  let W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;let d=Math.min(3,window.devicePixelRatio||1);el.width=Math.round(W*d);el.height=Math.round(H*d);let c=el.getContext('2d');c.scale(d,d);c.fillStyle='white';c.fillRect(0,0,W,H);return {W,H,c}
 }
@@ -2487,11 +2624,13 @@ function draw(){
  G.error=errors.join(' ')
  }else{line(W-94,30,W-24,30);line(W-94,26,W-94,34);line(W-24,26,W-24,34);text('1 cm',W-78,17)}
  for(let [x,y] of P.geomTrace||[])point(X(x),Y(y),'#1986bf',1.8);paintShapes();
- for(let mark of P.marks)paintMark(mark);paintTool()
+ if(P.type===1)P.marks=P.marks.filter(m=>{if(!m.src)return true;if(m.src.ids.some(k=>!funcs.some(o=>o.i===k)))return true;let sg=markSig(m.src.ids);if(sg===m.sig)return true;let r=markOf(m.src.i,m.src.ids,m.src.a,m.src.x,true);if(!r?.mark)return false;Object.assign(m,r.mark);return true});
+ for(let mark of P.marks)if(!mark.src||mark.src.ids.every(k=>funcs.some(o=>o.i===k)))paintMark(mark);paintTool()
 }
 function drawCurve(q,i){
  let {c,X,Y,ix,iy,l,r,W,H,point}=G,{kind,a}=q,col=colors[(i+2)%colors.length];c.strokeStyle=col;c.lineWidth=2;c.beginPath();
  function dot(x,y){point(X(x),Y(y),col,3)}
+ if(kind==='hyperbola'){let [h,k,A,B,o]=a,T=Math.acosh(Math.max(2,(Math.max(r-l,G.t-G.b)+Math.abs(h)+Math.abs(k)+Math.abs(l)+Math.abs(r))/Math.min(A,B)))+1;for(let s of [1,-1]){c.beginPath();for(let j=0;j<=500;j++){let t=-T+2*T*j/500,u=s*Math.cosh(t),v=Math.sinh(t),px=o==='y'?h+B*v:h+A*u,py=o==='y'?k+A*u:k+B*v;if(j)c.lineTo(X(px),Y(py));else c.moveTo(X(px),Y(py))}c.stroke()}return}
  if(kind==='ellipse'){let [x,y,a1,b1]=a;c.ellipse(X(x),Y(y),Math.abs(X(a1)-X(0)),Math.abs(Y(b1)-Y(0)),0,0,2*pi);c.stroke();return}
  let v=a.map(s=>parse(s));
  if(kind==='web'){let x=ev(v[1]);c.moveTo(X(x),Y(0));for(let n=0;n<Math.min(250,ev(v[2]));n++){let y=ev(v[0],{x});c.lineTo(X(x),Y(y));c.lineTo(X(y),Y(y));x=y}c.stroke();return}if(kind==='relation'){let u=v[0],f=u[0]==='='?sub(u[1],u[2]):u;let last=Array(Math.ceil(W/3)+1);for(let y=0;y<H;y+=3){let prev;for(let x=0;x<W;x+=3){let z=ev(f,{x:ix(x),y:iy(y)});if(z===0||z*prev<0||z*last[x/3]<0)point(x,y,col,1.7);last[x/3]=prev=z}}return}
@@ -2505,8 +2644,9 @@ function findPoint(f,a,b,type){
  let h=Math.max(1e-5,(b-a)*1e-5),df=x=>(f(x+h)-f(x-h))/(2*h);
  let solve=g=>roots(g,a,b,700).filter(x=>isFinite(f(x)));
  if(type===0||type===3){
-  let xs=solve(f);if(!xs.length)xs=solve(df).filter(x=>Math.abs(f(x))<1e-8);
-  if(!xs.length&&Math.abs(f(a))<1e-9)xs=[a];return xs[0]}
+  let sc=Math.max(1e-300,...range(41).map(k=>Math.abs(f(a+(b-a)*k/40))).filter(Number.isFinite)),tiny=v=>Math.abs(v)<=1e-12*sc;
+  let xs=solve(f);if(!xs.length)xs=solve(df).filter(x=>tiny(f(x)));
+  if(!xs.length&&f(a)===0)xs=[a];return xs[0]}
  if(type===4){let u=Math.max(1e-3,(b-a)*.001),g=x=>(f(x+u)-2*f(x)+f(x-u))/(u*u);
  return solve(g).find(x=>g(x-u)*g(x+u)<0)}
  let xs=solve(df).filter(x=>df(x-5*h)*df(x+5*h)<0&&(type===1?df(x+5*h)>0:df(x+5*h)<0));
@@ -2521,20 +2661,29 @@ function beginAnalyze(i){
 }
 function traceBegin(all){hideLine();if(!G.funcs.length)return notify('没有可跟踪的函数。');tool={kind:'trace',all,at:0,buf:'',x:(G.l+G.r)/2,y:0};draw()}
 function chosen(t){return t.ids.map(i=>G.funcs.find(o=>o.i===i))}
+function markSig(ids){return JSON.stringify([ids.map(k=>S.funcs[k]),ids.map(k=>P.bounds?.[k]??null),S.deg,S.vars])}
+function markOf(i,ids,lower,x,quiet){let fs=ids.map(k=>G.funcs.find(o=>o.i===k));if(!fs.length||fs.some(o=>!o))return null;let [o,p]=fs,f=o.f,mark={x,y:f(x)};
+ if(i===5){let h=1e-5*Math.max(1,Math.abs(x)),sl=k=>(f(x)-f(x-k))/k,sr=k=>(f(x+k)-f(x))/k,d1=sr(h)-sl(h),d2=sr(h/10)-sl(h/10),M=Math.max(1,Math.abs(sl(h)),Math.abs(sr(h)));
+  if(!Number.isFinite(d1)||!Number.isFinite(d2))mark.label='dy/dx = undef';
+  else if(Math.abs(d2)>1e-4*M&&Math.abs(d2)>.5*Math.abs(d1)){mark.label='dy/dx = undef';if(!quiet)notify((LANG==='en'?'Not differentiable here: left derivative ':'此处不可导：左导数 ')+short(sl(h/10))+(LANG==='en'?', right derivative ':'，右导数 ')+short(sr(h/10)),4000)}
+  else mark.label='dy/dx = '+short((f(x+h)-f(x-h))/(2*h))}
+ else if(i>=0){let a=lower,b=x,g=p?z=>f(z)-p.f(z):f;
+  if(i===6||i===7){let v=integral(i===6?g:z=>Math.abs(g(z)),a,b);mark={x:(a+b)/2,y:f((a+b)/2),label:(i===6?'∫ = ':'Area = ')+short(v),shade:[a,b,o.i,p?.i??-1]}}
+  else{let xx=findPoint(g,a,b,i);if(!isFinite(xx))return {miss:true};mark.x=roundsmall(xx);mark.y=roundsmall(f(xx))}}
+ if(!isFinite(mark.y))return {undef:true};
+ mark.src={i,ids:ids.slice(),a:lower??null,x};mark.sig=markSig(ids);return {mark}}
 function finishPoint(x){
- let q=tool,{i}=q,[o,p]=chosen(q),f=o.f,y=f(x),mark={x,y};
- if(i===5){let h=1e-5*Math.max(1,Math.abs(x));mark.label='dy/dx = '+short((f(x+h)-f(x-h))/(2*h))}
- else{let a=q.lower,b=x;if(!(a<b)){q.buf='';draw();return notify('上界必须大于下界。')}
- let g=p?z=>f(z)-p.f(z):f;
- if(i===6||i===7){let v=integral(i===6?g:z=>Math.abs(g(z)),a,b);mark={x:(a+b)/2,y:f((a+b)/2),label:(i===6?'∫ = ':'Area = ')+short(v),shade:[a,b,o.i,p?.i??-1]}}
- else{let xx=findPoint(g,a,b,i);if(!isFinite(xx)){tool=null;draw();return notify('在区间内未找到'+tr(aNames[i]))}mark.x=roundsmall(xx);mark.y=roundsmall(f(xx))}}
- if(!isFinite(mark.y))return notify('Undefined value.');snapshot();P.marks.push(mark);tool=null;draw();commit()
+ let q=tool,{i}=q;if(i!==5&&!(q.lower<x)){q.buf='';draw();return notify('上界必须大于下界。')}
+ let r=markOf(i,q.ids,q.lower,x);if(!r){tool=null;draw();return}
+ if(r.miss){tool=null;draw();return notify('在区间内未找到'+tr(aNames[i]))}
+ if(r.undef)return notify('Undefined value.');let mark=r.mark;
+  snapshot();P.marks.push(mark);tool=null;draw();commit()
 }
 function graphAccept(x,y){
  let q=tool;if(!q)return;
  if(q.kind==='shape')return placeShape(x,y);
  if(q.kind==='zoom'){if(q.i===1){if(!q.first){q.first=[x,y];draw();return}let [a,b]=q.first;setBox([Math.min(a,x),Math.max(a,x),Math.min(b,y),Math.max(b,y),1,1])}else magnify(q.i===2?.5:2,x,y);return}
- if(q.kind==='trace'){if(q.buf){q.x=finite(val(q.buf));q.buf='';panTrace(q);return draw()}let f=G.funcs[q.at];P.marks.push({x:q.x,y:f.f(q.x)});commit();draw();return}
+ if(q.kind==='trace'){if(q.buf){q.x=finite(val(q.buf));q.buf='';panTrace(q);return draw()}let f=G.funcs[q.at],r=markOf(-1,[f.i],null,q.x,true);P.marks.push(r?.mark||{x:q.x,y:f.f(q.x)});commit();draw();return}
  if(q.phase==='choose'){
  let list=G.funcs.filter(o=>!q.ids.includes(o.i));if(!list.length)return;
  let sel=q.next==null?list.sort((a,b)=>Math.abs(a.f(x)-y)-Math.abs(b.f(x)-y))[0]:list[q.next%list.length];q.ids.push(sel.i);q.next=null;
@@ -2558,14 +2707,16 @@ function paintTool(){
  let x=q.x;if(q.buf)try{x=val(q.buf)}catch{}
  let a=X(x);msg=tr(aNames[q.i])+'   ';
  if(q.phase==='choose'){
- msg+=(q.ids.length?'第二个图像？':'图像？');let options=funcs.filter(o=>!q.ids.includes(o.i)),o=options[(q.next??0)%options.length];if(o){msg+='   f'+(o.i+1);point(a,Y(o.f(x)),o.col,5)}
+ msg+=(q.ids.length?'第二个图像？':'图像？');let options=funcs.filter(o=>!q.ids.includes(o.i)),o=options[(q.next??0)%options.length];if(o){msg+='   f'+(o.i+1);point(a,Y(o.f(x)),o.col,5);if(!P.guides){let y=Y(o.f(x));if(isFinite(y))text('f'+(o.i+1)+'(x)',Math.min(W-F*4,a+9),Math.max(F,Math.min(H-F,y-F)),o.col)}}
  }else{let low=q.lower;if(q.phase==='upper'){line(X(low),0,X(low),H,'#151515',1.5,[6,4]);c.fillStyle='#4180bb18';c.fillRect(X(low),0,a-X(low),H)}
  line(a,0,a,H,'#282828',1.6,[5,5]);msg+=({lower:'下界？',upper:'上界？',point:'点？'})[q.phase]+'  '+(q.buf||short(x));
- for(let o of chosen(q)){let y=o.f(x);if(isFinite(y))point(a,Y(y),o.col,5)}
+ for(let o of chosen(q)){let y=o.f(x);if(isFinite(y)){point(a,Y(y),o.col,5);if(!P.guides)text('f'+(o.i+1)+'(x)',Math.min(W-F*4,a+9),Math.max(F,Math.min(H-F,Y(y)-F)),o.col)}}
  }}
  if(q?.kind==='trace'){msg='图像跟踪　'+(q.buf||'');let os=q.all?funcs:[funcs[q.at]];for(let o of os){let y=o.f(q.x);msg+='\nf'+(o.i+1)+'   ('+short(q.x)+', '+short(y)+')';if(isFinite(y)){point(X(q.x),Y(y),o.col,5);line(X(q.x)-9,Y(y),X(q.x)+9,Y(y));line(X(q.x),Y(y)-9,X(q.x),Y(y)+9)}}}
  if(q?.kind==='zoom'){msg=q.i===1?'缩放 - 方框　'+(q.first?'第二个角点？':'第一个角点？'):q.i===2?'缩放 - 放大　中心？':'缩放 - 缩小　中心？';if(q.first){c.strokeStyle='#1066b2';c.strokeRect(X(q.first[0]),Y(q.first[1]),X(q.x)-X(q.first[0]),Y(q.y)-Y(q.first[1]))}}
- if(q?.kind==='shape'){msg=q.name+'   '+(q.pts.length+1);q.pts.forEach(([a,b])=>point(X(a),Y(b),'#14528a',4))}
+ if(q?.kind==='shape'){msg=q.name+'   '+(q.pts.length+1);q.pts.forEach(([a,b])=>point(X(a),Y(b),'#14528a',4));
+  if(!P.guides){let near=null;for(let sh of P.shapes)for(let z of sh.pts)if(Math.hypot(X(q.x)-X(z[0]),Y(q.y)-Y(z[1]))<8)near=z;if(near)text(LANG==='en'?'point':'点',X(near[0])+8,Y(near[1])-F*.8,'#14528a');
+   else if(['切线','对象上的点'].includes(q.name)){let o=funcs.slice().sort((u,v)=>Math.abs(u.f(q.x)-q.y)-Math.abs(v.f(q.x)-q.y))[0];if(o&&Math.abs(Y(o.f(q.x))-Y(q.y))<16)text('f'+(o.i+1)+'(x)',X(q.x)+8,Y(o.f(q.x))-F*.8,o.col)}}}
  if(q&&q.kind!=='trace'){line(X(q.x)-6,Y(q.y),X(q.x)+6,Y(q.y));line(X(q.x),Y(q.y)-6,X(q.x),Y(q.y)+6)}
  tag.hidden=!msg;tag.textContent=msg
 }
@@ -2605,8 +2756,8 @@ function panTrace(q){let [l,r,b,t,s,u]=P.window;if(q.x>r||q.x<l)P.window=[q.x-(r
 
 ;
 
-const uses={'点':1,'对象上的点':1,'交点':2,'直线':2,'线段':2,'射线':2,'切线':1,'向量':2,'圆':2,'三角形':3,'矩形':3,'多边形':0,'正多边形':2,'椭圆':3,'长度':2,'面积':2,'斜率':2,'角度':3,'垂线':3,'平行线':3,'中点':2,'垂直平分线':2,'角平分线':3,'中心对称':2,'轴对称':3,'平移':3,'旋转':2,'位似':2,'文本':1,'计算':1,'坐标':1,'选择':1};
-function geometryMenu(){return [['点与直线','点 对象上的点 交点 直线 线段 射线 切线 向量'],['形状','圆 三角形 矩形 多边形 正多边形 椭圆'],['测量','长度 面积 斜率 角度'],['作图','垂线 平行线 中点 垂直平分线 角平分线 轨迹 圆规'],['变换','中心对称 轴对称 平移 旋转 位似']].map(([s,word])=>[s,word.split(' ').map(k=>[k,has(uses,k)?()=>drawMode(k):null])])}
+const uses={'点':1,'对象上的点':1,'交点':2,'直线':2,'线段':2,'射线':2,'切线':1,'向量':2,'圆':2,'三角形':3,'矩形':3,'多边形':0,'正多边形':2,'椭圆':3,'圆规':3,'长度':2,'面积':2,'斜率':2,'角度':3,'垂线':3,'平行线':3,'中点':2,'垂直平分线':2,'角平分线':3,'中心对称':2,'轴对称':3,'平移':3,'旋转':2,'位似':2,'文本':1,'计算':1,'坐标':1,'选择':1};
+function geometryMenu(){return [['点与直线','点 对象上的点 交点 直线 线段 射线 切线 向量'],['形状','圆 三角形 矩形 多边形 正多边形 椭圆'],['测量','长度 面积 斜率 角度'],['作图','垂线 平行线 中点 垂直平分线 角平分线 轨迹 圆规'],['变换','中心对称 轴对称 平移 旋转 位似']].map(([s,word])=>[s,word.split(' ').map(k=>[k,has(uses,k)?()=>drawMode(k):k==='轨迹'?()=>notify('离线版不支持轨迹作图，可用「几何追踪」记录点的运动路径。',4000):null])])}
 function drawMode(k){hideLine();let name=({Text:'文本',Calculate:'计算',Select:'选择',Coordinates:'坐标'})[k]||k;
  if(k==='交点')return beginAnalyze(3);
  tool={kind:'shape',pts:[],name,x:0,y:0,buf:''};draw()
@@ -2637,6 +2788,7 @@ function placeShape(x,y){
  pts.push(p);if(pts.length<uses[name]||name==='多边形')return draw();
  let [a,b,c]=pts;if(name==='点'||name==='三角形'||name==='圆'||name==='线段'||name==='向量'||name==='射线'||name==='直线'||name==='椭圆')return storeShape(pts,name);
  let dx=b[0]-a[0],dy=b[1]-a[1],l=gap(a,b),mid=avgpt(a,b);
+ if(name==='圆规')return storeShape([c,[c[0]+l,c[1]]],'圆');
  if(name==='中点')return storeShape([mid],'点');
  if(name==='中心对称')return storeShape([[b[0]+dx,b[1]+dy]],'点');
  if(name==='平移')return storeShape([[a[0]+c[0]-b[0],a[1]+c[1]-b[1]]],'点');
@@ -2699,10 +2851,30 @@ function syncCols(){S.cols.forEach((c,i)=>{if(c.name)S.vars[c.name]=colVals(i)})
 function cellGo(){question('转至单元格',[['单元格','A1']],([s])=>{let a=s.toUpperCase();cellAt(+a.slice(1)-1,a.charCodeAt(0)-65)},'',([a])=>check(/^[A-Z]\d+$/i.test(a)))}
 function cellAt(r,i){let el=$('#cell_'+(r===-2?'f':Math.max(-1,Math.min(P.rowCount-1,r)))+'_'+Math.max(0,Math.min(S.cols.length-1,i)));if(el){active=el;el.focus();el.select()}}
 function evalCell(v){let s=v.replace(/^=/,'').toLowerCase().replace(/\b([a-z])(\d+):([a-z])(\d+)\b/g,(_,a,b,c,d)=>{check(c===a);return '['+S.cols[a.charCodeAt(0)-97].data.slice(+b-1,+d).filter(e=>e!=null).join(',')+']'}).replace(/\b([a-z])(\d+)\b(?!\s*\()/g,(_,a,b)=>'('+Number(S.cols[a.charCodeAt(0)-97]?.data[+b-1]||0)+')');return val(s)}
-function recalc(){syncCols();for(let i=0;i<2;i++){S.cols.forEach(c=>{if(c.formula){try{let a=evalCell(c.formula);if(arr(a)&&a.length<=5000&&a.every(Number.isFinite))c.data=a}catch{}}
- if(c.formulas)for(let [j,f] of Object.entries(c.formulas))try{c.data[+j]=finite(evalCell(f))}catch{c.data[+j]=null}});syncCols()}}
+function cellRefs(f){let out=[];String(f).replace(/\b([a-z])(\d+)(?::([a-z])(\d+))?\b(?!\s*\()/gi,(m,a,b,c,d)=>{let i=a.toLowerCase().charCodeAt(0)-97;if(c){for(let r=+b-1;r<+d&&r<5000;r++)out.push([i,r])}else out.push([i,+b-1]);return m});
+ S.cols.forEach((col,k)=>{if(col.name&&new RegExp('(?<![\\w])'+col.name+'(?![\\w(])','i').test(f))out.push([k,-3])});return out}
+/* 按依赖顺序计算公式；循环引用的单元格清空并提示 */
+function recalc(){syncCols();let st=new Map(),stack=[],cyc=false;
+ const run=(i,j)=>{let col=S.cols[i];if(!col)return;let key=i+':'+j,s=st.get(key);if(s===2||s===3)return;if(s===1){cyc=true;for(let q=stack.lastIndexOf(key);q<stack.length;q++)st.set(stack[q],3);return}
+  if(j===-3){st.set(key,1);stack.push(key);if(col.formula)run(i,-2);for(let r of Object.keys(col.formulas||{}))run(i,+r);stack.pop();if(st.get(key)!==3)st.set(key,2);if(col.name)S.vars[col.name]=colVals(i);return}
+  let f=j===-2?col.formula:col.formulas?.[j];if(!f){st.set(key,2);return}
+  st.set(key,1);stack.push(key);if(j>=0&&col.formula)run(i,-2);
+  for(let [a,b] of cellRefs(f.replace(/^=/,''))){if(b===-3)run(a,-3);else{let c=S.cols[a];if(!c)continue;if(c.formulas?.[b]!=null)run(a,b);else if(c.formula)run(a,-2)}}
+  stack.pop();if(st.get(key)===3){if(j===-2)col.data=[];else col.data[j]=null;return}
+  try{if(j===-2){let v=evalCell(f);if(arr(v)&&v.length<=5000&&v.every(Number.isFinite))col.data=v}else col.data[j]=finite(evalCell(f))}catch{if(j>=0)col.data[j]=null}
+  if(col.name)S.vars[col.name]=colVals(i);st.set(key,2)};
+ S.cols.forEach((c,i)=>{if(c.formula)run(i,-2);for(let r of Object.keys(c.formulas||{}))run(i,+r)});
+ syncCols();if(cyc)notify('循环引用：相关单元格已清空，请修改公式');return !cyc}
+function shiftRefs(fn){const mv=f=>f&&f.replace(/\b([a-z])(\d+)\b(?!\s*\()/gi,(m,a,b)=>{let [ci,ri]=fn(a.toLowerCase().charCodeAt(0)-97,+b-1);if(ci<0||ci>25||ri<0)return m;return String.fromCharCode((a===a.toUpperCase()?65:97)+ci)+(ri+1)});
+ for(let c of S.cols){c.formula=mv(c.formula)||c.formula||'';if(c.formulas)for(let k of Object.keys(c.formulas))c.formulas[k]=mv(c.formulas[k])}}
+function insertRows(j,cols){for(let k of cols){let c=S.cols[k];if(!c)continue;c.data.splice(j,0,null);if(c.formulas){let o={};for(let [r,f] of Object.entries(c.formulas))o[+r>=j?+r+1:r]=f;c.formulas=o}}shiftRefs((ci,ri)=>[ci,cols.includes(ci)&&ri>=j?ri+1:ri])}
+function insertCol(i){check(S.cols.length<26);shiftRefs((ci,ri)=>[ci>=i?ci+1:ci,ri]);S.cols.splice(i,0,{name:'',data:[]})}
+/* 读取多个数组时按行配对：任何一列缺值的行整行跳过 */
+function readLists(specs){let idx=specs.map(q=>{q=String(q).trim();let m=q.match(/^([a-z])\[\]$/i);if(m)return m[1].toUpperCase().charCodeAt(0)-65;return q?S.cols.findIndex(c=>c.name&&c.name===q.toLowerCase()):-1});
+ if(specs.length>1&&idx.every(k=>k>=0&&S.cols[k])){let len=Math.max(...idx.map(k=>S.cols[k].data.length)),out=idx.map(()=>[]);for(let r=0;r<len;r++){let row=idx.map(k=>S.cols[k].data[r]);if(row.every(v=>v!=null&&v!==''&&isFinite(+v)))row.forEach((v,j)=>out[j].push(+v))}check(out[0].length);return out}
+ return specs.map(readList)}
 function sheet(){
- P.rowCount=Math.max(50,...S.cols.map(c=>Math.min(350,c.data.length+12)));let head=S.cols.map((c,i)=>'<th>'+colId(i)+'</th>').join('');
+ P.rowCount=Math.max(50,...S.cols.map(c=>Math.min(2500,c.data.length+12)));let head=S.cols.map((c,i)=>'<th>'+colId(i)+'</th>').join('');
  view.innerHTML='<div class="scroll"><table class="sheetTable" id="sheet"><thead><tr><th></th>'+head+'</tr></thead><tbody></tbody></table></div><div class="strip"><span id="addr">A1</span><span id="cellVal"></span></div>';
  for(let jj=-2;jj<P.rowCount;jj++){let j=jj<0?-3-jj:jj;let line=document.createElement('tr');line.innerHTML='<th class="rowNumber">'+(j===-2?'':j<0?'◆':j+1)+'</th>';$(j<0?'#sheet thead':'#sheet tbody').append(line);
  S.cols.forEach((col,i)=>{
@@ -2716,7 +2888,9 @@ function sheet(){
  else{col.data[j]=v?finite(evalCell(v)):null;col.formula='';if(!col.formulas)col.formulas={};if(v.startsWith('='))col.formulas[j]=v;else delete col.formulas[j]}
  recalc();commit();all('#sheet input').forEach(e=>{if(e!==el&&e.r>=0){let x=S.cols[e.i].data[e.r];e.value=x==null?'':fmt(+x)}})
  }catch(e){notify(e.message)}el.value=get()};
- el.onpaste=e=>{let s=e.clipboardData.getData('text');if(j<0||!s.match(/[\n\t,]/))return;e.preventDefault();let lines=s.trim().split(/\r?\n/).slice(0,350-j);protect(()=>{let vals=lines.map(r=>r.split(/[\t,]/).map(q=>q.trim()?finite(val(q)):null));snapshot();vals.forEach((a,k)=>a.forEach((x,h)=>{if(S.cols[i+h])S.cols[i+h].data[j+k]=x}));syncCols();commit();render()})}
+ el.onpaste=e=>{let s=e.clipboardData.getData('text');if(j<0||!s.match(/[\n\t,]/))return;e.preventDefault();let lines=s.replace(/\s+$/,'').split(/\r?\n/),cap=2500-j;
+ const go=()=>protect(()=>{let vals=lines.slice(0,cap).map(r=>r.split(/[\t,]/).map(q=>q.trim()?finite(val(q)):null));snapshot();vals.forEach((a,k)=>a.forEach((x,h)=>{let c=S.cols[i+h];if(!c)return;c.data[j+k]=x;if(c.formulas)delete c.formulas[j+k];c.formula=''}));recalc();commit();render();if(lines.length>cap)notify(LANG==='en'?'Pasted the first '+cap+' rows.':'已粘贴前 '+cap+' 行。')});
+ if(lines.length>cap)question(LANG==='en'?'Paste':'粘贴',[],go,LANG==='en'?'The clipboard has '+lines.length+' rows, but only '+cap+' fit below this cell (2500 rows in all). Paste the first '+cap+'?':'粘贴内容有 '+lines.length+' 行，从这一格往下只能放 '+cap+' 行（表格最多 2500 行）。只粘贴前 '+cap+' 行？');else go()}
  })}
  cellAt(...(P.cell||[0,0]))
 }
@@ -2729,12 +2903,37 @@ function sheetKey(k){
 }
 function sheetMenu(){
  function change(fn){return ()=>{snapshot();let [r,i]=P.cell||[0,0];fn(S.cols[i],Math.max(r,0),i);recalc();render();commit()}}
- return [['动作',[['转至...',cellGo],['调整大小',[['行高...',()=>gridSize(false)],['列宽...',()=>gridSize(true)]]],['选择列',()=>cellAt(-1,P.cell[1])],['清除列',change(c=>{c.data=[];c.formula='';c.formulas={}})],['重新计算',change(()=>{})]]],['插入',[['单元格',change((c,j)=>c.data.splice(j,0,null))],['行',change((c,j)=>S.cols.forEach(o=>o.data.splice(j,0,null)))],['列',change((c,j,i)=>{check(S.cols.length<26);S.cols.splice(i,0,{name:'',data:[]})})]]],['数据',[['生成序列...',()=>question('生成序列',[['表达式','n'],['变量','n'],['起点','1'],['终点','10']],([x,v,a,b])=>change(c=>{c.formula='=seq('+[x,v,a,b].join(',')+')'})())],['排序...',()=>question('排序',[['顺序','升序',['升序','降序']]],([s])=>change((c,j,i)=>{c.data=colVals(i).sort((x,y)=>s==='升序'?x-y:y-x);c.formula='';c.formulas={}})())],['快速绘图',()=>addPage(4)]]],['统计',statisticsMenu()],['表格',[['函数表',()=>{addPage(1);setTable(true)}]]]]
+ return [['动作',[['转至...',cellGo],['调整大小',[['行高...',()=>gridSize(false)],['列宽...',()=>gridSize(true)]]],['选择列',()=>cellAt(-1,P.cell[1])],['清除列',change(c=>{c.data=[];c.formula='';c.formulas={}})],['重新计算',change(()=>{})]]],['插入',[['单元格',change((c,j,i)=>insertRows(j,[i]))],['行',change((c,j)=>insertRows(j,S.cols.map((o,k)=>k)))],['列',change((c,j,i)=>insertCol(i))]]],['数据',[['生成序列...',()=>question('生成序列',[['表达式','n'],['变量','n'],['起点','1'],['终点','10']],([x,v,a,b])=>change(c=>{c.formula='=seq('+[x,v,a,b].join(',')+')'})())],['排序...',()=>question('排序',[['顺序','升序',['升序','降序']]],([s])=>change((c,j,i)=>{c.data=colVals(i).sort((x,y)=>s==='升序'?x-y:y-x);c.formula='';c.formulas={}})())],['快速绘图',()=>addPage(4)]]],['统计',statisticsMenu()],['表格',[['函数表',()=>{addPage(1);setTable(true)}]]]]
 }
 function gridSize(x){askNumbers(x?'列宽':'行高',[['像素',x?120:34]],([n])=>{check(n>=20&&n<=600);for(let t of all('#sheet input'))if(!x||t.i===P.cell[1])t.style[x?'width':'height']=n+'px'})}
-function notes(){let p=P;view.innerHTML='<textarea id="notes" spellcheck="false" aria-label="注释"></textarea>';let e=active=$('#notes');e.value=p.notes;e.oninput=()=>{p.notes=e.value;commit()};e.onfocus=()=>active=e;e.focus();e.setSelectionRange(e.value.length,e.value.length)}
+let notesFormat=null;
+function notes(){let p=P;view.innerHTML='<div id="notesWrap"><div id="notesInk" aria-hidden="true"></div><textarea id="notes" spellcheck="false" aria-label="注释"></textarea></div>';
+ let e=active=$('#notes'),ink=$('#notesInk'),prev=p.notes,st=[],pend=null,session=0;
+ for(let [n,f] of arr(p.notesFmt)?p.notesFmt:[])for(let k=0;k<n&&st.length<prev.length;k++)st.push(f&7);while(st.length<prev.length)st.push(0);
+ const save=()=>{if(!st.some(Boolean)){delete p.notesFmt;return}let r=[];for(let f of st){let l=r.at(-1);if(l&&l[1]===f)l[0]++;else r.push([1,f])}p.notesFmt=r};
+ const paint=()=>{let any=st.some(Boolean);e.classList.toggle('rich',any);ink.hidden=!any;if(!any)return;let t=e.value,h='';for(let i=0;i<t.length;){let f=st[i]||0,j=i;while(j<t.length&&(st[j]||0)===f)j++;let seg=esc(t.slice(i,j));h+=f?'<span class="'+[f&1?'b':'',f&2?'i':'',f&4?'u':''].join(' ')+'">'+seg+'</span>':seg;i=j}
+  ink.innerHTML=h+'​';ink.style.width=e.clientWidth+'px';ink.style.height=e.clientHeight+'px';ink.scrollTop=e.scrollTop};
+ e.value=p.notes;
+ e.oninput=()=>{let t=e.value;if(!session)snapshot();clearTimeout(session);session=setTimeout(()=>session=0,1500);
+  let a=0;while(a<prev.length&&a<t.length&&prev[a]===t[a])a++;let b=0;while(b<prev.length-a&&b<t.length-a&&prev[prev.length-1-b]===t[t.length-1-b])b++;
+  let f=pend??(a?st[a-1]||0:st[a]||0);st=[...st.slice(0,a),...Array(Math.max(0,t.length-a-b)).fill(f),...st.slice(prev.length-b)];prev=t;p.notes=t;save();commit();paint()};
+ e.onscroll=()=>{ink.scrollTop=e.scrollTop};e.onclick=()=>{pend=null};e.onfocus=()=>active=e;
+ notesFormat=bit=>{if(!e.isConnected)return;let a=e.selectionStart,b=e.selectionEnd;if(a===b){pend=(pend??(a?st[a-1]||0:0))^bit;e.focus();return}
+  snapshot();let on=st.slice(a,b).every(f=>f&bit);for(let k=a;k<b;k++)st[k]=on?st[k]&~bit:st[k]|bit;pend=null;save();commit();paint();e.focus();e.setSelectionRange(a,b)};
+ if(window.ResizeObserver)new ResizeObserver(paint).observe(e);
+ paint();e.focus();e.setSelectionRange(e.value.length,e.value.length)}
 function mathNote(){question('插入数学框',[['表达式','']],([s])=>{let r=calc(cleanInput(s));insert(s+' = '+r.result+'\n')})}
-function notesMenu(){return [['操作',[['撤销',()=>restore(undo,redo)],['重做',()=>restore(redo,undo)],['查找',()=>shortcut('F')],['替换',()=>shortcut('H')]]],['插入',[['数学框',mathNote],['注释',put('© ')],['符号',()=>catalog(3)]]],['格式',group('粗体|斜体|下划线',[()=>active.style.fontWeight=active.style.fontWeight?'':'bold',()=>active.style.fontStyle=active.style.fontStyle?'':'italic',()=>active.style.textDecoration=active.style.textDecoration?'':'underline'])]]}
+function notesMenu(){return [['操作',[['撤销',()=>restore(undo,redo)],['重做',()=>restore(redo,undo)],['查找',()=>shortcut('F')],['替换',()=>shortcut('H')]]],['插入',[['数学框',mathNote],['注释',put('© ')],['符号',()=>catalog(3)]]],['格式',group('粗体|斜体|下划线',[()=>notesFormat?.(1),()=>notesFormat?.(2),()=>notesFormat?.(4)])]]}
+function importProgram(){let inp=document.createElement('input');inp.type='file';inp.accept='.txt,.tib,.py,.lua,text/plain';inp.onchange=async()=>{let f=inp.files[0];if(!f)return;try{check(f.size<2e5);let t=await f.text();check(!/\u0000/.test(t));addPage(7);P.notes=t;render();commit()}catch{notify('只能导入文本格式的程序文件。')}};inp.click()}
+function programStore(){let en=LANG==='en',lines=(P.notes||'').replace(/\r/g,'').split('\n'),names=[];
+ try{for(let i=0;i<lines.length;i++){let l=lines[i].trim();if(!l||l.startsWith('©'))continue;
+  let m=l.match(/^define\s+(?:lib(?:pub|priv)\s+)?([a-z]\w*)\s*\(([^)]*)\)\s*=\s*(.*)$/i);
+  if(!m)err((en?'Line '+(i+1)+': only Define f(x)=expression or Func…Return…EndFunc can be stored':'第 '+(i+1)+' 行：只能存储 Define f(x)=表达式 或 Func…Return…EndFunc'));
+  let [,name,args,body]=m;
+  if(/^func$/i.test(body.trim())){let j=i+1,ret=null;for(;j<lines.length;j++){let q=lines[j].trim();if(/^endfunc$/i.test(q))break;if(!q||q.startsWith('©'))continue;let r=q.match(/^return\s+(.+)$/i);if(r&&ret===null){ret=r[1];continue}err(en?'Line '+(j+1)+': offline Func supports a single Return line':'第 '+(j+1)+' 行：离线版的 Func 只支持一行 Return')}
+   if(j>=lines.length)err(en?'EndFunc is missing':'缺少 EndFunc');if(ret===null)err(en?'Line '+(i+1)+': Func needs Return':'第 '+(i+1)+' 行：Func 需要 Return');body=ret;i=j}
+  try{calc('Define '+name+'('+args+')='+body)}catch(e){err((en?'Line '+(i+1)+': ':'第 '+(i+1)+' 行：')+e.message)}names.push(name+'('+args+')')}
+  commit();notify(names.length?(en?'Stored: ':'已存储：')+names.join(', '):(en?'Nothing to store':'没有可存储的定义'),3500)}catch(e){notify(e.message,4000)}}
 function programText(t){if(P.type!==7)addPage(7);insert(t)}
 function chart(){
  view.innerHTML='<div id="chartWrap"><canvas id="chart"></canvas></div><div class="strip">x <select id="chartX"></select> y <select id="chartY"></select></div>';
@@ -2742,21 +2941,31 @@ function chart(){
  plotData()
 }
 function chartMenu(){return [['绘图类型',['点图','箱线图','直方图','散点图','折线图','条形图'].map((s,i)=>[s,()=>{P.plot=['Dot Plot','Box Plot','Histogram','Scatter Plot','Line','Bar'][i];if([3,4].includes(i)&&!(P.Y>=0)){P.Y=1;$('#chartY').value='1'}commit();plotData()}])],['绘图属性',[['组距...',()=>askNumbers('直方图',[['组距',P.bin||1]],([v])=>{check(v>0);P.bin=v;plotData();commit()})]]],['动作',[['列表与电子表格',()=>addPage(3)]]],['分析',[['显示均值',()=>{P.showMean=!P.showMean;plotData();commit()}],['显示中位数',()=>{P.showMedian=!P.showMedian;plotData();commit()}],['回归',statisticsMenu()[0][1].slice(2)]]]]}
+function niceTicks(lo,hi,n=5,int=false){let st=10**Math.floor(Math.log10((hi-lo)/n||1)),e=(hi-lo)/n/st;st*=e>5?10:e>2?5:e>1?2:1;if(int)st=Math.max(1,Math.round(st));let out=[];for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9*st&&out.length<20;v+=st)out.push(+v.toPrecision(12));return out}
 function plotData(){
- let el=$('#chart');if(!el)return;let info=surface(el);if(!info)return;let {c,W,H}=info,x=colVals(P.X??0),y=colVals(P.Y??-1),type=P.plot;
+ let el=$('#chart');if(!el)return;let info=surface(el);if(!info)return;let {c,W,H}=info,type=P.plot,xy=type==='Scatter Plot'||type==='Line',x,y;
+ if(xy&&(P.Y??-1)>=0){try{[x,y]=readLists([colId(P.X??0)+'[]',colId(P.Y)+'[]'])}catch{x=[];y=[]}}else{x=colVals(P.X??0);y=colVals(P.Y??-1)}
  c.font='17px Arial';c.fillStyle='#263348';c.textAlign='center';if(!x.length){c.fillText('请先在列表与电子表格中输入数据',W/2,H/2);return}
- let l=Math.min(...x),r=Math.max(...x),b=Math.min(0,...y),h=Math.max(0,...y),pad=40,X=v=>pad+(v-l)/(r-l||1)*(W-pad*2),Y=v=>H-pad-(v-b)/(h-b||1)*(H-pad*2),line=(u,v,s,t,col='#263348',w=1.4)=>{c.beginPath();c.strokeStyle=col;c.lineWidth=w;c.moveTo(u,v);c.lineTo(s,t);c.stroke()};
- if(l===r){l--;r++}line(pad-15,H-pad,W-pad+15,H-pad);
- for(let i=0;i<=5;i++){let a=l+(r-l)*i/5;c.fillText(short(a),X(a),H-13)}
+ let l=Math.min(...x),r=Math.max(...x);if(l===r){l--;r++}
  let counts=new Map(),bar=type==='Histogram'||type==='Bar',size=type==='Histogram'?P.bin||((r-l)/Math.ceil(Math.sqrt(x.length))):0;
- x.forEach(v=>{let k=size?Math.floor((v-l)/size):v;counts.set(k,(counts.get(k)||0)+1)});
- let peak=Math.max(...counts.values());c.fillStyle='#175fcc';
- if(type==='Scatter Plot'||type==='Line'){line(pad,15,pad,H-pad);x.forEach((v,i)=>{if(y[i]==null)return;let u=X(v),w=Y(y[i]);if(type==='Line'&&i)line(X(x[i-1]),Y(y[i-1]),u,w,colors[0]);c.beginPath();c.arc(u,w,4,0,2*pi);c.fill()})}
+ x.forEach(v=>{let k=size?Math.floor((v-l)/size+1e-9):v;counts.set(k,(counts.get(k)||0)+1)});
+ let peak=Math.max(...counts.values()),hiX=size?l+(Math.max(...counts.keys())+1)*size:r,yAxis=bar||xy;
+ let b=xy?Math.min(0,...y):0,h=xy?Math.max(0,...y):peak;if(h===b)h=b+1;
+ let L=yAxis?62:40,pad=40,X=v=>L+(v-l)/(hiX-l||1)*(W-L-pad),Y=v=>H-pad-(v-b)/(h-b||1)*(H-pad*2),line=(u,v,s,t,col='#263348',w=1.4)=>{c.beginPath();c.strokeStyle=col;c.lineWidth=w;c.moveTo(u,v);c.lineTo(s,t);c.stroke()};
+ line(L-15,H-pad,W-pad+15,H-pad);
+ {let xs=size&&(hiX-l)/size<=10?range(Math.round((hiX-l)/size)+1).map(k=>l+k*size):niceTicks(l,hiX,6);for(let a of xs){line(X(a),H-pad,X(a),H-pad+4);c.fillText(String(+a.toPrecision(4)),X(a),H-13)}}
+ if(yAxis){line(L,15,L,H-pad);c.textAlign='right';c.textBaseline='middle';for(let v of niceTicks(b,h,5,bar)){line(L-5,Y(v),L,Y(v));c.fillStyle='#263348';c.fillText(short(v),L-8,Y(v))}c.textAlign='center';c.textBaseline='alphabetic'}
+ c.fillStyle='#175fcc';
+ if(xy){x.forEach((v,i)=>{if(y[i]==null)return;let u=X(v),w=Y(y[i]);if(type==='Line'&&i)line(X(x[i-1]),Y(y[i-1]),u,w,colors[0]);c.fillStyle='#175fcc';c.beginPath();c.arc(u,w,4,0,2*pi);c.fill()})}
  else if(type==='Box Plot'){let m=basicStats(x),[a,d,z]=[7,8,9].map(j=>X(m[j][1])),j=H/2;line(X(l),j,X(r),j);c.fillStyle='#b7d9ff';c.fillRect(a,j-35,z-a,70);c.strokeRect(a,j-35,z-a,70);line(d,j-35,d,j+35,colors[0],3);for(let u of [X(l),X(r)])line(u,j-17,u,j+17)}
- else for(let [k,n] of counts){let u=X(size?l+k*size:k);if(bar){let w=size?Math.min(X(l+size)-X(l),W-u-5):Math.min((W-2*pad)/counts.size*.7,40),z=(H-2*pad)*n/peak;c.fillStyle='#4c85dc';c.fillRect(u-(size?0:w/2),H-pad-z,w-1,z)}else for(let j=0;j<n;j++){let d=Math.min(12,(H-2*pad)/peak);c.beginPath();c.arc(u,H-pad-(j+.5)*d,d*.43,0,2*pi);c.fill()}}
+ else for(let [k,n] of counts){let u=X(size?l+k*size:k);if(bar){let w=size?X(l+size)-X(l):Math.min((W-L-pad)/counts.size*.7,40),z=(H-2*pad)*n/peak;c.fillStyle='#4c85dc';c.fillRect(u-(size?0:w/2),H-pad-z,w-1,z)}else for(let j=0;j<n;j++){let d=Math.min(12,(H-2*pad)/peak);c.beginPath();c.arc(u,H-pad-(j+.5)*d,d*.43,0,2*pi);c.fill()}}
  for(let m of [P.showMean?mean(x):NaN,P.showMedian?numeric('median',[x]):NaN])if(isFinite(m)){line(X(m),20,X(m),H-pad,'#af2a38',2);c.fillStyle='#af2a38';c.fillText(short(m),X(m),17)}
 }
-function capture(){let el=$('#plane')||$('#chart')||$('#surface');if(!el){el=document.createElement('canvas');el.width=1150;el.height=855;let c=el.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,1150,855);c.fillStyle='#203b9f';c.fillRect(0,0,1150,68);c.fillStyle='white';c.font='32px Arial';c.fillText(book.title+'   '+(S.deg?'角度':'弧度'),30,45);c.fillStyle='#111';if(P.type===0&&!overlay)P.hist.slice(-10).forEach(({raw,result},i)=>{c.fillText(raw,20,125+i*72,660);c.textAlign='right';c.fillText(result,1118,125+i*72,410);c.textAlign='left'});else (P.notes||view.innerText).split('\n').slice(0,18).forEach((s,i)=>c.fillText(s,20,120+i*39,1110))}
+function sheetPicture(c){let cols=S.cols.map((col,i)=>({i,col})).filter(({col,i})=>i<2||col.name||col.data.some(v=>v!=null&&v!=='')).slice(0,10),cw=Math.min(200,(1150-70)/Math.max(1,cols.length)),rh=36,top=88,rows=Math.min(19,Math.max(1,...cols.map(({col})=>col.data.length)));
+ c.save();c.font='22px Arial';c.textBaseline='middle';c.textAlign='left';c.fillStyle='#e8ecf4';c.fillRect(0,top,1150,rh*2);c.fillStyle='#203b9f';cols.forEach(({i,col},k)=>{let x=70+k*cw;c.fillText(colId(i),x+8,top+rh/2,cw-14);c.fillText(col.name||'',x+8,top+rh*1.5,cw-14)});
+ for(let r=0;r<rows;r++){let y=top+rh*(r+2.5);c.fillStyle='#6a7280';c.fillText(String(r+1),14,y);c.fillStyle='#111';cols.forEach(({col},k)=>{let v=col.data[r];if(v!=null&&v!=='')c.fillText(fmt(+v),70+k*cw+8,y,cw-14)})}
+ c.strokeStyle='#c9cfda';c.lineWidth=1;for(let r=0;r<=rows+2;r++){c.beginPath();c.moveTo(0,top+r*rh);c.lineTo(1150,top+r*rh);c.stroke()}for(let k=0;k<=cols.length;k++){c.beginPath();c.moveTo(70+k*cw,top);c.lineTo(70+k*cw,top+(rows+2)*rh);c.stroke()}c.restore()}
+function capture(){if(active?.dirty&&active.r!=null&&active.isConnected)try{active.onblur()}catch{}let el=$('#plane')||$('#chart')||$('#surface');if(!el){el=document.createElement('canvas');el.width=1150;el.height=855;let c=el.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,1150,855);c.fillStyle='#203b9f';c.fillRect(0,0,1150,68);c.fillStyle='white';c.font='32px Arial';c.fillText(book.title+'   '+(S.deg?'角度':'弧度'),30,45);c.fillStyle='#111';if(P.type===3&&!overlay)sheetPicture(c);else if(P.type===0&&!overlay)P.hist.slice(-10).forEach(({raw,result},i)=>{c.fillText(raw,20,125+i*72,660);c.textAlign='right';c.fillText(result,1118,125+i*72,410);c.textAlign='left'});else (P.notes||view.innerText).split('\n').slice(0,18).forEach((s,i)=>c.fillText(s,20,120+i*39,1110))}
  el.toBlob(b=>{let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=book.title+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)})}
 function lab(){question('Vernier DataQuest™',[['时间数组',''],['测量数组','']],([a,b])=>{let x=readList(a),y=readList(b);check(x.length===y.length);addPage(4,true);S.cols[0]={name:'time',data:x};S.cols[1]={name:'data',data:y};P.X=0;P.Y=1;P.plot='Line';syncCols();render();commit()},'离线版可输入两组数据绘制时间曲线，暂不支持传感器连接。')}
 
@@ -2766,19 +2975,19 @@ function lab(){question('Vernier DataQuest™',[['时间数组',''],['测量数�
 const put=s=>()=>insert(s),group=(names,cmds)=>names.split('|').map((s,i)=>[s,cmds[i]?typeof cmds[i]==='string'?call(cmds[i]):cmds[i]:null]);
 function appMenu(t){
  if(t===1||t===2)return P.surface3d?menu3D():graphMenu();
- if(t===3)return sheetMenu();if(t===4)return chartMenu();if(t===5||t===7)return notesMenu();if(t===-1)return types.map((s,i)=>['Add '+s,()=>addPage(i)]);
- let act=[['定义',put('Define ')],['调出定义',()=>variables(true)],['删除变量',put('DelVar ')],['清除 a-z',()=>question('清除 a-z',[],()=>{snapshot();for(let k of 'abcdefghijklmnopqrstuvwxyz')delete S.vars[k];commit()},'清除所有单字母变量？')],['清除历史记录',()=>{snapshot();P.hist=[];render();commit()}],['插入注释',put('© ')],['库',[['刷新库',()=>catalog(5)],['插入反斜线',put('\\')],['创建库快捷方式'],['定义 LibPriv'],['定义 LibPub']]],['锁定',group('锁定变量|解锁变量|获取锁定信息',[()=>lockVars(1),()=>lockVars(0),()=>lockVars(2)])]];
+ if(t===3)return sheetMenu();if(t===4)return chartMenu();if(t===5)return notesMenu();if(t===7)return [['检查语法并存储',programStore],...notesMenu()];if(t===-1)return types.map((s,i)=>['Add '+s,()=>addPage(i)]);
+ let act=[['定义',put('Define ')],['调出定义',()=>variables(true)],['删除变量',put('DelVar ')],['清除 a-z',()=>question('清除 a-z',[],()=>{snapshot();for(let k of 'abcdefghijklmnopqrstuvwxyz')delete S.vars[k];commit()},'清除所有单字母变量？')],['清除历史记录',()=>{snapshot();P.hist=[];render();commit()}],['插入注释',put('© ')],['库',[['刷新库',()=>catalog(5)],['插入反斜线',put('\\')],['创建库快捷方式',()=>notify('离线版没有库文档，无法创建库快捷方式。',3500)],['定义 LibPriv',put('Define LibPriv ')],['定义 LibPub',put('Define LibPub ')]]],['锁定',group('锁定变量|解锁变量|获取锁定信息',[()=>lockVars(1),()=>lockVars(0),()=>lockVars(2)])]];
  let fr=group('真分数|获取分子|获取分母|公分母',['propFrac','getNum','getDenom','comDenom']);
  let num=group('转换为小数|近似分数|因式分解|最小公倍数|最大公因数|余数|分数工具|数值工具|复数工具',[wrap('approx'),wrap('approxFrac'),'factor','lcm','gcd','remain',fr,group('舍入|整数部分|小数部分|符号|模|向下取整|向上取整',['round','iPart','fPart','sign','mod','floor','ceiling']),group('共轭复数|实部|虚部|极角|模|转换为极坐标|转换为直角坐标',['conj','real','imag','arg','abs',wrap('polarForm'),wrap('rectForm')])]);
  let polytools=group('多项式求根...|多项式实根|多项式复根|多项式余数|多项式商|最大公因式|多项式系数|多项式次数',[polynomialDialog,'polyRoots','cPolyRoots','polyRemainder','polyQuotient','polyGcd','coeff','degree']);
- let alg=group('求解|因式分解|展开|零点|配方|数值求解|解方程组|多项式工具|分数工具|转换表达式|三角|复数|提取',['solve','factor','expand','zeros','completeSquare','nSolve',group('解方程组...|解线性方程组...',[systemDialog,systemDialog]),polytools,fr,group('转换为 ln|转换为 logbase|转换为 exp|转换为 sin|转换为 cos',[]),group('展开|合并',[]),group('求解|因式分解|零点',['cSolve',null,'cZeros']),group('左侧|右侧',['getLeft','getRight'])]);
+ let alg=group('求解|因式分解|展开|零点|配方|数值求解|解方程组|多项式工具|分数工具|转换表达式|三角|复数|提取',['solve','factor','expand','zeros','completeSquare','nSolve',group('解方程组...|解线性方程组...',[systemDialog,systemDialog]),polytools,fr,group('转换为 ln|转换为 logbase|转换为 exp|转换为 sin|转换为 cos',[put('▸ln'),put('▸logbase(|)'),put('▸exp'),put('▸sin'),put('▸cos')]),group('展开|合并',['tExpand','tCollect']),group('求解|因式分解|零点',['cSolve','cFactor','cZeros']),group('左侧|右侧',['getLeft','getRight'])]);
  let ncalc=group('一点处的数值导数|带步长的中心差商|数值积分|函数的数值最小值|函数的数值最大值',[put('nDeriv(|,,)'),put('centralDiff(|,,,)'),put('nIntegral(|,,,)'),'nfMin','nfMax']);
- let calculus=group('导数|一点处的导数...|积分|极限|求和|乘积|函数最小值|函数最大值|切线|法线|弧长|级数|微分方程求解器|隐式求导|数值计算',[put('diff(|,)'),derivativeDialog,put('integral(|,,,)'),put('limit(|,,)'),put('sum(|,,,)'),put('product(|,,,)'),'fMin','fMax','tangentLine','normalLine','arcLen',group('泰勒多项式|广义级数|主导项',['taylor']),null,put('impDif(|,,)'),ncalc]);
+ let calculus=group('导数|一点处的导数...|积分|极限|求和|乘积|函数最小值|函数最大值|切线|法线|弧长|级数|微分方程求解器|隐式求导|数值计算',[put('diff(|,)'),derivativeDialog,put('integral(|,,,)'),put('limit(|,,)'),put('sum(|,,,)'),put('product(|,,,)'),'fMin','fMax','tangentLine','normalLine','arcLen',group('泰勒多项式|广义级数|主导项',['taylor','series','dominantTerm']),put('deSolve(|,x,y)'),put('impDif(|,,)'),ncalc]);
  if(!book.cas){alg=group('数值求解|解线性方程组...|多项式求根...|多项式工具',['nSolve',systemDialog,polynomialDialog,polytools]);calculus=[...ncalc,['求和',put('sum(|,,,)')],['乘积',put('product(|,,,)')]]}
  let probMenu=[['阶乘 (!)',put('!')],['排列',call('nPr')],['组合',call('nCr')],['随机',group('数值|整数|二项式|正态|样本|种子',['rand','randInt','randBin','randNorm','randSamp',put('RandSeed ')])],['分布',distList()]];
  let finance=group('金融求解器...|TVM 函数|摊销|现金流|利率转换|日期之间的天数',[financeDialog,group('期数|年利率|现值|付款金额|终值',['tvmN','tvmI','tvmPV','tvmPmt','tvmFV']),group('摊销表|余额|已付利息|已付本金',['amortTbl','bal','sumInt','sumPrn']),group('净现值|内部收益率|修正内部收益率',['npv','irr','mirr']),group('名义利率|实际利率',['nom','eff']),'dbd']);
  let mat=group('创建|转置|行列式|行阶梯形|简化行阶梯形|解联立方程|范数|维数|行运算|元素运算|高级|向量',[group('矩阵...|零矩阵|单位矩阵|对角线|随机矩阵|填充|子矩阵|增广|列增广|构造矩阵',[matrixDialog,'newMat','identity','diag','randMat','fill','subMat','augment','colAugment','constructMat']),wrap('transpose'),'det','ref','rref','simult',group('范数|行范数|列范数',['norm','rowNorm','colNorm']),group('矩阵|行|列',['dim','rowDim','colDim']),group('交换行|行相加|行相乘|行相乘并相加',['rowSwap','rowAdd','mRow','mRowAdd']),group('点加|点减|点乘|点除|点幂',['dotAdd','dotSub','dotMul','dotDiv','dotPow']),group('迹|LU 分解|QR 分解|特征值|特征向量|特征多项式',['trace',()=>matrixFactors(false),()=>matrixFactors(true),'eigVl','eigVc','charPoly']),group('单位向量|叉积|点积|转换为极坐标|转换为直角坐标|转换为柱坐标|转换为球坐标',['unitV','crossP','dotP','polarForm','rectForm','cylind','spherical'])]);
- let prg=[['程序编辑器',[['新建...',()=>addPage(7)],['打开...',sorter],['导入...'],['查看...',sorter]]],['Func…EndFunc',()=>programText('Func\n\nEndFunc')],['Prgm…EndPrgm',()=>programText('Prgm\n\nEndPrgm')],['Local',()=>programText('Local ')],['控制',group('If|If…Then…EndIf|If…Then…Else…EndIf|ElseIf…Then|For…EndFor|While…EndWhile|Loop…EndLoop',['If ','If  Then\n\nEndIf','If  Then\n\nElse\n\nEndIf','ElseIf  Then','For \n\nEndFor','While \n\nEndWhile','Loop\n\nEndLoop'].map(s=>()=>programText(s)))]];
+ let prg=[['程序编辑器',[['新建...',()=>addPage(7)],['打开...',sorter],['导入...',importProgram],['查看...',sorter]]],['Func…EndFunc',()=>programText('Func\n\nEndFunc')],['Prgm…EndPrgm',()=>programText('Prgm\n\nEndPrgm')],['Local',()=>programText('Local ')],['控制',group('If|If…Then…EndIf|If…Then…Else…EndIf|ElseIf…Then|For…EndFor|While…EndWhile|Loop…EndLoop',['If ','If  Then\n\nEndIf','If  Then\n\nElse\n\nEndIf','ElseIf  Then','For \n\nEndFor','While \n\nEndWhile','Loop\n\nEndLoop'].map(s=>()=>programText(s)))]];
  return [['动作',act],['数值',num],['代数',alg],['微积分',calculus],['概率',probMenu],['统计',statisticsMenu()],['矩阵与向量',mat],['金融',finance],['函数与程序',prg]]
 }
 function wrap(fn){return ()=>{if(active?.value&&active.selectionStart===active.selectionEnd)active.select();insert(fn+'(|)')}}
@@ -2794,7 +3003,7 @@ function financeDialog(){
  dialog.onkey=k=>{if(!['enter','center','return'].includes(k))return false;let i=dialog.idx,els=dialog.fields;if(i>4)return false;try{let vs=els.map((el,j)=>j===7?+(el.value==='期初'):i===j?0:finite(val(el.value))),u=finite(financeSolve(vs,i));els[i].value=String(+u.toPrecision(13));S.tvm=els.map(t=>t.value);S.vars[['n','i','pv','pmt','fv'][i]]=u;commit();focusField(i);$('#panel .err').textContent=''}catch(e){$('#panel .err').textContent='请检查期数、利率和现金流的正负号'}return true}
 }
 function moreCommands(n,A){let [x,y,z,w,k,l,m]=A;
- if(n==='dbd'){let time=s=>{let dt=String(s).split('.'),[q,a]=dt,b=(a||'').padEnd(6,'0');return Date.UTC(+b.slice(2),+q-1,+b.slice(0,2))};return (time(y)-time(x))/86400000}
+ if(n==='dbd'){let time=s=>{let [q,a]=String(s).split('.'),b=(a||'').padEnd(6,'0'),M=+q,D=+b.slice(0,2),t=Date.UTC(+b.slice(2),M-1,D),d=new Date(t);if(!(Number.isInteger(M)&&M>=1&&M<=12&&D>=1&&d.getUTCMonth()===M-1&&d.getUTCDate()===D))err('日期无效：'+s);return t};return (time(y)-time(x))/86400000}
  if(n==='mirr'){let a=[z,...w],h=0,p=0;a.forEach((s,i)=>{if(s<0)p-=s/(1+x/100)**i;else h+=s*(1+y/100)**(a.length-1-i)});return 100*((h/p)**(1/(a.length-1))-1)}
  if(['amorttbl','bal','sumint','sumprn'].includes(n)){let isSum=n.startsWith('sum'),[a,b,r,pmt0,pmt,py=1,cy=py,beg=0]=isSum?A:[1,...A];check(b<=1000&&b>=a&&a>0&&py>0&&cy>0);let j=Math.expm1(cy/py*Math.log1p(r/(100*cy))),h=pmt0,rows=[];for(let i=1;i<=b;i++){let interest=(i===1&&beg)?0:-h*j,principal=pmt-interest;h+=principal;if(i>=a)rows.push([principal,interest,h])}return n==='bal'?h:n==='amorttbl'?rows:sum(rows.map(t=>t[n==='sumint'?1:0]))}
  if(n.startsWith('dot')&&n.length===6){let f={dotadd:'+',dotsub:'-',dotmul:'*',dotdiv:'/',dotpow:'^'}[n];if(f){let g=(a,b)=>arr(a)?a.map((v,j)=>g(v,arr(b)?b[j]:b)):op(f,a,b);return g(x,y)}}
@@ -2812,7 +3021,7 @@ const testNames=['z 检验','t 检验','双样本 z 检验','双样本 t 检验'
 function statisticsMenu(){
  let math=group('最小值|最大值|平均值|中位数|元素和|元素积|样本标准差|样本方差|总体标准差|总体方差',['min','max','mean','median','sum','product','stdDevSamp','varSamp','stdDevPop','varPop']);
  let ops=group('升序排序|降序排序|累加和数组|填充|序列|差分数组|增广|数组转矩阵|矩阵转数组|左侧|中间|右侧',['sortA','sortD','cumSum','fill','seq','deltaList','augment','listToMat','matToList','left','mid','right']);
- return [['统计计算',regressNames.map((n,i)=>[n+'...',i===14?()=>multiReg(i):()=>regression(i)])],['统计结果',()=>statResult()],['数组计算',math],['数组运算',ops],['分布',distList()],['置信区间',intervalNames.map((n,i)=>[n+'...',i===7?()=>multiReg(14,1):()=>inference(i,false)])],['统计检验',testNames.map((n,i)=>[n+'...',i===12?null:i===10?()=>multiReg(14,2):()=>inference(i,true)])]]
+ return [['统计计算',regressNames.map((n,i)=>[n+'...',i===14?()=>multiReg(i):()=>regression(i)])],['统计结果',()=>statResult()],['数组计算',math],['数组运算',ops],['分布',distList()],['置信区间',intervalNames.map((n,i)=>[n+'...',i===7?()=>multiReg(14,1):()=>inference(i,false)])],['统计检验',testNames.map((n,i)=>[n+'...',i===12?anova2:i===10?()=>multiReg(14,2):()=>inference(i,true)])]]
 }
 function readList(s){if(/^[a-z]\[\]$/i.test(s)){let v=colVals(s.toUpperCase().charCodeAt(0)-65);check(v.length);return v}let v=val(s.replace(/\[\]$/,''));check(arr(v)&&v.length&&v.every(Number.isFinite));return v}
 function statResult(name,rows){
@@ -2848,7 +3057,7 @@ function regression(i,count=0,done=null){
  if(i>=11&&i<=13){[eq,out]=nonlinear(i,x,y);if(i===11&&S.deg){let [a,b,c,d]=out.map(row=>row[1]);eq=a+'*sin(('+b+'*x+('+c+'))*180/π)+('+d+')'}}let t=parse(eq),res=x.map((v,j)=>y[j]-ev(t,{x:v})),q=1-sum(res.map(v=>v*v))/sum(y.map(v=>(v-mean(y))**2));finite(q);
  S.vars.resid=res;if(v[n+1]!=='无'){let k=+v[n+1].slice(1)-1;while(S.funcs.length<=k)S.funcs.push('');S.funcs[k]=eq}
  statResult(regressNames[i],[['回归方程',eq],...out,['R²',q],...([2,3,8,9,10].includes(i)?[['r',r]]:[])])
- };let validate=v=>{let ls=v.slice(0,n).map(readList),w=val(v[n]);if(i)check(ls.every(a=>a.length===ls[0].length));if(w!==1){check(arr(w)&&w.every(k=>Number.isInteger(k)&&k>=0)&&sum(w)>0&&sum(w)<30000&&ls.every(a=>a.length===w.length));ls=ls.map(a=>a.flatMap((v,j)=>range(w[j]).fill(v)))}values=ls};if(done){validate(done);compute(done)}else question(regressNames[i],fields,compute,'',validate)
+ };let validate=v=>{let ls=i?readLists(v.slice(0,n)):v.slice(0,n).map(readList);if(i&&i!==15&&ls[0].length<2)err('至少需要两行完整的 X、Y 数据');w=val(v[n]);if(i)check(ls.every(a=>a.length===ls[0].length));if(w!==1){check(arr(w)&&w.every(k=>Number.isInteger(k)&&k>=0)&&sum(w)>0&&sum(w)<30000&&ls.every(a=>a.length===w.length));ls=ls.map(a=>a.flatMap((v,j)=>range(w[j]).fill(v)))}values=ls};if(done){validate(done);compute(done)}else question(regressNames[i],fields,compute,'',validate)
 }
 function inference(i,test){
  let title=(test?testNames:intervalNames)[i],f=[],row=(s,v='')=>f.push([s,v]),two=[2,3,5].includes(i),p=i>=4,isT=i===1||i===3;
@@ -2863,14 +3072,14 @@ function inference(i,test){
  let q=vs.slice(),tail=test?(['<','>','≠'].includes(q.at(-1))?q.pop():'≠'):null,conf=test?0:val(q.pop()),num=()=>finite(val(q.shift()));if(!test)check(conf>0&&conf<1);
  let m=0,se=0,df=null,zero=0;
  function chi(o,e,d){check(d>0&&e.length===o.length&&e.every(z=>z>0)&&o.every(z=>z>=0));let t=sum(o.map((v,i)=>(v-e[i])**2/e[i]));rows=[['χ²',t],['p',1-incGamma(d/2,t/2)],['df',d]]}
- if(test&&i===6)return chi(readList(q[0]),readList(q[1]),val(q[2]));
+ if(test&&i===6){let o=readList(q[0]),e=readList(q[1]),so=sum(o),se=sum(e);if(o.length===e.length&&Math.abs(so-se)>.01*Math.max(so,se))err((LANG==='en'?'Observed and expected totals differ: ':'观测值与期望值的总数不一致：')+fmt(so)+' ≠ '+fmt(se));return chi(o,e,val(q[2]))}
  if(test&&i===7){let a=val(q[0]),b=trans(a),s=sum(a.flat()),e=a.map(r=>b.map(c=>sum(r)*sum(c)/s));chi(a.flat(),e.flat(),(a.length-1)*(b.length-1));rows.push(['期望值',e]);return}
  if(test&&[8,11].includes(i)){let t,h,g;if(i===8){t=num()**2;h=num()-1;t/=num()**2;g=num()-1}else{let a=q.filter(Boolean).map(readList),z=mean(a.flat());h=a.length-1;g=a.flat().length-a.length;t=sum(a.map(r=>r.length*(mean(r)-z)**2))/h/(sum(a.map(r=>sum(r.map(v=>(v-mean(r))**2))))/g)}
  check(h>0&&g>0);let c=extraDist('fcdf',[0,t,h,g]);rows=[['F',t],['p',i===11||tail==='>'?1-c:tail==='<'?c:2*Math.min(c,1-c)],['df₁',h],['df₂',g]];return}
- if(i>=6){let x=readList(q[0]),y=readList(q[1]);check(x.length===y.length&&x.length>2);let [r,b,a,xx]=corr(x,y);df=x.length-2;m=b;se=Math.sqrt(sum(x.map((v,j)=>(y[j]-a-b*v)**2))/df/xx)}
+ if(i>=6){let [x,y]=readLists([q[0],q[1]]);check(x.length===y.length&&x.length>2);let [r,b,a,xx]=corr(x,y);df=x.length-2;m=b;se=Math.sqrt(sum(x.map((v,j)=>(y[j]-a-b*v)**2))/df/xx)}
  else{
  if(!two&&test)zero=num();let v=[],nn=[],xs=[];
- for(let j=0;j<1+two;j++){let a=num(),s=p?1:num(),n=num();check(Number.isInteger(n)&&n>0&&s>0&&(!isT||n>1));if(p){check(a>=0&&a<=n);a/=n}xs.push(a);nn.push(n);m+=j?-a:a;v.push(s*s/n)}
+ for(let j=0;j<1+two;j++){let a=num(),s=p?1:num(),n=num();check(Number.isInteger(n)&&n>0&&s>0&&(!isT||n>1));if(p){if(!(Number.isInteger(a)&&a>=0&&a<=n))err('成功次数 x 必须是 0 到 n 之间的整数');a/=n}xs.push(a);nn.push(n);m+=j?-a:a;v.push(s*s/n)}
  if(p){let pm=two?(xs[0]*nn[0]+xs[1]*nn[1])/sum(nn):zero;v=xs.map((a,j)=>{let r=test?pm:a;return r*(1-r)/nn[j]})}
  se=Math.sqrt(sum(v));if(isT)df=sum(v)**2/sum(v.map((a,j)=>a*a/(nn[j]-1)))}
  check(isFinite(m)&&se>0);if(test){let t=(m-zero)/se,c=df?extraDist('tcdf',[-Infinity,t,df]):normal(t);rows=[[df?'t':'z',t],['p',tail==='≠'?2*Math.min(c,1-c):tail==='<'?c:1-c],['估计值',m],['标准误',se]]}
@@ -2902,7 +3111,8 @@ const tplDefs=[
 ];
 function templateCount(s,f){question(s,[[s,'3']],([v])=>f(+v),'',([v])=>check(Number.isInteger(+v)&&+v>1&&+v<=12))}
 function tplLabel(i){let t=tplDefs[i][1].replaceAll('□','\\square ');try{return katexHTML(t)}catch{return esc(tplDefs[i][0])}}
-function templates(){palette('',tplDefs.map(([n,tex,v])=>[n,v]),11);cover.className='tpl';all('.palette button').forEach((b,i)=>{b.title=tplDefs[i][0];b.innerHTML=tplLabel(i);b.setAttribute('aria-label',b.title)})}
+function templates(){palette('',tplDefs.map(([n,tex,v])=>[n,v]),11);cover.className='tpl';all('.palette button').forEach((b,i)=>{b.title=tplDefs[i][0];b.innerHTML=tplLabel(i);b.setAttribute('aria-label',b.title)});requestAnimationFrame(fitTemplates);setTimeout(fitTemplates,300)}
+function fitTemplates(){for(let b of all('.tpl .palette button')){let k=b.firstElementChild,m=b.querySelector('math')||k;if(!k||!m)continue;k.style.fontSize='';for(let n=0;n<6;n++){let r=m.getBoundingClientRect(),w=b.clientWidth-6,h=b.clientHeight-6;if(!r.width||w<=0||r.width<=w&&r.height<=h)break;let cur=parseFloat(k.style.fontSize)||1;k.style.fontSize=(cur*Math.min(w/r.width,h/r.height)*.96).toFixed(3)+'em'}}}
 function symbols(){palette('',symbolsTable.slice(0,11).map(s=>[s,syms[s]||s]),6)}
 function trig(){let a=['sin','cos','tan','csc','sec','cot','asin','acos','atan','acsc','asec','acot'];palette('',a.map(s=>[s.startsWith('a')?s.slice(1)+'⁻¹':s,s+'(|)']),6)}
 const symbolsTable=('π e i ᴇ ∞ θ → _ ▶ ° ʳ ᵍ ′ ∠ = ≠ < ≤ > ≥ - + − * · × / ÷ ^ ± ᵀ √ ∏ Σ 𝑑 ∫ ! © @ # $ % & | " : ; , . ? ( ) { } [ ] x̄ ȳ ∑ μ σ ℱ χ ² ⁻¹ Ψ α β γ δ ε ζ η θ ι κ λ ν ξ ο ρ ς τ υ φ ψ ω Γ Δ Θ Λ Ξ Π Φ Ψ Ω ∂ ∇ ∈ ∪ ∩ ∅ ≤ ≥ ≈ ⇒ ∧ ∨ ∀ ∃').split(' '),
@@ -3050,7 +3260,9 @@ function installKeys(){
  document.addEventListener('pointerdown',e=>{if(e.target.closest?.('#sharePanel'))return;if(!e.target.closest('#menus,#device .hw,#rail')&&menus.length)clearMenu();if(e.target.closest('#device .hw'))e.preventDefault()},true);
  document.addEventListener('selectionchange',()=>{if(!dialog&&infoActive())active.caretAt?.()});
  $('#exit').onclick=()=>book.sp>=0?go(book.pos):showHome();
- window.addEventListener('pagehide',()=>commit(false))
+ window.addEventListener('pagehide',()=>{if(!externalJSON)commit(false)});
+ window.addEventListener('storage',e=>{if(e.key===keyStore&&e.newValue&&e.newValue!==savedJSON)externalJSON=e.newValue});
+ window.addEventListener('focus',adoptExternal);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.hasFocus?.())adoptExternal()})
 }
 
 
@@ -4451,6 +4663,7 @@ function installPocket(){
 
 function startup(){
  try{book=importBook(localStorage.getItem(keyStore)||localStorage.getItem('cx-workspace-2'))}catch{book=fresh()}
+ try{savedJSON=localStorage.getItem(keyStore)===JSON.stringify(book)?JSON.stringify(book):null}catch{}
  setupDevice();rail();installKeys();installPocket();document.body.classList.toggle('whole',book.whole);usePage();
  layoutDevice();screenEl.style.filter='brightness('+(book.light??1)+')';render();
  if(P.type===-1&&book.pages.length===1)showHome()

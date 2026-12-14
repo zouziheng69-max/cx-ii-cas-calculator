@@ -1,7 +1,7 @@
 // Offline cache: the calculator opens instantly from cache and works with no network.
 // When online, each launch refreshes the cache in the background, so a new version
 // shows up from the next launch on.
-const CACHE = 'cx-ii-cas-v5';
+const CACHE = 'cx-ii-cas-v6';
 const FILES = ['./', 'index.html', 'app.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -11,7 +11,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('cx-ii-cas-') && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
