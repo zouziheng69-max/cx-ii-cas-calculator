@@ -2270,7 +2270,7 @@ function guardErase(el,depth=0){
  if(/[A-Za-z_]/.test(c)&&/^[A-Za-z_0-9]*\(/.test(s.slice(a))){let w=(s.slice(0,a).match(/[A-Za-z_][A-Za-z_0-9]*$/)||[''])[0]+s.slice(a).match(/^[A-Za-z_0-9]*/)[0];if(twoD.test(w))return step()}
  return false
 }
-function move(el,dir,extend=false){if(!el)return;let a=el.selectionStart,b=el.selectionEnd;let p=Math.min(el.value.length,Math.max(0,(dir>0?b:a)+(a!==b&&!extend?0:dir)));let c=!extend&&a===b&&el.caretAt&&el.parentNode?.querySelector?.('.caret'),look=()=>{el.caretAt();return c.style.left+'|'+c.style.top},k0=c&&look();el.focus();el.setSelectionRange(extend&&dir>0?a:p,extend&&dir<0?b:p);if(c)for(let n=0;n<24&&p>0&&p<el.value.length&&look()===k0;n++){p+=dir;el.setSelectionRange(p,p)}}
+function move(el,dir,extend=false){if(!el)return;let a=el.selectionStart,b=el.selectionEnd;let p=Math.min(el.value.length,Math.max(0,(dir>0?b:a)+(a!==b&&!extend?0:dir)));let c=!extend&&a===b&&el.caretAt&&el.parentNode?.querySelector?.('.caret'),look=()=>{el.caretAt();return c.style.left+'|'+c.style.top},k0=c&&look();el.focus();el.setSelectionRange(extend&&dir>0?a:p,extend&&dir<0?b:p);if(c)for(let n=0;n<24&&p>0&&p<el.value.length&&look()===k0;n++){p+=dir;el.setSelectionRange(p,p)};if(c){let v=el.value,junk=q=>q>0&&q<v.length&&(/[\^\/÷]/.test(v[q-1])&&v[q]==='('||/[\/÷]/.test(v[q])&&')]}'.includes(v[q-1])),n=0;while(junk(p)&&n++<4)p+=dir;el.setSelectionRange(p,p)}}
 function nextField(el,prev=false){
  let a=el.selectionEnd||0,s=el.value,i=prev?s.lastIndexOf(',',a-2)+1:a+s.slice(a).search(/[,)\]}]/)+1;
  if(!prev){let j=s.indexOf(')/(',a);if(j===i-1)i=j+3;else if(s.slice(i,i+2)===',[')i+=2;else if(s.slice(i,i+2)==='^(')i+=2;else if(s.slice(i,i+2)==='[')i++;else if(s[i]==='[')i++;else if(s.slice(i,i+2)===',[')i+=2}if(i===a)i=s.length;el.focus();el.setSelectionRange(i,i)
@@ -2384,6 +2384,22 @@ function typeset(raw,map=null){
  return h}catch{return esc(raw)}
 }
 function cleanInput(v){return v.includes('\\')?fromLatex(v):v}
+/* 指数、分数等结构：括号配对，光标前面的整块结构，光标所在的括号层 */
+function bracketMate(s,i){let d=0;if('([{'.includes(s[i])){for(let j=i;j<s.length;j++){if('([{'.includes(s[j]))d++;else if(')]}'.includes(s[j])&&!--d)return j}}else if(')]}'.includes(s[i])){for(let j=i;j>=0;j--){if(')]}'.includes(s[j]))d++;else if('([{'.includes(s[j])&&!--d)return j}}return -1}
+function operandStart(s,e){if(e<=0)return -1;if(')]}'.includes(s[e-1])){let o=bracketMate(s,e-1);if(o<0)return -1;let m=s.slice(0,o).match(/[A-Za-z_]\w*$/);return o-(m?m[0].length:0)}let m=s.slice(0,e).match(/(?:[A-Za-z_]\w*|\d+\.?\d*|\.\d+|[πθ∞])$/);return m?e-m[0].length:-1}
+function structBefore(s,a){if(a<1)return null;let st;
+ if(')]}'.includes(s[a-1]))st=operandStart(s,a);
+ else{let m=s.slice(0,a).match(/[\^\/÷]-?(?:[A-Za-z_]\w*|\d+\.?\d*|\.\d+|[πθ∞])$/);if(!m)return null;st=a-m[0].length+1}
+ for(let n=0;n<8&&st>0&&/[\^\/÷]/.test(s[st-1]);n++){let k=operandStart(s,st-1);if(k<0)break;st=k}
+ return st<0?null:[st,a]}
+function operandEnd(s,i){if('([{'.includes(s[i])){let c=bracketMate(s,i);return c<0?-1:c+1}let m=s.slice(i).match(/^(?:[A-Za-z_]\w*|\d+\.?\d*|\.\d+|[πθ∞])/);if(!m)return -1;let e=i+m[0].length;if(/^[A-Za-z_]/.test(m[0])&&s[e]==='('){let c=bracketMate(s,e);return c<0?-1:c+1}return e}
+function structAfter(s,a){let e=operandEnd(s,a);if(e<0)return null;if(s[a]==='('&&structAfter(s,a+1)?.[1]===e-1&&!/[\^\/÷]/.test(s[e]||''))return [a,e];for(let n=0;n<8&&s[e]==='^';n++){let k=operandEnd(s,s[e+1]==='-'?e+2:e+1);if(k<0)return null;e=k}
+ if(!/[\/÷]/.test(s[e]||''))return null;let k=operandEnd(s,s[e+1]==='-'?e+2:e+1);if(k<0)return null;for(let n=0;n<8&&s[k]==='^';n++){let q=operandEnd(s,s[k+1]==='-'?k+2:k+1);if(q<0)break;k=q}return [a,k]}
+function openGroups(s,a){let st=[];for(let i=0;i<a&&i<s.length;i++){if('([{'.includes(s[i]))st.push(i);else if(')]}'.includes(s[i]))st.pop()}return st}
+/* 屏幕按键输入的幂一律带括号：光标在指数里和指数后面是两个不同的位置 */
+function groupPow(s){s=String(s??'');if(!s.includes('^')||/[\\"©]/.test(s))return s;return s.replace(/\^(-?(?:\d+\.?\d*|\.\d+)|-?[a-zA-Zπθ])(?![\w.(πθ°!^'′])/g,'^($1)')}
+function plainPow(s){return String(s).replace(/\^\((\d+(?:\.\d+)?|[a-zA-Zπθ])\)(?![\w.(πθ°!^'′])/g,'^$1')}
+function labelText(s){const sup=d=>[...d].map(c=>c==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(c)]).join('');return String(s).replaceAll('*','·').replace(/\^(?:\((-?\d+)\)|(\d+)(?![\d.]))(?!\^)/g,(m,a,b)=>sup(a??b))}
 function mathInput(parent,id,value,cb,cl=''){
  let shell=document.createElement('div');shell.className='mathshell '+cl;shell.innerHTML='<div class="written math"></div><input autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><i class="caret"></i>';parent.append(shell);let el=shell.querySelector('input'),ink=shell.firstChild,caret=shell.lastChild;
  softInput(el);el.id=id;el.value=value;el.setAttribute('aria-label',id);let positions=[],info=[],drag=null;
@@ -2394,10 +2410,19 @@ function mathInput(parent,id,value,cb,cl=''){
   if(!el.isConnected)return;let a=el.selectionStart??0,b=el.selectionEnd??a,matched=false,best=Infinity,offset=0,chosen=null;
   for(let t of info){let [i,j]=t.p;t.node.classList.toggle('selected',i<b&&j>a);let dist=a<i?i-a:a>j?a-j:0;if(dist<best||dist===0&&(j===a||j===i)){best=dist;chosen=t;offset=(a-i)/Math.max(j-i,1);matched=true}}
   let base=shell.getBoundingClientRect(),sc=base.width&&shell.offsetWidth?base.width/shell.offsetWidth:1,x=5,y=6,h=Math.max(20,shell.clientHeight-12),scroll=ink.scrollLeft||0;
-  if(matched){let box=chosen.node.getBoundingClientRect();x=(box.left-base.left+Math.max(0,Math.min(1,offset))*box.width)/sc;y=(box.top-base.top)/sc;h=Math.max(13,box.height/sc);if(a===el.value.length&&chosen.p[1]<a&&/[)\]}]$/.test(el.value)){let rect=ink.firstChild.getBoundingClientRect();x=(rect.right-base.left)/sc;y=(rect.top-base.top)/sc;h=rect.height/sc}else if(a<chosen.p[0]&&info.every(t=>t.p[0]>a)&&a<el.value.length){let rect=ink.firstChild.getBoundingClientRect();x=(rect.left-base.left)/sc;y=(rect.top-base.top)/sc;h=rect.height/sc}}
+  let sp=matched&&a===b?structBefore(el.value,a):null,E=sp&&chosen.p[0]>=sp[0]&&chosen.p[1]<=a?structEl(sp[0],a):null;
+  let sa=!E&&matched&&a===b&&chosen.p[0]>=a?structAfter(el.value,a):null,E2=sa&&chosen.p[1]<=sa[1]?structEl(sa[0],sa[1]):null;
+  if(E){let [R,V]=E;x=(R.right-base.left)/sc;y=(V.top-base.top)/sc;h=Math.max(13,V.height/sc)}
+  else if(E2){let [R]=E2;x=(R.left-base.left)/sc;y=(R.top-base.top)/sc;h=Math.max(13,R.height/sc)}
+  else if(matched){let box=chosen.node.getBoundingClientRect();x=(box.left-base.left+Math.max(0,Math.min(1,offset))*box.width)/sc;y=(box.top-base.top)/sc;h=Math.max(13,box.height/sc);if(a===el.value.length&&chosen.p[1]<a&&/[)\]}]$/.test(el.value)){let rect=ink.firstChild.getBoundingClientRect();x=(rect.right-base.left)/sc;y=(rect.top-base.top)/sc;h=rect.height/sc}else if(a<chosen.p[0]&&info.every(t=>t.p[0]>a)&&a<el.value.length){let rect=ink.firstChild.getBoundingClientRect();x=(rect.left-base.left)/sc;y=(rect.top-base.top)/sc;h=rect.height/sc}}
   if(x>shell.clientWidth-8||x<3){let old=scroll;ink.scrollLeft=Math.max(0,scroll+(x>shell.clientWidth-8?x-shell.clientWidth+12:x-6));x+=old-(ink.scrollLeft||0)}
   caret.style.cssText='left:'+x+'px;top:'+y+'px;height:'+h+'px';caret.hidden=a!==b
  }
+ function structEl(st,a){let inSpan=info.filter(t=>t.p[0]>=st&&t.p[1]<=a);if(!inSpan.length)return null;let E=inSpan[0].node;for(let t of inSpan)while(E&&!E.contains(t.node))E=E.parentElement;if(!E||!ink.contains(E))return null;
+  let pos=new Map(info.map(t=>[t.node,t.p])),inside=n=>{let p=pos.get(n);return !p||p[0]>=st&&p[1]<=a};
+  while(E.parentElement&&E.parentElement!==ink&&!/^(math|semantics)$/i.test(E.parentElement.tagName)&&[...E.parentElement.querySelectorAll('[data-pos]')].every(inside))E=E.parentElement;
+  let core=E;while(core.children.length===1&&/^(mrow|mstyle)$/i.test(core.tagName))core=core.firstElementChild;
+  let R=E.getBoundingClientRect(),V=(/^(msup|msubsup)$/i.test(core.tagName)&&core.firstElementChild?core.firstElementChild:E).getBoundingClientRect();return R.height&&V.height?[R,V]:null}
  function locate(e){let score=Infinity,k=el.value.length;
   for(let {node,p:[a,b]} of info){let r=node.getBoundingClientRect(),x=e.clientX,y=e.clientY,d=Math.hypot(Math.max(r.left-x,x-r.right,0),Math.max(r.top-y,y-r.bottom,0)*2);
    if(d<score){k=a+Math.round((b-a)*Math.max(0,Math.min(1,(x-r.left)/(r.width||1))));score=d}}
@@ -2405,7 +2430,7 @@ function mathInput(parent,id,value,cb,cl=''){
  el.onpointerdown=e=>{if(!info.length||e.button!==0)return;e.preventDefault();softInput(el);el.focus({preventScroll:true});drag=locate(e);el.setPointerCapture(e.pointerId);el.setSelectionRange(drag,drag);caretAt()};
  el.onpointermove=e=>{if(drag==null)return;let a=locate(e);el.setSelectionRange(Math.min(a,drag),Math.max(a,drag));caretAt()};
  el.onlostpointercapture=()=>drag=null;el.ondblclick=()=>{el.select();caretAt()};
- el.vmove=dir=>{if(!info.length)return false;let a=el.selectionStart??0,b=el.selectionEnd??a;if(a!==b)el.setSelectionRange(b,b);caretAt();let cr=caret.getBoundingClientRect();if(!cr.height)return false;let cx=cr.left,best=null,score=Infinity;for(let t of info){let r=t.node.getBoundingClientRect();if(!r.height)continue;let y=(r.top+r.bottom)/2;let ov=Math.min(r.bottom,cr.bottom)-Math.max(r.top,cr.top);if((dir>0?y<=cr.bottom:y>=cr.top)||ov>.3*Math.min(r.height,cr.height))continue;let dx=Math.max(r.left-cx,cx-r.right,0),dy=dir>0?r.top-cr.bottom:cr.top-r.bottom,d=4*dx+Math.max(0,dy);if(d<score){score=d;best=[t,r]}}if(!best)return false;let [{p:[i,j]},r]=best,k=i+Math.round((j-i)*Math.max(0,Math.min(1,(cx-r.left)/(r.width||1))));el.focus({preventScroll:true});el.setSelectionRange(k,k);caretAt();return true};el.onfocus=()=>{active=el;caretAt()};el.oninput=()=>{cb?.(el.value);update()};el.onselect=caretAt;el.onkeyup=caretAt;el.paint=update;el.caretAt=caretAt;
+ el.vmove=dir=>{if(!info.length)return false;let a=el.selectionStart??0,b=el.selectionEnd??a;if(a!==b)el.setSelectionRange(b,b);caretAt();let sv=el.value,sp0=el.selectionStart,og=openGroups(sv,sp0),pw=[...og].reverse().find(o=>sv[o]==='('&&sv[o-1]==='^'),go=k=>{el.focus({preventScroll:true});el.setSelectionRange(k,k);caretAt();return true},out=()=>{let c=bracketMate(sv,pw);return go(c<0?sv.length:c+1)};if(dir>0&&pw!=null&&og.at(-1)===pw)return out();if(dir<0&&sv[sp0-1]===')'){let o=bracketMate(sv,sp0-1);if(o>0&&sv[o-1]==='^')return go(sp0-1)}let cr=caret.getBoundingClientRect();if(!cr.height)return false;let cx=cr.left,best=null,score=Infinity;for(let t of info){let r=t.node.getBoundingClientRect();if(!r.height)continue;let y=(r.top+r.bottom)/2;let ov=Math.min(r.bottom,cr.bottom)-Math.max(r.top,cr.top);if((dir>0?y<=cr.bottom:y>=cr.top)||ov>.3*Math.min(r.height,cr.height))continue;let dx=Math.max(r.left-cx,cx-r.right,0),dy=dir>0?r.top-cr.bottom:cr.top-r.bottom,d=4*dx+Math.max(0,dy);if(d<score){score=d;best=[t,r]}}if(!best)return dir>0&&pw!=null?out():false;let [{p:[i,j]},r]=best,k=i+Math.round((j-i)*Math.max(0,Math.min(1,(cx-r.left)/(r.width||1))));el.focus({preventScroll:true});el.setSelectionRange(k,k);caretAt();return true};el.onfocus=()=>{active=el;caretAt()};el.oninput=()=>{cb?.(el.value);update()};el.onselect=caretAt;el.onkeyup=caretAt;el.paint=update;el.caretAt=caretAt;
  el.onpaste=e=>{let s=e.clipboardData.getData('text');if(s.includes('\\')){e.preventDefault();place(el,fromLatex(s))}};
  update();return el
 }
@@ -2415,7 +2440,7 @@ function calculator(){
  let row=mathInput(box,'line'+i,r.raw,v=>box.classList.toggle('edited',r.raw!==v),'past');if(r.stats){row.onfocus=()=>{active=row;P.statDraft=r.stats}}row.historyRow=i;if((r.raw.length+r.result.length)>36)box.classList.add('wide');
  let b=button(box,'',()=>insert(r.result.includes('=')||r.result.includes('±')?r.raw:'('+r.result+')'),'answer');b.onmousedown=e=>e.preventDefault();b.innerHTML=typeset(r.result);if(r.stats){b.onclick=()=>statResult(r.stats.name,r.stats.out);b.title='查看统计结果'}
  });
- active=mathInput(root,'expr',P.draft,v=>P.draft=v);historyIndex=P.hist.length;active.focus({preventScroll:true});root.scrollTop=root.scrollHeight
+ active=mathInput(root,'expr',groupPow(P.draft),v=>P.draft=v);historyIndex=P.hist.length;active.focus({preventScroll:true});root.scrollTop=root.scrollHeight
 }
 function run(approx=false){
  let el=infoActive()?active:$('#expr'),s=el.value.trim()||P.hist.at(-1)?.raw;if(!s)return;
@@ -2426,7 +2451,7 @@ function run(approx=false){
 }
 let recallDraft='';
 function lineStep(el,d){let v=el.value,a=el.selectionEnd??0,st=v.lastIndexOf('\n',a-1)+1,col=a-st,t;if(d<0){if(!st)t=0;else{let ps=v.lastIndexOf('\n',st-2)+1;t=Math.min(ps+col,st-1)}}else{let e=v.indexOf('\n',a);if(e<0)t=v.length;else{let ne=v.indexOf('\n',e+1);t=Math.min(e+1+col,ne<0?v.length:ne)}}el.focus();el.setSelectionRange(t,t)}
-function recall(d){let el=$('#expr');if(!el)return;let n=P.hist.length,i=Math.max(0,Math.min(n,historyIndex+d));if(i===historyIndex)return;if(historyIndex>=n)recallDraft=el.value;historyIndex=i;el.value=i>=n?recallDraft:P.hist[i]?.raw||'';el.focus();el.setSelectionRange(el.value.length,el.value.length);el.oninput()}
+function recall(d){let el=$('#expr');if(!el)return;let n=P.hist.length,i=Math.max(0,Math.min(n,historyIndex+d));if(i===historyIndex)return;if(historyIndex>=n)recallDraft=el.value;historyIndex=i;el.value=groupPow(i>=n?recallDraft:P.hist[i]?.raw||'');el.focus();el.setSelectionRange(el.value.length,el.value.length);el.oninput()}
 
 
 ;
@@ -2534,7 +2559,7 @@ function magnify(r,x,y){let [a,b,c,d,h,k]=P.window;setBox([x+(a-x)*r,x+(b-x)*r,y
 function graphs(){if(P.surface3d)return show3D();
  view.innerHTML='<div class="entryLine" id="entry" hidden><div class="stack"><button id="gprev">▲</button><button id="gnext">▼</button></div><b id="fn"></b><div id="gfield" class="fill flex" style="min-width:0"></div><button id="gclose">×</button></div><div id="graphRow"><div id="plot"><canvas id="plane"></canvas><div id="traceMsg" hidden></div></div><div id="valueTable" hidden></div></div>';
  $('#gclose').onclick=hideLine;$('#gprev').onclick=()=>lineMove(-1);$('#gnext').onclick=()=>lineMove(1);
- let canvas=$('#plane');canvas.onpointerdown=e=>graphDown(e);canvas.onpointermove=e=>graphMove(e);canvas.onlostpointercapture=()=>{if(dragGraph)commit();dragGraph=null};
+ let canvas=$('#plane');canvas.onpointerdown=e=>graphDown(e);canvas.onpointermove=e=>graphMove(e);canvas.onpointerup=()=>{let d=dragGraph;if(d?.label!=null&&!d.moved){dragGraph=null;showLine(d.label)}};canvas.onlostpointercapture=()=>{if(dragGraph)commit();dragGraph=null};
  canvas.onwheel=e=>{e.preventDefault();if(!tool)protect(()=>magnify(e.deltaY>0?1.2:1/1.2,G.ix(e.offsetX),G.iy(e.offsetY)))};
  canvas.oncontextmenu=e=>{e.preventDefault();graphContext()};
  if(P.type===1&&(P.entry??(!S.funcs.some(Boolean)&&!P.lines.length)))showLine(P.fx||0);
@@ -2544,13 +2569,13 @@ function lineShown(){return !!$('#entry')&&!$('#entry').hidden}
 function nextFn(){let i=S.funcs.findIndex(s=>!s);return i<0?S.funcs.length:i}
 function showLine(i=nextFn()){
  if(!$('#entry'))return;tool=null;let k=Math.max(0,Math.min(98,i));entryIdx=k;P.fx=k;P.entry=true;$('#entry').hidden=false;
- $('#fn').textContent='f'+(k+1)+'(x)=';$('#fn').style.color=colors[k%colors.length];let box=$('#gfield');box.replaceChildren();active=mathInput(box,'formula',P.edits?.[k]??S.funcs[k]??'',v=>{(P.edits??={})[k]=v});active.focus({preventScroll:true});active.setSelectionRange(active.value.length,active.value.length);active.caretAt();draw()
+ $('#fn').textContent='f'+(k+1)+'(x)=';$('#fn').style.color=colors[k%colors.length];let box=$('#gfield');box.replaceChildren();active=mathInput(box,'formula',groupPow(P.edits?.[k]??S.funcs[k]??''),v=>{(P.edits??={})[k]=v});active.focus({preventScroll:true});active.setSelectionRange(active.value.length,active.value.length);active.caretAt();draw()
 }
 function hideLine(){if(!$('#entry'))return;P.entry=false;$('#entry').hidden=true;active=null;draw()}
 function toggleLine(){if(lineShown())hideLine();else showLine()}
 function lineMove(i){showLine(Math.max(0,Math.min(entryIdx+i,Math.max(S.funcs.length,nextFn()))))}
 function commitGraph(){
- let s=cleanInput($('#formula').value.trim().replace(/^(y|f\d+\(x\))\s*=/i,''));if(s){budget=0;let t=parse(s);let y=ev(t,{x:1.234});check(typeof y==='number');if(depends(t,'f'+(entryIdx+1))||new RegExp('\\bf'+(entryIdx+1)+'\\s*\\(','i').test(s))err('Circular definition')}
+ let s=plainPow(cleanInput($('#formula').value.trim().replace(/^(y|f\d+\(x\))\s*=/i,'')));if(s){budget=0;let t=parse(s);let y=ev(t,{x:1.234});check(typeof y==='number');if(depends(t,'f'+(entryIdx+1))||new RegExp('\\bf'+(entryIdx+1)+'\\s*\\(','i').test(s))err('Circular definition')}
  snapshot();while(S.funcs.length<=entryIdx)S.funcs.push('');S.funcs[entryIdx]=s;if(P.edits)delete P.edits[entryIdx];P.hide=P.hide.filter(i=>i!==entryIdx);P.marks=[];P.fx=nextFn();hideLine();commit();if(P.table)fillTable()
 }
 function tableRows(){let n=P.tableStart??-5,k=P.tableStep||1;return range(60).map(j=>n+j*k)}
@@ -2599,7 +2624,7 @@ function draw(){
  budget=0;let line=(a,b,d,e,col='#30363b',width=1,dash=[])=>{c.strokeStyle=col;c.lineWidth=width;c.setLineDash(dash);c.beginPath();c.moveTo(a,b);c.lineTo(d,e);c.stroke();c.setLineDash([])};
  function text(s,x,y,color='#15191e',align='left'){c.font=F+'px Arial, sans-serif';c.fillStyle=color;c.textAlign=align;c.textBaseline='middle';c.fillText(s,x,y)}
  function point(x,y,col,r=4){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,2*pi);c.fill()}
- G={W,H,c,l,r,b,t,X,Y,ix,iy,F,funcs,line,text,point};
+ G={W,H,c,l,r,b,t,X,Y,ix,iy,F,funcs,line,text,point,labels:[]};
  const ax=Y(0),ay=X(0);let xs=Math.max(Math.abs(sx),1e-9),ys=Math.max(Math.abs(sy),1e-9);
  while((r-l)/xs>W/13)xs*=2;while((t-b)/ys>H/13)ys*=2;
  let vx=range(Math.min(500,Math.ceil((r-l)/xs)+1)).map(j=>(Math.ceil(l/xs)+j)*xs),vy=range(Math.min(500,Math.ceil((t-b)/ys)+1)).map(j=>(Math.ceil(b/ys)+j)*ys);
@@ -2616,7 +2641,7 @@ function draw(){
  try{let ast=parse(s),domain=P.bounds?.[i]?.map(q=>val(q)),f=x=>domain&&(x<domain[0]||x>domain[1])?NaN:ev(ast,{x}),sty=P.styles?.[i],col=sty?.color||colors[i%colors.length];f(1.123);
  c.beginPath();c.lineJoin='round';c.lineWidth=sty?.w||2.3;c.strokeStyle=col;c.setLineDash(sty?.mode==='Dashed'?[9,6]:sty?.mode==='Dotted'?[2,5]:[]);
  let prev=NaN;for(let px=0;px<=W;px+=.75){let y=Y(f(ix(px)));if(isFinite(y)&&Math.abs(y)<H*10){if(isFinite(prev)&&Math.abs(prev-y)<H)c.lineTo(px,y);else c.moveTo(px,y)}prev=y}c.stroke();c.setLineDash([]);
- funcs.push({i,f,ast,col});if(P.labels){let label='f'+(i+1)+'(x)='+s.replaceAll('*','·').replaceAll('^2','²').replaceAll('^3','³');for(let pos of [.64,.36,.74,.24,.53,.46,.58,.41,.84,.19,.12,.93,.56,.44,.51,.49]){let px=W*pos,y=Y(f(ix(px))),w=label.length*F*.53,tx=Math.max(8,Math.min(px+7,W-w)),ty=y+(f(ix(px+2))>f(ix(px))?F*.94:-F*.95);if(Math.abs(ty-ax)<1.4*F||tx<ay+4&&tx+w>ay-8||occupied.some(([a,b,d,e])=>tx<d&&tx+w>a&&ty-F<e&&ty+F>b))continue;if(y>F*1.6&&y<H-F*1.6){text(label,tx,ty,col);occupied.push([tx,ty-F,tx+w,ty+F]);break}}}
+ funcs.push({i,f,ast,col});if(P.labels){let label='f'+(i+1)+'(x)='+labelText(s);for(let pos of [.64,.36,.74,.24,.53,.46,.58,.41,.84,.19,.12,.93,.56,.44,.51,.49]){let px=W*pos,y=Y(f(ix(px))),w=label.length*F*.53,tx=Math.max(8,Math.min(px+7,W-w)),ty=y+(f(ix(px+2))>f(ix(px))?F*.94:-F*.95);if(Math.abs(ty-ax)<1.4*F||tx<ay+4&&tx+w>ay-8||occupied.some(([a,b,d,e])=>tx<d&&tx+w>a&&ty-F<e&&ty+F>b))continue;if(y>F*1.6&&y<H-F*1.6){text(label,tx,ty,col);let mw=c.measureText(label).width;G.labels.push({i,x0:tx-6,y0:ty-F*.85,x1:tx+mw+6,y1:ty+F*.85});occupied.push([tx,ty-F,tx+w,ty+F]);break}}}
  }catch(e){errors.push('f'+(i+1)+': '+e.message)}});
  for(let j=0;j<P.lines.length;j++)try{drawCurve(P.lines[j],j)}catch(e){errors.push(e.message)}
  if(P.slider&&!$('#slide')){let [k,min,max,step]=P.slider,el=document.createElement('input');el.id='slide';el.type='range';el.min=min;el.max=max;el.step=step;el.value=S.vars[k];el.style.cssText='position:absolute;left:12px;bottom:14px;width:25%';el.oninput=()=>{S.vars[k]=+el.value;draw();commit()};$('#plot').append(el)}
@@ -2723,14 +2748,15 @@ function paintTool(){
 function graphDown(e){
  if(e.button!==0)return;let x=G.ix(e.offsetX),y=G.iy(e.offsetY);
  if(tool){tool.buf='';if(tool.phase==='choose')tool.next=null;if(tool.kind==='trace')tool.x=x;return protect(()=>graphAccept(x,y))}
- if(lineShown()){hideLine();return}let canvas=$('#plane');canvas.setPointerCapture(e.pointerId);
+ let lab=labelAt(e.offsetX,e.offsetY);if(lineShown()){if(lab==null)hideLine();else if(lab!==entryIdx)showLine(lab);return}let canvas=$('#plane');canvas.setPointerCapture(e.pointerId);
  for(let j=P.shapes.length-1;j>=0;j--)for(let [k,[u,v]] of P.shapes[j].pts.entries())if(Math.hypot(e.offsetX-G.X(u),e.offsetY-G.Y(v))<11){snapshot();dragGraph={id:j,k};return}
- dragGraph={x:e.offsetX,y:e.offsetY,win:[...P.window]}
+ dragGraph={x:e.offsetX,y:e.offsetY,win:[...P.window],label:lab}
 }
+function labelAt(x,y){let o=G?.labels?.find(o=>x>=o.x0&&x<=o.x1&&y>=o.y0&&y<=o.y1);return o?o.i:null}
 function graphMove(e){
  if(!G)return;let x=G.ix(e.offsetX),y=G.iy(e.offsetY),q=tool;
  if(q){if(q.buf)return;q.x=x;q.y=y;if(q.phase==='choose'){let opts=G.funcs.filter(o=>!q.ids.includes(o.i));let dist=opts.map(o=>Math.abs(o.f(x)-y));q.next=Math.max(0,dist.indexOf(Math.min(...dist)))}}
- else if(dragGraph){if(dragGraph.id!=null){P.shapes[dragGraph.id].pts[dragGraph.k]=[x,y];if(P.traceId===dragGraph.id){(P.geomTrace??=[]).push([x,y]);if(P.geomTrace.length>3000)P.geomTrace.shift()}}else{let {x:a,y:b,win:[l,r,u,v,h,k]}=dragGraph,dx=(a-e.offsetX)*(r-l)/G.W,dy=(e.offsetY-b)*(v-u)/G.H;P.window=[l+dx,r+dx,u+dy,v+dy,h,k]}}else return;
+ else if(dragGraph){if(dragGraph.label!=null&&!dragGraph.moved){if(Math.hypot(e.offsetX-dragGraph.x,e.offsetY-dragGraph.y)<7)return;dragGraph.moved=true}if(dragGraph.id!=null){P.shapes[dragGraph.id].pts[dragGraph.k]=[x,y];if(P.traceId===dragGraph.id){(P.geomTrace??=[]).push([x,y]);if(P.geomTrace.length>3000)P.geomTrace.shift()}}else{let {x:a,y:b,win:[l,r,u,v,h,k]}=dragGraph,dx=(a-e.offsetX)*(r-l)/G.W,dy=(e.offsetY-b)*(v-u)/G.H;P.window=[l+dx,r+dx,u+dy,v+dy,h,k]}}else{let cv=$('#plane');if(cv&&G?.labels)cv.style.cursor=labelAt(e.offsetX,e.offsetY)!=null?'pointer':'';return}
  draw()
 }
 function graphKey(k){
@@ -2823,7 +2849,7 @@ function show3D(){
  el.onpointerdown=e=>{last=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId)};el.onlostpointercapture=()=>last=null;el.onpointermove=e=>{if(!last)return;P.spin[0]+=(e.clientX-last[0])/123;P.spin[1]+=(e.clientY-last[1])/123;last=[e.clientX,e.clientY];paint3D()};el.onwheel=e=>{e.preventDefault();P.scale=Math.max(.15,Math.min(6,P.scale*(e.deltaY>0?.9:1.1)));paint3D()};paint3D()
 }
 function toggleSurface(){
- let h=lineShown();$('#entry').hidden=h;if(h)active=null;else{let d=$('#gfield');d.replaceChildren();active=mathInput(d,'formula',P.z||'',()=>{});active.focus();active.select()}paint3D()
+ let h=lineShown();$('#entry').hidden=h;if(h)active=null;else{let d=$('#gfield');d.replaceChildren();active=mathInput(d,'formula',groupPow(P.z||''),()=>{});active.focus();active.select()}paint3D()
 }
 function surfaceKey(k){
  if(k==='tab'||k==='esc'||k==='enter'||k==='center'){if(lineShown()&&['enter','center'].includes(k)){let z=cleanInput(active.value);if(z)val(z,{x:1,y:1});P.z=z;commit()}if(k!=='esc'||lineShown())toggleSurface();return true}
@@ -3236,7 +3262,7 @@ function operate(k,physical=false){
  if(k==='tab'||k==='backtab'){nextField(el,k==='backtab'||up);return true}
  if(physical&&document.activeElement===el&&(!up||k.length!==1)&&!caps&&!(el.caretAt&&['left','right','del'].includes(k)))return false;
  if(k==='left'||k==='right'){move(el,k==='left'?-1:1,up);return true}if(k==='del'){erase(el);return true}
- let t=({'(-)':'-','−':'-','×':'*','÷':'/','space':' ','EE':'E','x²':'^2','eˣ':'e^(|)','10ˣ':'10^(|)','(':'(|)'})[k]??(k.length===1?physical?k:up!==caps?k.toUpperCase():k.toLowerCase():'');
+ let t=(k==='^'&&!physical?'^(|)':null)??({'(-)':'-','−':'-','×':'*','÷':'/','space':' ','EE':'E','x²':'^(2)','eˣ':'e^(|)','10ˣ':'10^(|)','(':'(|)'})[k]??(k.length===1?physical?k:up!==caps?k.toUpperCase():k.toLowerCase():'');
  if(t){if(up&&k==='÷')t='\\';if(!el.value&&P.type===0&&P.hist.length&&['+','−','×','÷','^','x²'].includes(k))t='ans'+t;insert(t);return true}return false
 }
 function hit(k,physical=false){let handled=true;try{handled=operate(k,physical)}catch(e){notify(e.message||'请检查输入');console.warn(e.message)}if(!dialog&&infoActive())active.caretAt?.();return handled}
