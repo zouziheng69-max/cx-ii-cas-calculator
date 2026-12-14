@@ -159,7 +159,7 @@ body.pocket:not(.whole).nativeOpen #workspace{align-self:flex-start;margin-inlin
 body:not(.pocket) #rail #shareCX{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;min-height:54px;position:sticky;bottom:0;z-index:1}
 html[lang=en] body:not(.pocket) #rail #shareCX:after{content:'Share'}
 body:not(.pocket) #rail #shareCX:after{content:'分享';display:block;position:static;font-size:13px;background:none;padding:0;color:white}
-#rail #langCX{display:flex;align-items:center;justify-content:center}#langCX .lg{font:600 13px/1 -apple-system,system-ui,sans-serif;letter-spacing:-.2px;white-space:nowrap;color:#8a9097}#langCX .lg b{font-weight:600}#langCX .lg .on{color:#174cbe;font-weight:800}body.pocket #rail #langCX{display:flex}body.pocket.side #langCX .lg{font-size:11px}
+#rail #langCX{display:flex;align-items:center;justify-content:center}#langCX .lg{font:600 13px/1 -apple-system,system-ui,sans-serif;letter-spacing:-.2px;white-space:nowrap;color:#8a9097}#langCX .lg b{font-weight:600}#langCX .lg .on{color:#174cbe;font-weight:800}body.pocket #rail #langCX{display:flex}body.pocket.side #langCX .lg{font-size:11px}body:not(.pocket) #rail #langCX{height:36px}@media(max-height:760px){body:not(.pocket) #rail button{height:41px}body:not(.pocket) #rail .group{margin-top:3px}body:not(.pocket) #rail #langCX{height:34px}}
 </style></head>
 <body><dialog id="sharePanel" aria-labelledby="shareHead">
 <header><span id="shareHead">分享 CX II CAS</span><button id="closeSharing" autofocus aria-label="关闭分享">×</button></header>
@@ -1313,7 +1313,7 @@ function updateStatus(){
  else book.pages.forEach((p,i)=>{let b=button(tabs,pageNumber(i),()=>go(i),i===book.pos?'sel':'');b.title=tr(types[p.type]||'添加应用程序')});
  $('#tabs .sel')?.scrollIntoView?.({block:'nearest',inline:'nearest'});
  $('#name').textContent=h?'CAS '+(book.cas?'开启':book.exactMode?'精确算术':'关闭'):book.sp>=0?'便签本':(dirty?'*':'')+book.title;
- $('#angle').textContent=S.deg?'角度':'弧度';$('#padlock').hidden=book.cas;$('#back').disabled=!undo.length;$('#forward').disabled=!redo.length;
+ $('#angle').textContent=LANG==='en'?(S.deg?'DEG':'RAD'):S.deg?'角度':'弧度';$('#padlock').hidden=book.cas;$('#back').disabled=!undo.length;$('#forward').disabled=!redo.length;
  modifiers()
 }
 function modifiers(){$('#mods').textContent=[ctrl?'ctrl':'',shift?'⇧':'',caps?'CAPS':''].filter(Boolean).join(' ');for(let [k,v] of [['ctrl',ctrl],['shift',shift]])$('#keys [data-key="'+k+'"]')?.classList.toggle('lit',v)}
@@ -1335,7 +1335,7 @@ function openFile(){$('#fileIn').click()}
 function rail(){
  const bars=[['folder','Document',()=>openMenu('Document',fileMenu())],['large','Large Screen',toggleView,'window'],['camera','Screen Capture',capture],['connect','Connectivity',()=>question('TI-Nspire CX II Connect',[],()=>window.open('https://nspireconnect.ti.com/','_blank','noopener'),'Open TI’s official USB transfer site? Requires internet.')],['help','Help',help],['plus','Insert',()=>openMenu('Insert',insertMenu()),'plus','group'],['back','Undo',()=>restore(undo,redo),'undo'],['forward','Redo',()=>restore(redo,undo),'redo'],['previous','Previous Page',()=>nav(-1),'prev','group'],['following','Next Page',()=>nav(1),'next'],['fullscreen','Full Screen',()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>notify('Full screen is unavailable.'))},'full','group']];
  for(let [id,title,fn,g,cl] of bars){let b=button($('#rail'),'',()=>{clearMenu();closeBox();protect(fn)},cl);b.id=id;b.setAttribute('aria-label',tr(title));b.innerHTML=icon(g||id)}
- {let b=button($('#rail'),'',()=>setLang(LANG==='en'?'zh':'en'),'group');b.id='langCX';b.dataset.notr='';b.setAttribute('aria-label',LANG==='en'?'切换到中文':'Switch to English');b.title=b.getAttribute('aria-label');b.innerHTML='<span class="lg"><b'+(LANG==='en'?'':' class="on"')+'>中</b>/<b'+(LANG==='en'?' class="on"':'')+'>EN</b></span>'}
+ {let b=button($('#rail'),'',()=>setLang(LANG==='en'?'zh':'en'));b.id='langCX';b.dataset.notr='';b.setAttribute('aria-label',LANG==='en'?'切换到中文':'Switch to English');b.title=b.getAttribute('aria-label');b.innerHTML='<span class="lg"><b'+(LANG==='en'?'':' class="on"')+'>中</b>/<b'+(LANG==='en'?' class="on"':'')+'>EN</b></span>'}
  $('#prev').onclick=()=>nav(-1);$('#next').onclick=()=>nav(1);$('#name').onclick=()=>overlay==='home'?updateMode():documents();$('#angle').onclick=()=>{S.deg=!S.deg;commit();redraw()};$('#power').onclick=settings;
  let drag=$('#divider');drag.onpointerdown=e=>{drag.setPointerCapture(e.pointerId)};drag.onpointermove=e=>{if(drag.hasPointerCapture(e.pointerId)){padWidth=Math.max(230,e.clientX-89);fitDevice()}};
  window.addEventListener('resize',fitDevice);new ResizeObserver(redraw).observe(view)
@@ -2409,7 +2409,7 @@ function graphSettings(){question('Graphs & Geometry Settings',[['Graphing Angle
 function zoomMenu(){return ['Window Settings...','Zoom - Box','Zoom - In','Zoom - Out','Zoom - Standard','Zoom - Quadrant 1','Zoom - User','Zoom - Trig','Zoom - Data','Zoom - Fit','Zoom - Square','Zoom - Decimal'].map((n,i)=>[n,()=>zoomDo(i)])}
 function zoomDo(i){
  let [a,b,c,d,h,k]=P.window;
- if(!i){let data;question('Window Settings',['XMin','XMax','XScale','YMin','YMax','YScale'].map((n,j)=>j===2||j===5?[n,(j===2?P.xManual:P.yManual)?String(j===2?h:k):'自动']:[n,[a,b,h,c,d,k][j]]),()=>{P.userBox=data;setBox(data)},'',vs=>{let [l,r,s,b,t,j]=vs.map(s=>/^(自动|Auto)$/i.test(s)?1:finite(val(s)));check(r>l&&t>b&&s>0&&j>0);P.xManual=vs[2]!=='自动';P.yManual=vs[5]!=='自动';data=[l,r,b,t,s,j]});scaleSelect();return}
+ if(!i){let data;question('Window Settings',['XMin','XMax','XScale','YMin','YMax','YScale'].map((n,j)=>j===2||j===5?[n,(j===2?P.xManual:P.yManual)?String(j===2?h:k):'自动']:[n,[a,b,h,c,d,k][j]]),()=>{P.userBox=data;setBox(data)},'',vs=>{let [l,r,s,b,t,j]=vs.map(s=>/^(自动|Auto)$/i.test(s)?1:finite(val(s)));check(r>l&&t>b&&s>0&&j>0);P.xManual=!/^(自动|Auto)$/i.test(vs[2]);P.yManual=!/^(自动|Auto)$/i.test(vs[5]);data=[l,r,b,t,s,j]});scaleSelect();return}
  if(i<=3){hideLine();tool={kind:'zoom',i,buf:'',x:(a+b)/2,y:(c+d)/2};draw();return}
  if(i===4)return setBox([-10,10,-6.66666666666667,6.66666666666667,1,1]);if(i===5)return setBox([-1,19,-1,12.34,1,1]);if(i===6)return setBox(P.userBox||[-10,10,-6.66666666666667,6.66666666666667,1,1]);if(i===7){let u=S.deg?180:pi;return setBox([-2*u,2*u,-4,4,u/2,1])}
  if(i===8){let x=colVals(0),y=colVals(1);check(x.length&&y.length);let span=z=>{let l=Math.min(...z),h=Math.max(...z),w=(h-l)*.08||1;return [l-w,h+w]};return setBox([...span(x),...span(y),1,1])}
@@ -2952,7 +2952,7 @@ function openOverForm(k){
  if(k==='catalog')catalog(ctrl?3:0);else if(k==='π')symbols();else if(k==='templates')templates();else trig();ctrl=false;modifiers()
 }
 function scaleSelect(){
- panel.className='scale';let list=document.createElement('datalist');list.id='scales';for(let v of ['自动','0.1','0.25','0.5','1','2','5','10','π','π/2']){let opt=document.createElement('option');opt.value=v;list.append(opt)}
+ panel.className='scale';let list=document.createElement('datalist');list.id='scales';for(let v of ['自动','0.1','0.25','0.5','1','2','5','10','π','π/2']){let opt=document.createElement('option');opt.value=v==='自动'&&LANG==='en'?'Auto':v;list.append(opt)}
  panel.append(list);for(let i of [2,5])dialog.fields[i].setAttribute('list','scales')
 }
 function togglePower(){off=!off;screenEl.classList.toggle('off',off);if(!off&&infoActive())active.focus()}
