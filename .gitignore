@@ -1,1 +1,3 @@
 .DS_Store
+tests/real-input/out/
+tests/real-input/shots/
