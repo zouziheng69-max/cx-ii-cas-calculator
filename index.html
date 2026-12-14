@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>CX II CAS · 图形计算器练习版</title>
-<meta name="description" content="在手机或电脑上练习函数绘图、概率统计和符号计算。按 A 开始计算，按 B 绘图。">
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>CX II CAS · 图形计算器</title>
+<meta name="description" content="在手机或电脑上使用函数绘图、概率统计和符号计算。按 A 开始计算，按 B 绘图。">
 <meta name="theme-color" content="#1648b9">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-title" content="CX II CAS">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta property="og:title" content="CX II CAS · 图形计算器练习版">
-<meta property="og:description" content="计算、绘图、概率统计。打开即可练习，进度存于当前浏览器。">
+<meta property="og:title" content="CX II CAS · 图形计算器">
+<meta property="og:description" content="计算、绘图、概率统计。打开即可使用，进度存于当前浏览器。">
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png" type="image/png"><link rel="manifest" href="app.webmanifest">
 <style>
 *{box-sizing:border-box}body,html{height:100%;margin:0;font:16px Arial,"PingFang SC",sans-serif;color:#141719}body{display:flex;background:#eceeef;overflow:hidden}button,select,input,textarea{font:inherit;color:inherit}button{background:none;cursor:pointer;border:none;white-space:nowrap;padding:5px 9px;user-select:none}button:focus-visible{outline:2px solid #0a83ce;outline-offset:-2px}button:hover{background:#d3eafa}button:disabled{color:#878d92;cursor:default}input,select,textarea{min-width:0;background:white;border:1px solid #939ba2;padding:5px;outline:0;border-radius:1px}input:focus,select:focus,textarea:focus{border-color:#0672ce;box-shadow:0 0 0 1px #0672ce}input::selection,textarea::selection{background:#1267ba;color:white}input,textarea{font-variant-ligatures:none;cursor:text;caret-color:#0c1d2e}svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}button svg{pointer-events:none}[hidden]{display:none!important}.flex{display:flex;align-items:center;gap:7px}.fill{flex:1}.small,small{font-size:13px;color:#546175}.scroll{overflow:auto;min-height:0}.err{color:#ad261e;font-size:14px;white-space:normal}.err:not(:empty){padding:6px 0}
@@ -157,10 +157,12 @@ body.pocket:not(.whole).nativeOpen #workspace{align-self:flex-start;margin-inlin
 
 #sharePanel img{display:block;width:min(100%,256px);height:auto;margin:0 auto 5px}
 body:not(.pocket) #rail #shareCX{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;min-height:54px;position:sticky;bottom:0;z-index:1}
+html[lang=en] body:not(.pocket) #rail #shareCX:after{content:'Share'}
 body:not(.pocket) #rail #shareCX:after{content:'分享';display:block;position:static;font-size:13px;background:none;padding:0;color:white}
+#rail #langCX{display:flex;align-items:center;justify-content:center}#langCX .lg{font:600 13px/1 -apple-system,system-ui,sans-serif;letter-spacing:-.2px;white-space:nowrap;color:#8a9097}#langCX .lg b{font-weight:600}#langCX .lg .on{color:#174cbe;font-weight:800}body.pocket #rail #langCX{display:flex}body.pocket.side #langCX .lg{font-size:11px}
 </style></head>
 <body><dialog id="sharePanel" aria-labelledby="shareHead">
-<header><span id="shareHead">分享 CX II CAS 练习版</span><button id="closeSharing" autofocus aria-label="关闭分享">×</button></header>
+<header><span id="shareHead">分享 CX II CAS</span><button id="closeSharing" autofocus aria-label="关闭分享">×</button></header>
 <article><canvas id="classQR" hidden></canvas><img id="qrImage" alt="扫码打开图形计算器">
 <p>扫码打开计算器。分享链接不含你的计算记录。</p>
 <input id="publicAddress" readonly aria-label="计算器网址">
@@ -1331,6 +1333,7 @@ function openFile(){$('#fileIn').click()}
 function rail(){
  const bars=[['folder','Document',()=>openMenu('Document',fileMenu())],['large','Large Screen',toggleView,'window'],['camera','Screen Capture',capture],['connect','Connectivity',()=>question('TI-Nspire CX II Connect',[],()=>window.open('https://nspireconnect.ti.com/','_blank','noopener'),'Open TI’s official USB transfer site? Requires internet.')],['help','Help',help],['plus','Insert',()=>openMenu('Insert',insertMenu()),'plus','group'],['back','Undo',()=>restore(undo,redo),'undo'],['forward','Redo',()=>restore(redo,undo),'redo'],['previous','Previous Page',()=>nav(-1),'prev','group'],['following','Next Page',()=>nav(1),'next'],['fullscreen','Full Screen',()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>notify('Full screen is unavailable.'))},'full','group']];
  for(let [id,title,fn,g,cl] of bars){let b=button($('#rail'),'',()=>{clearMenu();closeBox();protect(fn)},cl);b.id=id;b.setAttribute('aria-label',tr(title));b.innerHTML=icon(g||id)}
+ {let b=button($('#rail'),'',()=>setLang(LANG==='en'?'zh':'en'),'group');b.id='langCX';b.dataset.notr='';b.setAttribute('aria-label',LANG==='en'?'切换到中文':'Switch to English');b.title=b.getAttribute('aria-label');b.innerHTML='<span class="lg"><b'+(LANG==='en'?'':' class="on"')+'>中</b>/<b'+(LANG==='en'?' class="on"':'')+'>EN</b></span>'}
  $('#prev').onclick=()=>nav(-1);$('#next').onclick=()=>nav(1);$('#name').onclick=()=>overlay==='home'?updateMode():documents();$('#angle').onclick=()=>{S.deg=!S.deg;commit();redraw()};$('#power').onclick=settings;
  let drag=$('#divider');drag.onpointerdown=e=>{drag.setPointerCapture(e.pointerId)};drag.onpointermove=e=>{if(drag.hasPointerCapture(e.pointerId)){padWidth=Math.max(230,e.clientX-89);fitDevice()}};
  window.addEventListener('resize',fitDevice);new ResizeObserver(redraw).observe(view)
@@ -1351,11 +1354,691 @@ function documents(){openMenu('Documents',[['File',[['New Document',newDoc],['Op
 function deletePage(){question('Delete Page',[],()=>{snapshot();book.pages.splice(book.pos,1);if(!book.pages.length)book.pages=[newPage(-1)];go(Math.min(book.pos,book.pages.length-1))},'删除当前文档页面？')}
 function settings(){return newSettings()}
 function docSettings(){return documentSettings()}
-function help(){message('CX II CAS · 图形计算器练习版','<h4>在手机上使用</h4><p>主页轻触 A 计算、B 图形。屏幕下方的键盘可直接点按。小屏手机向上滑动按键区可用字母键。横放手机可并排看图和按键。工具栏的键盘图标切换系统键盘，可用于粘贴或输入公式。点分享图标复制网址或保存二维码。记录保存在本机当前浏览器中。</p><h4>开始使用</h4><p>按主页中间的 CAS 状态可直接切换符号运算，也可从主页 5 → 1 修改文档设置。首次打开为 CAS 关闭。工具栏的双窗口图标切换整机和大屏。按 ⌂ on 回主页，按左侧的 便签本键在临时计算和绘图之间切换。按 ctrl 再按 doc 插入页面。鼠标点击算式可直接编辑，拖选可替换。历史行改完按 enter 会生成新记录。</p><h4>常用路径</h4><p>计算页 menu 5 4 2 生成随机整数。menu 5 5 '+book.order+' 打开二项 PDF，Tab 换栏，Enter 确认，再按 Enter 计算。点电池图标可切换分布编号。输入框支持粘贴 LaTeX，包括分数、根式、矩阵、定积分与求和。</p><p>绘图页输入函数后按 enter。Tab 显示下一行，↑ 调回已有函数。menu 6 1 找零点，menu 6 4 找交点，用鼠标或键盘指定上下界。ctrl G 切换输入行，ctrl T 切换表格。Esc 逐层退出。</p><p>电脑键盘可用 F1 打开帮助、F2 打开菜单、F3 返回主页、F4 切换临时草稿。点工具栏文件夹导出 JSON。浏览器自动保留本地进度。</p><h4>适用范围</h4><p>这是独立学习工具，未使用 TI 固件。锁形图标仅指 CAS 关闭，不具有考试安全功能。灰色项目暂未实现。图形分析适用于 y=f(x)，几何和三维视图仅覆盖部分工具，数据采集页支持手动输入。目录列出本版命令。点击状态栏角度可切换弧度和角度。CAS 支持部分多项式和基本初等函数，使用双精度与数值方法，近似求根可能漏根，间断点附近需核对。复数仅支持基本运算，部分统计向导和几何构造步骤与实机有差异。程序页仅可编辑文本，无法执行 TI-Basic、Python、Widget 或打开 .tns。没有考试模式。导出图像时，图形页保存绘图区域，计算页保存文本摘要。</p><h4>核对资料</h4><p>按实机照片设置菜单、颜色与顺序。下列官方资料可联网查看。</p><p><a href="https://education.ti.com/-/media/2A5950CB2BCE45A0818BB759B0AB400E#page=90" target="_blank" rel="noopener">TI 中文 CAS 参考指南</a>　<a href="https://education.ti.com/en/customer-support/knowledge-base/ti-nspire-family/product-usage/29570" target="_blank" rel="noopener">二项分布示例</a>　<a href="https://education.ti.com/-/media/8E397FE4BC834CB988CD75EB8B2F7402#page=55" target="_blank" rel="noopener">目录与向导</a>　<a href="https://education.ti.com/html/eguides/nspire/EG_Nspire/EN/content/eg_onlinecalc/m_onlinecalc/oc_keyboard_cas.HTML" target="_blank" rel="noopener">在线版快捷键</a></p>')}
+function help(){if(LANG==='en')return message('CX II CAS · Graphing Calculator',HELP_EN());message('CX II CAS · 图形计算器','<h4>在手机上使用</h4><p>主页轻触 A 计算、B 图形。屏幕下方的键盘可直接点按。小屏手机向上滑动按键区可用字母键。横放手机可并排看图和按键。工具栏的键盘图标切换系统键盘，可用于粘贴或输入公式。点分享图标复制网址或保存二维码。记录保存在本机当前浏览器中。</p><h4>开始使用</h4><p>按主页中间的 CAS 状态可直接切换符号运算，也可从主页 5 → 1 修改文档设置。首次打开为 CAS 关闭。工具栏的双窗口图标切换整机和大屏。按 ⌂ on 回主页，按左侧的 便签本键在临时计算和绘图之间切换。按 ctrl 再按 doc 插入页面。鼠标点击算式可直接编辑，拖选可替换。历史行改完按 enter 会生成新记录。</p><h4>常用路径</h4><p>计算页 menu 5 4 2 生成随机整数。menu 5 5 '+book.order+' 打开二项 PDF，Tab 换栏，Enter 确认，再按 Enter 计算。点电池图标可切换分布编号。输入框支持粘贴 LaTeX，包括分数、根式、矩阵、定积分与求和。</p><p>绘图页输入函数后按 enter。Tab 显示下一行，↑ 调回已有函数。menu 6 1 找零点，menu 6 4 找交点，用鼠标或键盘指定上下界。ctrl G 切换输入行，ctrl T 切换表格。Esc 逐层退出。</p><p>电脑键盘可用 F1 打开帮助、F2 打开菜单、F3 返回主页、F4 切换临时草稿。点工具栏文件夹导出 JSON。浏览器自动保留本地进度。</p><h4>适用范围</h4><p>这是独立学习工具，未使用 TI 固件。锁形图标仅指 CAS 关闭，不具有考试安全功能。灰色项目暂未实现。图形分析适用于 y=f(x)，几何和三维视图仅覆盖部分工具，数据采集页支持手动输入。目录列出本版命令。点击状态栏角度可切换弧度和角度。CAS 支持部分多项式和基本初等函数，使用双精度与数值方法，近似求根可能漏根，间断点附近需核对。复数仅支持基本运算，部分统计向导和几何构造步骤与实机有差异。程序页仅可编辑文本，无法执行 TI-Basic、Python、Widget 或打开 .tns。没有考试模式。导出图像时，图形页保存绘图区域，计算页保存文本摘要。</p><h4>核对资料</h4><p>按实机照片设置菜单、颜色与顺序。下列官方资料可联网查看。</p><p><a href="https://education.ti.com/-/media/2A5950CB2BCE45A0818BB759B0AB400E#page=90" target="_blank" rel="noopener">TI 中文 CAS 参考指南</a>　<a href="https://education.ti.com/en/customer-support/knowledge-base/ti-nspire-family/product-usage/29570" target="_blank" rel="noopener">二项分布示例</a>　<a href="https://education.ti.com/-/media/8E397FE4BC834CB988CD75EB8B2F7402#page=55" target="_blank" rel="noopener">目录与向导</a>　<a href="https://education.ti.com/html/eguides/nspire/EG_Nspire/EN/content/eg_onlinecalc/m_onlinecalc/oc_keyboard_cas.HTML" target="_blank" rel="noopener">在线版快捷键</a></p>')}
 function unsupported(label){notify(label+' · 此功能尚未实现',2600)}
 
 
 ;
+
+
+/* ---------- 中 / EN：显示层翻译（内部逻辑仍用中文字符串） ---------- */
+const LANG=(()=>{let q=/[?&]lang=(en|zh)\b/.exec(location.search)?.[1];if(q)return q;try{let v=localStorage.getItem('cx-lang');if(v==='en'||v==='zh')return v}catch{}return /^zh/i.test(navigator.language||'zh')?'zh':'en'})();
+function setLang(l){let ok=false;try{localStorage.setItem('cx-lang',l);ok=localStorage.getItem('cx-lang')===l}catch{}try{commit(false)}catch{}
+ if(ok&&!/[?&]lang=/.test(location.search))location.reload();else{let u=new URL(location.href);u.searchParams.set('lang',l);location.replace(u.href)}}
+const HELP_EN=()=>'<h4>On a phone</h4><p>On the home screen tap A for Calculator and B for Graphs. Tap the keys below the screen. On small phones swipe the keypad up for the letter keys. Turn the phone sideways to see the screen and keys side by side. The keyboard icon in the toolbar opens the system keyboard for pasting or typing formulas. The share icon copies the link or saves a QR code. Your history stays in this browser on this device.</p><h4>Getting started</h4><p>Tap the CAS status in the middle of the home screen to switch symbolic calculation on or off, or change Document Settings from home 5 → 1. CAS is off the first time you open it. The two-window toolbar icon switches between the handheld and large-screen views. Press ⌂ on for home; the scratchpad key on the left switches between quick calculations and graphs. Press ctrl then doc to insert a page. Click an expression to edit it, or drag to select and replace. Edit a history line and press enter to make a new entry. The 中/EN button in the toolbar switches the language.</p><h4>Common paths</h4><p>Calculator: menu 5 4 2 makes random integers. menu 5 5 '+book.order+' opens Binomial Pdf; Tab moves between fields, Enter confirms, Enter again calculates. Tap the battery icon to switch the distribution numbering. Input boxes accept pasted LaTeX, including fractions, roots, matrices, definite integrals and sums.</p><p>Graphs: type a function and press enter. Tab shows the next line, ↑ recalls existing functions. menu 6 1 finds zeros, menu 6 4 finds intersections; set the bounds with the mouse or keys. ctrl G toggles the entry line, ctrl T toggles the table. Esc steps back out.</p><p>On a computer keyboard: F1 help, F2 menu, F3 home, F4 scratchpad. The folder in the toolbar exports JSON. The browser keeps your progress automatically.</p><h4>Scope</h4><p>This is an independent study tool and contains no TI firmware. The lock icon only means CAS is off; it is not an exam lock. Grey items are not available yet. Graph analysis works for y=f(x); geometry and 3D cover only some tools; Data Collection accepts typed data. The Catalog lists the commands in this version. Tap the angle in the status bar to switch between radians and degrees. CAS covers polynomials and elementary functions using double precision and numerical methods: numeric root finding can miss roots, so check near discontinuities. Complex numbers support basic operations only, and some statistics wizards and geometry steps differ from the handheld. Program pages are text only and cannot run TI-Basic, Python, Widgets or open .tns files. There is no exam mode. Image export saves the plot area on graph pages and a text summary on calculator pages.</p><h4>References</h4><p>Menus, colours and order follow photos of the real handheld. These official TI pages need internet.</p><p><a href="https://education.ti.com/-/media/2A5950CB2BCE45A0818BB759B0AB400E#page=90" target="_blank" rel="noopener">CAS Reference Guide (Chinese)</a>　<a href="https://education.ti.com/en/customer-support/knowledge-base/ti-nspire-family/product-usage/29570" target="_blank" rel="noopener">Binomial example</a>　<a href="https://education.ti.com/-/media/8E397FE4BC834CB988CD75EB8B2F7402#page=55" target="_blank" rel="noopener">Catalog and wizards</a>　<a href="https://education.ti.com/html/eguides/nspire/EG_Nspire/EN/content/eg_onlinecalc/m_onlinecalc/oc_keyboard_cas.HTML" target="_blank" rel="noopener">Online keyboard shortcuts</a></p>';
+const ZH_EN=`值	Value
+列	Column
+圆	Circle
+幂	Power
+库	Library
+度	Degree
+无	None
+根	Root
+模	Modulus
+点	Point
+行	Row
+迹	Trace
+三角	Trigonometry
+上界	Upper Bound
+上限	Upper Limit
+下标	Subscript
+下界	Lower Bound
+下限	Lower Limit
+中点	Midpoint
+中间	Middle
+乘积	Product
+交点	Intersection Point
+付款	Payment
+代数	Algebra
+位似	Dilation
+体积	Volume
+余数	Remainder
+余额	Balance
+作图	Construction
+倍率	Scale Factor
+像素	Pixels
+全屏	Full Screen
+全选	Select All
+关闭	Off
+函数	Function
+分享	Share
+分布	Distributions
+分数	Fraction
+分析	Analysis
+切线	Tangent Line
+列宽	Column Width
+列数	Columns
+创建	Create
+剪切	Cut
+动作	Actions
+区间	Interval
+升序	Ascending
+单位	Units
+压力	Pressure
+叉积	Cross Product
+取值	Value
+取消	Cancel
+变换	Transformation
+变量	Variable
+右侧	Right
+合并	Collect
+向量	Vector
+回归	Regression
+圆规	Compass
+均值	Mean
+坐标	Coordinates
+垂线	Perpendicular
+填充	Fill
+增广	Augment
+复制	Copy
+复数	Complex
+存储	Store
+定义	Define
+实数	Real
+实部	Real Part
+对数	Logarithm
+对象	Object
+导数	Derivative
+射线	Ray
+展开	Expand
+左侧	Left
+常数	Constants
+平方	Square
+平移	Translation
+序列	Sequence
+开启	On
+弧度	Radian
+弧长	Arc Length
+当前	Current
+形状	Shapes
+排列	Permutations
+排序	Sort
+控制	Control
+提取	Extract
+插入	Insert
+摊销	Amortization
+撤销	Undo
+操作	Actions
+放大	Zoom In
+数值	Number
+数据	Data
+数组	List
+整数	Integer
+文本	Text
+斜体	Italic
+斜率	Slope
+新建	New
+旋转	Rotation
+时间	Time
+替换	Replace
+期初	Beginning
+期数	N
+期末	End
+极角	Polar Angle
+极限	Limit
+查找	Find
+样本	Sample
+格式	Format
+椭圆	Ellipse
+概率	Probability
+模板	Templates
+次数	Degree
+正态	Normal
+段数	Pieces
+段）	pieces)
+求和	Sum
+求解	Solve
+法线	Normal Line
+注释	Notes
+测量	Measurement
+浏览	Browse
+添加	Add
+温度	Temperature
+点乘	Dot Multiply
+点减	Dot Subtract
+点加	Dot Add
+点图	Dot Plot
+点幂	Dot Power
+点积	Dot Product
+点除	Dot Divide
+点？	Point?
+状态	Status
+现值	PV
+目录	Catalog
+直线	Line
+矩形	Rectangle
+矩阵	Matrix
+种子	Seed
+积分	Integral
+符号	Symbols
+等号	Equal
+类别	Category
+粗体	Bold
+粘贴	Paste
+级数	Series
+线段	Segment
+组合	Combinations
+组距	Bin Width
+终值	FV
+终点	End
+绘制	Graphing
+统计	Statistics
+维数	Dimensions
+编辑	Edit
+缩小	Zoom Out
+能量	Energy
+自动	Auto
+舍入	Round
+范数	Norms
+虚部	Imaginary Part
+行数	Rows
+行高	Row Height
+表格	Table
+西塔	Theta
+视图	View
+角度	Degree
+计算	Calculate
+语言	Language
+请用	Use
+质量	Mass
+起点	Start
+轨迹	Locus
+转置	Transpose
+边数	Sides
+近似	Approximate
+选择	Select
+速度	Speed
+逻辑	Logic
+配方	Complete the Square
+重做	Redo
+金融	Finance
+锁定	Lock
+长度	Length
+降序	Descending
+随机	Random
+零点	Zeros
+面积	Area
+顺序	Order
+高级	Advanced
+公式	Formula
+名称	Name
+三角形	Triangle
+上界？	Upper bound?
+下划线	Underline
+下界？	Lower bound?
+不等号	Inequality
+中位数	Median
+中位线	Midline
+主导项	Dominant Term
+二项式	Binomial
+交换行	Swap Rows
+估计值	Estimate
+便签本	Scratchpad
+元素和	Sum of Elements
+元素积	Product of Elements
+公分母	Common Denominator
+净现值	Net Present Value
+函数表	Function Table
+列向量	Column Vector
+列增广	Column Augment
+列范数	Column Norm
+刷新库	Refresh Libraries
+单元格	Cell
+变量名	Variable name
+图像？	Graph?
+圆周率	Pi
+多边形	Polygon
+大于号	Greater Than
+子矩阵	Submatrix
+定积分	Definite Integral
+对角线	Diagonal
+小于号	Less Than
+幂回归	Power Regression
+平均值	Mean
+平方根	Square Root
+平行线	Parallel
+年利率	I%
+度分秒	DMS
+微积分	Calculus
+折线图	XY Line Plot
+摊销表	Amortization Table
+散点图	Scatter Plot
+数学框	Math Box
+方程数	Equations
+方程组	System of Equations
+无实根	No real roots
+无穷大	Infinity
+替换为	Replace with
+最大值	Maximum
+最小值	Minimum
+期望值	Expected value
+未找到	Not found
+未赋值	Undefined variable
+条形图	Bar Chart
+标准差	Standard deviation
+标准误	Standard error
+浮点	Float
+清除列	Clear Column
+源单位	From unit
+特征值	Eigenvalues
+现金流	Cash Flows
+直方图	Histogram
+真分数	Proper Fraction
+箱线图	Box Plot
+绝对值	Absolute Value
+自由度	Degrees of Freedom
+蛛网图	Web Plot
+行列式	Determinant
+行向量	Row Vector
+行相乘	Multiply Row
+行相加	Add Rows
+行范数	Row Norm
+行运算	Row Operations
+表达式	Expression
+观测值	Observed
+误差限	Margin of Error
+轴对称	Reflection
+逆 F	Inverse F
+逆 t	Inverse t
+逆卡方	Inverse χ²
+逆正态	Inverse Normal
+选择列	Select Column
+零矩阵	Zero Matrix
+已锁定	Locked
+未锁定	Unlocked
+限定）	restrict)
+F 密度	F Pdf
+X 数组	X List
+Y 数组	Y List
+n 次根	nth Root
+t 区间	t Interval
+t 密度	t Pdf
+t 检验	t Test
+z 区间	z Interval
+z 检验	z Test
+一阶导数	First Derivative
+三次回归	Cubic Regression
+三维绘图	3D Graphing
+不定积分	Indefinite Integral
+不能为空	cannot be empty
+中心对称	Symmetry
+二次回归	Quadratic Regression
+二阶导数	Second Derivative
+付款金额	Pmt
+元素运算	Element Operations
+全部删除	Delete All
+共轭复数	Complex Conjugate
+几何跟踪	Geometry Trace
+分布菜单	Distribution Menu
+分数工具	Fraction Tools
+分段函数	Piecewise Function
+删除变量	Delete Variable
+利率转换	Interest Conversion
+升序排序	Sort Ascending
+单位向量	Unit Vector
+单位矩阵	Identity Matrix
+卡方密度	χ² Pdf
+名义利率	Nominal Interest Rate
+向上取整	Ceiling
+向下取整	Floor
+四次回归	Quartic Regression
+回归方程	Regression Equation
+因式分解	Factor
+备择假设	Alternate Hypothesis
+复数工具	Complex Number Tools
+多项式商	Polynomial Quotient
+实际利率	Effective Interest Rate
+对数回归	Logarithmic Regression
+小数部分	Fractional Part
+差分数组	Difference List
+已付利息	Interest Paid
+已付本金	Principal Paid
+广义级数	Generalized Series
+当前页面	Current Page
+快速绘图	Quick Graph
+总体方差	Population Variance
+成功次数	Successes
+所有实数	true
+指数回归	Exponential Regression
+插入注释	Insert Comment
+数值工具	Number Tools
+数值求解	Numerical Solve
+数值积分	Numerical Integral
+数值计算	Numerical Calculations
+数学运算	Math Operations
+数组 1	List 1
+数组 2	List 2
+数组 3	List 3
+数组个数	Number of Lists
+数组计算	List Math
+数组运算	List Operations
+整数部分	Integer Part
+文档设置	Document Settings
+方差分析	ANOVA
+时间数组	Time List
+显示位数	Display Digits
+显示均值	Show Mean
+构造矩阵	Construct Matrix
+样本方差	Sample Variance
+次数过高	Degree too high
+正多边形	Regular Polygon
+正弦回归	Sinusoidal Regression
+正态密度	Normal Pdf
+测量数组	Measurement List
+点与直线	Points & Lines
+特征向量	Eigenvectors
+生成序列	Generate Sequence
+目标单位	To unit
+相关矩阵	Correlation Matrix
+简体中文	简体中文
+精确算术	Exact Arithmetic
+绘图属性	Plot Properties
+绘图类型	Plot Type
+统计检验	Stat Tests
+统计结果	Stat Results
+统计计算	Stat Calculations
+置信区间	Confidence Intervals
+置信水平	C Level
+自然常数	Natural Constant
+自然指数	Natural Exponential
+获取分子	Get Numerator
+获取分母	Get Denominator
+虚数单位	Imaginary Unit
+行阶梯形	Reduced Row-Echelon Form
+观测矩阵	Observed Matrix
+角平分线	Angle Bisector
+解方程组	Solve System of Equations
+解锁变量	Unlock Variable
+计算模式	Calculation Mode
+设置条件	Set Conditions
+试验次数	Num Trials, n
+调出定义	Recall Definition
+调整大小	Resize
+转换协助	Conversion Assistant
+转换符号	Convert Symbol
+输出形式	Output Form
+近似分数	Approximate to Fraction
+重新计算	Recalculate
+重置视角	Reset View
+锁定信息	Lock Info
+锁定变量	Lock Variable
+降序排序	Sort Descending
+随机矩阵	Random Matrix
+隐式求导	Implicit Differentiation
+频数数组	Frequency List
+LU 分解	LU Decomposition
+QR 分解	QR Decomposition
+n 阶导数	nth Derivative
+x 最大值	x Max
+x 最小值	x Min
+上界（含）	Upper Bound (inclusive)
+下界（含）	Lower Bound (inclusive)
+内部收益率	Internal Rate of Return
+函数与程序	Functions & Programs
+函数最大值	Function Maximum
+函数最小值	Function Minimum
+分享计算器	Share calculator
+分子自由度	Numerator df
+分母自由度	Denominator df
+单变量统计	One-Variable Statistics
+双变量统计	Two-Variable Statistics
+变量已锁定	Variable is locked
+图像跟踪	Graph Trace
+垂直平分线	Perpendicular Bisector
+多项式余数	Polynomial Remainder
+多项式复根	Complex Roots of Polynomial
+多项式实根	Real Roots of Polynomial
+多项式工具	Polynomial Tools
+多项式次数	Degree of Polynomial
+多项式求根	Find Roots of Polynomial
+多项式系数	Coefficients of Polynomial
+大于等于号	Greater Than or Equal
+对象上的点	Point On
+平面几何学	Plane Geometry
+必须是数值	must be a number
+总体标准差	Population Std Dev
+插入反斜线	Insert Backslash
+插入数学框	Insert Math Box
+数组转矩阵	List to Matrix
+显示中位数	Show Median
+显示输入行	Show Entry Line
+最大公因式	Polynomial GCD
+最大公因数	Greatest Common Divisor
+最小公倍数	Least Common Multiple
+最近	Recent
+查看	View
+样本标准差	Sample Std Dev
+泰勒多项式	Taylor Polynomial
+特征多项式	Characteristic Polynomial
+矩阵不可逆	Matrix is not invertible
+矩阵与向量	Matrix & Vector
+矩阵转数组	Matrix to List
+科学计数法	Scientific notation
+程序编辑器	Program Editor
+窗口/缩放	Window / Zoom
+累加和数组	Cumulative Sum List
+表达式过长	Expression is too long
+解联立方程	Simultaneous
+设置与状态	Settings & Status
+请检查输入	Check the input
+转换为小数	Convert to Decimal
+转换表达式	Convert Expression
+转至单元格	Go to Cell
+转至	Go To
+金融求解器	Finance Solver
+隐藏输入行	Hide Entry Line
+页面排序器	Page Sorter
+CAS 开启	CAS on
+CAS 模式	CAS mode
+F 区间概率	F Cdf
+TVM 函数	TVM Functions
+t 区间概率	t Cdf
+一点处的导数	Derivative at a Point
+不能小于下界	cannot be less than the lower bound
+切换系统键盘	Toggle system keyboard
+卡方区间概率	χ² Cdf
+双向方差分析	ANOVA 2-Way
+多元回归区间	Multiple Reg Intervals
+多元线性回归	Multiple Linear Regression
+将方程保存至	Save RegEqn to
+左侧累计概率	Area to the left
+平均发生次数	λ
+无公共库对象	No public library objects
+查看统计结果	View Stat Results
+正态区间概率	Normal Cdf
+求导过于复杂	Derivative is too complex
+没有统计结果	No stat results
+添加应用程序	Add Application
+清除 a-z	Clear a-z
+清除历史记录	Clear History
+第一个角点？	First corner?
+第二个图像？	Second graph?
+第二个角点？	Second corner?
+简化行阶梯形	Reduced Row-Echelon Form
+网址已复制。	Link copied.
+获取锁定信息	Get Lock Info
+行相乘并相加	Multiply Row & Add
+超出有效范围	Out of range
+转换为 ln	Convert to ln
+转换为极坐标	Convert to Polar
+转换为柱坐标	Convert to Cylindrical
+转换为球坐标	Convert to Spherical
+转换为直角坐标	Convert to Rectangular
+转换为 cos	Convert to cos
+转换为 exp	Convert to exp
+转换为 sin	Convert to sin
+转换为 logbase	Convert to logbase
+运算过于复杂	Computation is too complex
+阶乘 (!)	Factorial (!)
+需要一个参数	requires one argument
+χ² 双向检验	χ² 2-way Test
+χ² 拟合优度检验	χ² GOF
+修正内部收益率	Modified Internal Rate of Return
+列表与电子表格	Lists & Spreadsheet
+数据与统计	Data & Statistics
+列表名称不可用	List name is not available
+创建库快捷方式	Create Library Shortcut
+参数或维度有误	Invalid argument or dimension
+在区间内未找到	Not found in the interval
+微分方程求解器	Differential Equation Solver
+必须是有效概率	must be a valid probability
+旋转角 (°)	Rotation angle (°)
+日期之间的天数	Days between Dates
+暂无公共库对象	No public library objects yet
+每次成功的概率	Prob Success, p
+表达式过于复杂	Expression is too complex
+请先绘制函数。	Graph a function first.
+请先绘制对象。	Draw an object first.
+2 × 2 矩阵	2 × 2 Matrix
+一点处的数值导数	Numerical Derivative at a Point
+仅支持一阶方程	Only first-order equations are supported:
+函数的数值最大值	Numerical Function Maximum
+函数的数值最小值	Numerical Function Minimum
+区间内未找到实根	No real root in the interval
+单比例 z 区间	1-Prop z Interval
+单比例 z 检验	1-Prop z Test
+双样本 F 检验	2-Sample F Test
+双样本 t 区间	2-Sample t Interval
+双样本 t 检验	2-Sample t Test
+双样本 z 区间	2-Sample z Interval
+双样本 z 检验	2-Sample z Test
+双比例 z 区间	2-Prop z Interval
+双比例 z 检验	2-Prop z Test
+尚不支持该命令：	Command not supported yet:
+已切回计算器按键	Switched back to calculator keys
+带步长的中心差商	Central Difference Quotient with Step
+无法确认双侧极限	Cannot confirm the two-sided limit
+暂不支持该原函数	This antiderivative is not supported yet
+此命令不支持复数	This command does not support complex numbers
+没有已定义的变量	No variables defined
+缩放 - 方框	Zoom - Box
+缩放 - 放大	Zoom - In
+缩放 - 缩小	Zoom - Out
+中心？	Center?
+请先绘制几何对象	Draw a geometry object first
+请指定未知数，如	Specify the unknown, e.g.
+请选择函数图像。	Select a graph.
+其他区间请用	use
+三维图形输入/编辑	3D Graph Entry/Edit
+上界必须大于下界。	The upper bound must be greater than the lower bound.
+二项分布 · 区间	Binomial · range
+二项分布 · 恰好	Binomial · exactly
+几何分布 · 区间	Geometric · range
+几何分布 · 恰好	Geometric · exactly
+泊松分布 · 区间	Poisson · range
+泊松分布 · 恰好	Poisson · exactly
+删除当前文档页面？	Delete the current page?
+多元回归 t 检验	Multiple Reg Tests
+定义 LibPub	Define LibPub
+定义 LibPriv	Define LibPriv
+暂不支持该微分方程	This differential equation is not supported yet
+没有可跟踪的函数。	No function to trace.
+线性回归 t 区间	Linear Reg t Intervals
+线性回归 t 检验	Linear Reg t Test
+解线性方程组	Solve System of Linear Equations
+超出允许的计数范围	Count is out of range
+需要两个函数图像。	Two graphs are needed.
+此功能尚未实现	not available yet
+分布参数超出数值精度	Distribution parameters exceed numeric precision
+成功次数 · 可留空	Successes · optional
+方程组仅支持一次方程	Systems support linear equations only
+此处没有可选择的对象	Nothing to select here
+清除所有单字母变量？	Clear all single-letter variables?
+请从在线版分享计算器	Share the calculator from the online version
+逻辑回归 (d=0)	Logistic Regression (d=0)
+逻辑回归 (d≠0)	Logistic Regression (d≠0)
+此命令需要单变量多项式	This command needs a polynomial in one variable
+积分发散（undef）	The integral diverges (undef)
+级数发散（undef）	The series diverges (undef)
+线性回归 (a+bx)	Linear Regression (a+bx)
+线性回归 (mx+b)	Linear Regression (mx+b)
+请使用同一类的两个单位	Use two units of the same kind
+请点「复制网址」分享。	Tap "Copy link" to share.
+须在 0 与 1 之间	must be between 0 and 1
+真数	value
+底数	base
+方程	equation
+暂不支持该函数的符号求导	Symbolic differentiation of this function is not supported yet
+结果未定义或超出实数范围	Undefined or non-real result
+请给出变量及完整的上下界	Give the variable and both bounds
+CAS 关闭 · 数值计算	CAS off · numeric
+二项式 Pdf / Cdf	Binomial Pdf / Cdf
+暂不支持 tCollect	tCollect is not supported yet
+请使用变量名，如	Use a variable name, e.g.
+长按上面的网址，选择复制。	Long-press the link above and choose Copy.
+阶数	order
+删除此页上的全部图像和对象？	Delete all graphs and objects on this page?
+网址已复制，可以粘贴到班群。	Link copied. Paste it into your class chat.
+表达式有误，请检查括号和参数	Invalid expression. Check brackets and arguments
+暂不支持该原函数，可尝试定积分	This antiderivative is not supported yet; try a definite integral
+积分发散或不收敛（undef）	The integral diverges or does not converge (undef)
+请先在列表与电子表格中输入数据	Enter data in Lists & Spreadsheet first
+须为 0 到 5000 的整数	must be an integer from 0 to 5000
+X 数组填入以逗号分隔的列表名。	Enter the X list names separated by commas.
+请检查期数、利率和现金流的正负号	Check N, the interest rate and the signs of the cash flows
+此处的开关只用于模拟。	This switch only simulates the setting.
+起点	start
+终点	end
+系统键盘已开启，轻触输入框即可使用	System keyboard on. Tap an input box to type.
+将光标移到待求数值，按 enter。	Move the cursor to the value to solve for and press enter.
+请用左侧文件夹导出 JSON 保存。	Use the folder on the left to export JSON.
+个数	count
+CX II CAS · 图形计算器	CX II CAS · Graphing Calculator
+CX II CAS · 离线版	CX II CAS · Offline
+当前模式	Current mode
+暂不能符号求解该方程，请给参数赋值后再解	This equation can't be solved symbolically yet; assign values to the parameters first
+新建文档将替换当前文档。请先保存需要保留的内容。	A new document replaces the current one. Save anything you want to keep first.
+累积概率	cumulative probability
+变量未赋值。需要符号运算时，请在主页开启 CAS。	Variable has no value. For symbolic results, turn on CAS on the home screen.
+离线版可输入两组数据绘制时间曲线，暂不支持传感器连接。	Enter two lists to plot over time. Sensors cannot be connected.
+CAS 已关闭。按 ⌂ on，点击顶部「CAS 关闭」启用。	CAS is off. Press ⌂ on and tap "CAS off" at the top to turn it on.
+点击以添加变量	Click to add variable
+文档	Documents
+启用向导	Wizards On
+分享 CX II CAS	Share CX II CAS
+扫码打开图形计算器	Scan to open the graphing calculator
+扫码打开计算器。分享链接不含你的计算记录。	Scan to open the calculator. The link does not include your history.
+计算器网址	Calculator link
+复制网址	Copy link
+保存二维码	Save QR code
+关闭分享	Close
+分布参数	Distribution parameters
+分段函数（2 段）	Piecewise Function (2 pieces)
+方程组（2 个方程）	System of 2 Equations
+个方程）	equations)
+分段函数（2	Piecewise Function (2
+方程组（2	System of 2
+计算器	Calculator
+图形	Graphs
+几何	Geometry
+数据采集	Data Collection
+导入	Import
+打开	Open
+设置	Settings
+图形设置	Graph Settings
+小于等于号	Less Than or Equal
+其他区间请用 | 限定	use | to restrict to another interval`;
+let ZHMAP=null,ZHRE=null;const CJK=/[　-〿一-鿿！-～]/;
+const ZHP={'：':': ','，':', ','。':'. ','？':'? ','（':' (','）':') ','「':'"','」':'"','、':', ','；':'; ','！':'! ','　':'  '};
+function zhT(s){if(typeof s!=='string'||!CJK.test(s))return s;
+ if(!ZHMAP){ZHMAP=new Map;for(let l of ZH_EN.split('\n')){let i=l.indexOf('\t');if(i>0)ZHMAP.set(l.slice(0,i),l.slice(i+1))}ZHRE=new RegExp([...ZHMAP.keys()].sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g')}
+ let m=/^([\s]*)([\s\S]*?)([\s]*)$/.exec(s),core=m[2],o=ZHMAP.get(core);
+ if(o==null){o=core.replace(ZHRE,k=>' '+ZHMAP.get(k)+' ').replace(/[：，。？（）「」、；！　]/g,c=>ZHP[c]).replace(/ {2,}/g,' ').replace(/ +([,.:;?!)])/g,'$1').replace(/\( +/g,'(').trim()}
+ return m[1]+o+m[3]}
+function zhNode(n){
+ if(n.nodeType===3){let p=n.parentNode;if(!p||p.nodeName==='TEXTAREA'||p.nodeName==='SCRIPT'||p.nodeName==='STYLE'||p.closest?.('[data-notr],[contenteditable=true]'))return;let v=n.data;if(CJK.test(v)){let t=zhT(v);if(t!==v)n.data=t}return}
+ if(n.nodeType!==1||n.closest('[data-notr]'))return;
+ for(let a of ['aria-label','title','placeholder','alt']){let v=n.getAttribute(a);if(v&&CJK.test(v)){let t=zhT(v);if(t!==v)n.setAttribute(a,t)}}
+ if(n.nodeName==='INPUT'&&n.value==='自动')n.value='Auto';
+ if(n.nodeName==='TEXTAREA'||n.nodeName==='SCRIPT'||n.nodeName==='STYLE')return;
+ for(let c of n.childNodes)zhNode(c)}
+if(LANG==='en'){
+ document.documentElement.lang='en';document.title=zhT(document.title);
+ for(let k of ['fillText','strokeText','measureText']){let f=CanvasRenderingContext2D.prototype[k];CanvasRenderingContext2D.prototype[k]=function(t,...a){return f.call(this,zhT(String(t)),...a)}}
+ zhNode(document.body);
+ new MutationObserver(rs=>{for(let r of rs){if(r.type==='childList')r.addedNodes.forEach(zhNode);else if(r.type==='characterData')zhNode(r.target);else if(r.target.nodeType===1&&!r.target.closest('[data-notr]')){let v=r.target.getAttribute(r.attributeName);if(v&&CJK.test(v)){let t=zhT(v);if(t!==v)r.target.setAttribute(r.attributeName,t)}}}})
+  .observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-label','title','placeholder','alt']});
+}
 
 const names={};
 for(const row of [
@@ -1366,7 +2049,7 @@ for(const row of [
 'Document|文档;Large Screen|切换大屏幕/整机;Screen Capture|屏幕捕获;Connectivity|连接;Help|帮助;Insert|插入;Undo|撤销;Redo|重做;Previous Page|上一页;Next Page|下一页;Full Screen|全屏;New Document|新建文档;Open from Computer|从计算机打开;Save to Computer|保存到计算机;Close Document|关闭文档;Problem|问题;Page|页面;Calculator|计算器;Graphs|图形;Lists & Spreadsheet|列表与电子表格;Data & Statistics|数据与统计;Notes|注释;Widget|小组件;Program Editor|程序编辑器;Name|名称;File|文件;Open Document|打开文档;Close|关闭;Save|保存;Save As...|另存为...;Edit|编辑;Cut|剪切;Copy|复制;Paste|粘贴;Select All|全选;Page Layout|页面布局;Select Layout|选择布局;Delete Page|删除页面;Problem & Page|问题与页面;Page Sorter|页面排序器;Insert Problem|插入问题;Insert Page|插入页面;Settings & Status|设置与状态;Document Settings|文档设置;Graph Settings|图形设置;Status|状态;Display Digits|显示位数;Angle|角度;Calculation Mode|计算模式;Radian|弧度;Degree|角度;Auto|自动;Approximate|近似;Yes|是;No|否;Graph|图形;OK|确定;Cancel|取消',
 'Normal Pdf|正态 Pdf;Normal Cdf|正态 Cdf;Inverse Normal|反向正态;Inverse t|反向 t;Inverse χ²|反向 χ²;Binomial Pdf|二项式 Pdf;Binomial Cdf|二项式 Cdf;Inverse Binomial|负二项;Inverse Binomial N|负二项 N;Inverse F|反向 F;Geometric Pdf|几何 Pdf;Geometric Cdf|几何 Cdf;Poisson Pdf|泊松 Pdf;Poisson Cdf|泊松 Cdf;Num Trials, n|试验次数 n;Prob Success, p|成功概率 p;X Value|X 值;Lower Bound|下界;Upper Bound|上界;Area|面积;df|自由度;Numerator df|分子自由度;Denominator df|分母自由度;parametric|参数;polar|极坐标;sequence|序列;relation|关系;scatter|散点图;ode|微分方程'
 ]) for(let pair of row.split(';')){let [a,b]=pair.split('|');names[a]=b}
-function tr(s){if(typeof s!=='string')return s;if(has(names,s))return names[s];if(s.endsWith('...'))return tr(s.slice(0,-3))+'...';if(s.startsWith('Add '))return '添加'+tr(s.slice(4));return s.replace(/^Float /,'浮点 ')}
+function tr(s){if(typeof s!=='string'||LANG==='en')return s;if(has(names,s))return names[s];if(s.endsWith('...'))return tr(s.slice(0,-3))+'...';if(s.startsWith('Add '))return '添加'+tr(s.slice(4));return s.replace(/^Float /,'浮点 ')}
 const menuGlyphs={Calculator:['ϟ','½▸.5','x=','∫𝑑','⚄','x̅','⊞','$ €','⁰¹₁₀'],Graphs:['ϟ','▣','∿','⚲','∩','⊕','▦','◩','⚙'],View:['＋','◩','⬡','⊞','⊥','▦','∿','↦','◁'],'Graph Entry/Edit':['↧','⤴','⊕','∩','⁙','⋰','⊟','⊞'],'Window / Zoom':['☑','⊡','⊕','⊖','⦿','⊞','⊞','∿','⊠','⊕','□','⊡']};
 function menuIcon(m,i){
  let key=m.title,g=menuGlyphs[key]?.[i];if(!g)return '';
@@ -1378,7 +2061,7 @@ function updateMode(){book.cas=!book.cas;book.exactMode=false;commit(false);noti
 function documentSettings(){
  question('文档设置',[['显示位数','Float '+S.digits,range(14).map(i=>'Float '+(i+1))],['角度',S.deg?'角度':'弧度',['弧度','角度']],['计算模式',S.approx?'近似':'自动',['自动','近似']],['CAS 模式',book.cas?'开启':book.exactMode?'精确算术':'关闭',['开启','精确算术','关闭']]],([d,a,m,c])=>{S.digits=+d.slice(6);S.deg=a==='角度';S.approx=m==='近似';book.cas=c==='开启';book.exactMode=c==='精确算术';commit();redraw()})
 }
-function newSettings(){openMenu('设置与状态',[['文档设置...',documentSettings],['图形设置...',graphSettings],['状态...',()=>message('状态','CX II CAS · 离线练习版<br>当前模式　CAS '+(book.cas?'开启':'关闭')+'<br>此处的开关只用于模拟练习。')],['语言...',()=>message('语言','简体中文')],['分布菜单...',()=>question('分布菜单',[['二项式 Pdf / Cdf',book.order==='D'?'D / E':'A / B',['A / B','D / E']]],v=>{book.order=v[0][0];commit(false)})]])}
+function newSettings(){openMenu('设置与状态',[['文档设置...',documentSettings],['图形设置...',graphSettings],['状态...',()=>message('状态','CX II CAS · 离线版<br>当前模式　CAS '+(book.cas?'开启':'关闭')+'<br>此处的开关只用于模拟。')],['语言...',()=>question('语言',[['语言',LANG==='en'?'English':'简体中文',['简体中文','English']]],v=>setLang(v[0]==='English'?'en':'zh'))],['分布菜单...',()=>question('分布菜单',[['二项式 Pdf / Cdf',book.order==='D'?'D / E':'A / B',['A / B','D / E']]],v=>{book.order=v[0][0];commit(false)})]])}
 Object.assign(icons,{hcalc:'M4 7h6m-3-3v6m7-3h6M4 14l6 6m-6 0 6-6m4 3h6m-3-3h.1m-.1 6h.1',hgraph:'M6 3q1 18 6 18t6-18M2 9h20M12 2v20',hgeometry:'M2 2v20h20zM2 17h5v5',hdata:'M4 20v-8h3v8zm7 0V4h3v16zm7 0V8h3v12z',hwidget:'M9 2h6m-5 0v7L4 20q-1 2 1 2h14q2 0 1-2L14 9V2M7 15h10M10 18h.2'});
 
 
@@ -3719,7 +4402,7 @@ function queueFit(){
 function shareURL(){
  let site=window.location;
  if(!site||!/^https?:$/.test(site.protocol))return '';
- return new URL('/',site.href).href
+ return new URL('./',site.origin+site.pathname).href
 }
 function drawLinkQR(canvas,value){
  const q=new LinkQR(0,3);
@@ -3754,7 +4437,7 @@ function installPocket(){
   try{await window.navigator.clipboard.writeText(address.value);status.textContent='网址已复制，可以粘贴到班群。'}
   catch{address.focus();address.select();try{if(document.execCommand('copy')){status.textContent='网址已复制。';return}}catch{}status.textContent='长按上面的网址，选择复制。'}
  };
- $('#nativeShare').onclick=async()=>{try{await window.navigator.share({title:'CX II CAS · 图形计算器练习版',url:address.value})}catch(e){if(e.name!=='AbortError')status.textContent='请点「复制网址」分享。'}};
+ $('#nativeShare').onclick=async()=>{try{await window.navigator.share({title:document.title,url:address.value})}catch(e){if(e.name!=='AbortError')status.textContent='请点「复制网址」分享。'}};
  $('#saveQR').onclick=()=>{
   let a=document.createElement('a');a.href=$('#classQR').toDataURL('image/png');a.download='CX-II-CAS-QR.png';modal.append(a);a.click();a.remove()
  };

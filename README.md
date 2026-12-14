@@ -1,6 +1,6 @@
-# CX II CAS 练习版
+# CX II CAS 图形计算器
 
-一个在浏览器里运行的图形 / CAS 计算器练习工具，面向 IB AA HL 等课程的考试练习。整个程序是一个 HTML 文件，离线可用，手机上也能添加到主屏幕当作 App 使用。
+一个在浏览器里运行的图形 / CAS 计算器，面向 IB AA HL 等课程。界面支持中文和英文，点工具栏的「中/EN」切换。整个程序是一个 HTML 文件，离线可用，手机上也能添加到主屏幕当作 App 使用。
 
 ## 使用
 
@@ -33,7 +33,7 @@
 
 ## 声明
 
-本项目是独立的练习工具，与 Texas Instruments 无任何关联，不代表任何官方产品。TI-Nspire 是 Texas Instruments 的商标。
+本项目是独立的学习工具，与 Texas Instruments 无任何关联，不代表任何官方产品。TI-Nspire 是 Texas Instruments 的商标。
 
 ## 许可
 

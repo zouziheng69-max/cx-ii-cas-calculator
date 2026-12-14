@@ -1,8 +1,8 @@
 {
-  "name": "CX II CAS · 图形计算器练习版",
+  "name": "CX II CAS · 图形计算器",
   "short_name": "CX II CAS",
   "lang": "zh-CN",
-  "description": "练习计算、函数图像和概率统计",
+  "description": "计算、函数图像和概率统计",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
