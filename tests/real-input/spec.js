@@ -410,7 +410,7 @@ tests['DS'] = async t => {
   return r.done(true, '截图 DS-npdf、DS-scatter');
 };
 tests['SH'] = async t => {
-  const r = rec('表格-表头固定', 'home → 1 新建 → 表格 → 点 A1 → 屏幕键输入 1…20（每个后按 enter），表格随光标往下滚', '列字母、变量名、公式三行固定在顶上；变量名行和公式行有不透明底色，下面滚上来的数据不会透出来（用户手机截图反馈）');
+  const r = rec('表格-表头固定', 'home → 1 新建 → 表格 → 点 A1 → 屏幕键输入 1…20（每个后按 enter），表格随光标往下滚', '表头两行（列字母+列名、= 公式，官方样式）固定在顶上，有不透明底色，下面滚上来的数据不会透出来（用户手机截图反馈）');
   await fresh(t.p, URL_); t.keys = null;
   const onHome = await t.p.read(`!!document.querySelector('.homeGrid button')?.offsetParent`); if (!onHome) await t.press('home');
   await t.press('1'); await sleep(250); await t.clickText(/Add Lists & Spreadsheet/); await sleep(300); t.keys = null;
@@ -425,7 +425,7 @@ tests['SH'] = async t => {
     return {scrolled:s.scrollTop,pinned:Math.abs(hb.top-s.getBoundingClientRect().top)<2,rows:rows.length,under,clear:rows.slice(1).map(r=>[...r.cells].filter(c=>c.offsetParent&&!op(c)).length)}})()`);
   await t.p.shot(SHOT('SH'));
   r.check('表格已随光标往下滚（有数据行滚到表头底下）', q.scrolled > 0 && q.under.length > 0, JSON.stringify(q.under));
-  r.check('表头三行固定在表格顶上', q.pinned && q.rows === 3, q.rows);
+  r.check('表头两行（列字母+列名、= 公式，官方 K1/用户截图）固定在表格顶上', q.pinned && q.rows === 2, q.rows);
   r.check('变量名行、公式行每个格子都有不透明底色', q.clear.every(n => n === 0), JSON.stringify(q.clear));
   r.done(true, `滚动 ${q.scrolled}px；表头底下的行 ${q.under.join(',')}；透明格子数 ${JSON.stringify(q.clear)}`);
 };
@@ -642,6 +642,45 @@ tests['SY'] = async t => {
   r.check('Lower Bound 的 ▸：没有变量时是空白框，不显示文字（官方 H4）', em && em.n === 0 && /^-/.test(em.txt) && em.h > 8, JSON.stringify(em));
   await t.press('esc'); await t.press('esc');
   return r.done(true, '计算器与对话框的 π▸ 小面板；空变量列表为空白框');
+};
+tests['SC'] = async t => {
+  const r = rec('表格-右键/长按菜单与填充', '表格 A1 5、A2 =a1+1 → 在 A2 上右键（手机长按）→ 6 Fill → 点 A5；再在 B1（空格）、行号 3 上右键', '同官方（K1–K12、用户截图）：表头“A x”两行；单元格菜单 11 项与灰显；Fill 后单击目标格立即填成 6、7、8、9；行号菜单 Resize Row/Insert Row/Delete Row');
+  await fresh(t.p, URL_); t.keys = null;
+  const onHome = await t.p.read(`!!document.querySelector('.homeGrid button')?.offsetParent`); if (!onHome) await t.press('home');
+  await t.press('1'); await sleep(250); await t.clickText(/Add Lists & Spreadsheet/); await sleep(300); t.keys = null;
+  const xy = sel => t.p.read(`(()=>{const e=document.querySelector(${JSON.stringify(sel)});if(!e)return null;e.scrollIntoView({block:'nearest',inline:'nearest'});const b=e.getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2]})()`);
+  const tap = async sel => { const b = await xy(sel); await t.at(b[0], b[1]); await sleep(120); };
+  const ctx = async sel => { const b = await xy(sel); await sleep(80);
+    if (t.p.touch) { await t.p.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: b[0], y: b[1], id: 1 }] }); await sleep(750); await t.p.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }
+    else { await t.p.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: b[0], y: b[1], button: 'right', clickCount: 1 }); await t.p.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: b[0], y: b[1], button: 'right', clickCount: 1 }); }
+    await sleep(250); return t.p.read(`(()=>{const p=[...document.querySelectorAll('.pop')].at(-1);return p?[...p.querySelectorAll('.item')].map(e=>e.textContent.replace(/^\\s*\\w/,'').replace(/▶$/,'▸').trim()+(e.classList.contains('na')?'×':'')).join(' / '):null})()`); };
+  const head = await t.p.read(`(()=>{const rows=[...document.querySelectorAll('#sheet thead tr')];return {n:rows.length,first:rows[0]?.cells[1]?.textContent.trim(),letter:rows[0]?.querySelector('.colLetter')?.textContent,eq:rows[1]?.cells[0]?.textContent.trim()}})()`);
+  r.check('表头两行：第一行格子里是列字母（官方“A x”），第二行行头是 =', head.n === 2 && head.letter === 'A' && head.eq === '=', JSON.stringify(head));
+  await tap('#cell_0_0'); await t.press('5 enter'); await tap('#cell_1_0'); await t.press('= A 1 + 1 enter'); await sleep(150);
+  let m = await ctx('#cell_1_0');
+  r.check('A2 上' + (t.p.touch ? '长按' : '右键') + '：官方单元格菜单（K2）', m === 'Cut / Copy / Paste / Insert Cell / Delete Cell / Fill / Variables▸ / Resize▸ / Summary Plot / Quick Graph× / Color▸', m);
+  await t.clickText(/^6\s*Fill$/, '.pop button'); await sleep(200); await tap('#cell_4_0'); await sleep(300);
+  const A = await t.p.read(`[0,1,2,3,4].map(r=>document.getElementById('cell_'+r+'_0').value)`);
+  r.check('Fill 后单击 A5 立即填好（官方 K4：6、7、8、9）', JSON.stringify(A.slice(2)) === JSON.stringify(['7', '8', '9']), JSON.stringify(A));
+  m = await ctx('#cell_0_1'); r.check('空格 B1：Cut、Copy 灰（官方 K12）', /^Cut× \/ Copy× \/ Paste \/ Insert Cell/.test(m || ''), m); await t.press('esc');
+  m = await ctx('#sheet tbody tr:nth-child(3) th.rowNumber'); r.check('行号 3：行菜单（官方 K9）', m === 'Cut× / Copy× / Paste× / Resize Row / Insert Row / Delete Row / Color▸', m); await t.press('esc');
+  await t.p.shot(SHOT('SC'));
+  return r.done(true, `A = ${A.join(',')}`);
+};
+tests['CX'] = async t => {
+  const r = rec('计算器-右键/长按菜单', '便签本计算 2 + 3 enter，7 × 8 enter → 在第一条答案上右键（手机长按）→ 5 Delete；在输入行上右键', '同官方（C1–C5）：答案菜单 Math Actions ▸、Show Warning Info...、Clear History、Copy、Delete；Delete 删掉这一条；输入行菜单以 Clear History 开头');
+  await newPage(t, 'A'); await t.press('2 + 3 enter 7 × 8 enter'); await sleep(200);
+  const ctx = async sel => { const b = await t.p.read(`(()=>{const e=document.querySelector(${JSON.stringify(sel)});const b=e.getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2]})()`);
+    if (t.p.touch) { await t.p.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: b[0], y: b[1], id: 1 }] }); await sleep(750); await t.p.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }
+    else { await t.p.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: b[0], y: b[1], button: 'right', clickCount: 1 }); await t.p.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: b[0], y: b[1], button: 'right', clickCount: 1 }); }
+    await sleep(250); return t.p.read(`(()=>{const p=[...document.querySelectorAll('.pop')].at(-1);return p?[...p.querySelectorAll('.item')].map(e=>e.textContent.replace(/^\\s*\\w/,'').replace(/▶$/,'▸').trim()+(e.classList.contains('na')?'×':'')).join(' / '):null})()`); };
+  let m = await ctx('#history .hist .answer');
+  r.check('答案上' + (t.p.touch ? '长按' : '右键') + '：官方答案菜单（C3）', m === 'Math Actions▸ / Show Warning Info...× / Clear History / Copy / Delete', m);
+  await t.clickText(/^5\s*Delete$/, '.pop button'); await sleep(200);
+  const n = await t.p.read(`document.querySelectorAll('#history .hist').length`);
+  r.check('Delete 删掉第一条，剩 7·8', n === 1, n);
+  m = await ctx('#expr'); r.check('输入行菜单（官方 C1）', /^Clear History \/ Cut× \/ Copy× \/ Paste \/ Delete× \/ Select Variable▸/.test(m || ''), m); await t.press('esc');
+  return r.done(true, `剩 ${n} 条`);
 };
 tests['STc'] = async t => {
   const r = rec('统计-计算器', 'Calculate → menu → Statistics → Stat Calculations → Two-Variable Statistics（X、Y 用 {…} 列表）→ OK', '官方实测：X、Y 默认空白，OK 后直接执行 TwoVar xs,ys,1: stat.results，历史里留下标题加 25 项的两列矩阵');

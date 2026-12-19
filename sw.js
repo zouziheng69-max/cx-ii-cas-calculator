@@ -1,5 +1,5 @@
 // Keep the last complete copy for offline use. Never substitute the calculator for other pages.
-const CACHE='cx-ii-cas-20261218-6';
+const CACHE='cx-ii-cas-20261220-1';
 const ASSETS=['app.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 const url=path=>new URL(path,self.registration.scope).href;
 const main=url('index.html');
