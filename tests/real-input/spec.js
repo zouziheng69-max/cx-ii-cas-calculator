@@ -221,7 +221,7 @@ tests['15L'] = async t => { const r = rec('15L', '侧栏点“Large Screen”切
 
 /* 表格里的统计计算：与真机照片和 TI 参考手册对照 */
 tests['ST'] = async t => {
-  const r = rec('统计-表格', 'home → 1 新建 → 4 表格 → 输入 x、y 两列 → menu → Statistics → Stat Calculations → Two-Variable Statistics → Y List 用 ▸ 选 y → OK；再做 Linear Regression (mx+b) 覆盖；改数据看联动', '结果写在 C、D 两列，数值与真机一致；覆盖前提示 Data Loss');
+  const r = rec('统计-表格', 'home → 1 新建 → 4 表格 → 输入 x、y 两列 → 光标 A1 → menu → Statistics → Stat Calculations → Two-Variable Statistics → X、Y 用 ▸ 选 x、y → OK；再做 Linear Regression (mx+b) 覆盖；改数据看联动', '与官方软件（2026-12-18 实测）一致：默认 X=a[]、结果列 b[]，B 有数据所以写到 C、D；覆盖前提示 Data Loss');
   await fresh(t.p, URL_); t.keys = null;
   const onHome = await t.p.read(`!!document.querySelector('.homeGrid button')?.offsetParent`); if (!onHome) await t.press('home');
   await t.press('1'); await sleep(250); await t.clickText(/Add Lists & Spreadsheet/); await sleep(300); t.keys = null;
@@ -256,24 +256,24 @@ tests['ST'] = async t => {
   const dlg = () => t.p.read(`(()=>{const p=document.querySelector('#panel');return {title:document.querySelector('#heading')?.textContent,rows:[...p.querySelectorAll('.dialogRow')].map(r=>[r.querySelector('span').textContent.trim(),(r.querySelector('input,select')||{}).value]),combos:p.querySelectorAll('.combo').length,desc:p.querySelector('p')?.textContent||''}})()`);
   let d = await dlg(); r.check('对话框标题', d.title === 'Two-Variable Statistics', d.title);
   r.check('对话框栏位与真机一致', JSON.stringify(d.rows.map(x => x[0])) === JSON.stringify(['X List:', 'Y List:', 'Frequency List:', 'Category List:', 'Include Categories:', '1st Result Column:']), JSON.stringify(d.rows));
-  r.check('默认值：X=\'x，Y 空，频数 1，第一结果列 c[]', d.rows[0][1] === "'x" && d.rows[1][1] === '' && d.rows[2][1] === '1' && d.rows[5][1] === 'c[]', JSON.stringify(d.rows.map(x => x[1])));
-  r.check('X/Y/频数/类别是可下拉的', d.combos === 4, d.combos);
+  r.check('默认值（官方实测）：X=a[]，Y 空，频数 1，第一结果列 b[]', d.rows[0][1] === 'a[]' && d.rows[1][1] === '' && d.rows[2][1] === '1' && d.rows[5][1] === 'b[]', JSON.stringify(d.rows.map(x => x[1])));
+  r.check('X/Y/频数/类别/包括类别是可下拉的（官方 Q8：Include Categories 也是变量下拉）', d.combos === 5, d.combos);
   const pick = async (row, text) => { await rowXY(row); const b = await t.p.read(`(()=>{const e=document.querySelector('#panel [data-row="${row}"]').closest('.combo').querySelector('button').getBoundingClientRect();return [e.left+e.width/2,e.top+e.height/2]})()`); await t.at(b[0], b[1]); await sleep(120); await t.clickText(new RegExp('^' + text + '$'), '#panel .comboList button'); };
-  await pick(1, "'y"); d = await dlg(); r.check('▸ 下拉选 \'y', d.rows[1][1] === "'y", d.rows[1][1]);
+  await pick(0, "'x"); await pick(1, "'y"); d = await dlg(); r.check('▸ 下拉选 \'x、\'y', d.rows[0][1] === "'x" && d.rows[1][1] === "'y", d.rows[0][1] + ' ' + d.rows[1][1]);
   await t.clickText(/^OK$/, '#actions button, #panel button, button'); await sleep(250);
   const col = async cc => { const out = []; for (let k = 0; k < 26; k++) out.push(await val(k, cc)); return out; };
   let C = await col(2), D = await col(3), F = await t.p.read(`document.getElementById('cell_f_3')?.value`);
-  const want = ['Title', 'x̄', 'Σx', 'Σx²', 'sx := sₙ₋₁x', 'σx := σₙx', 'n', 'ȳ', 'Σy', 'Σy²', 'sy := sₙ₋₁y', 'σy := σₙy', 'Σxy', 'r', 'MinX', 'Q₁X', 'MedianX', 'Q₃X', 'MaxX', 'MinY', 'Q₁Y', 'MedianY', 'Q₃Y', 'MaxY', 'Σ(x-x̄)²', 'Σ(y-ȳ)²'];
-  r.check('C 列名称（参考手册 TwoVar 输出表的顺序）', JSON.stringify(C) === JSON.stringify(want), JSON.stringify(C));
-  r.check('D 列与真机照片一致', D[0] === 'Two-Variable Statistics' && D[1] === '22.2857' && D[2] === '156' && D[3] === '4996' && D[4] === '15.9135' && D[5] === '14.733' && D[6] === '7', JSON.stringify(D.slice(0, 7)));
+  const want = ['Title', 'x̄', 'Σx', 'Σx²', 'sx := sₙ₋₁x', 'σx := σₙx', 'n', 'ȳ', 'Σy', 'Σy²', 'sy := sₙ₋₁y', 'σy := σₙy', 'Σxy', 'r', 'MinX', 'Q₁X', 'MedianX', 'Q₃X', 'MaxX', 'MinY', 'Q₁Y', 'MedianY', 'Q₃Y', 'MaxY', 'SSX := Σ(x-x̄)²', 'SSY := Σ(y-ȳ)²'];
+  r.check('C 列名称（官方实测，结果列 b[] 落在数据上右移到 C）', JSON.stringify(C) === JSON.stringify(want), JSON.stringify(C));
+  r.check('D 列与真机照片一致', D[0] === 'Two-Variable Statistics' && D[1] === '22.2857' && D[2] === '156.' && D[3] === '4996.' && D[4] === '15.9135' && D[5] === '14.733' && D[6] === '7.', JSON.stringify(D.slice(0, 7)));
   r.check('公式格', /^=TwoVar\('x,'y,1\): CopyVar Stat\., Stat1\.$/.test(F || ''), F);
   r.check('没有多余的确认页或结果弹窗', !(await t.p.read(`!!document.querySelector('#panel')?.offsetParent&&!document.querySelector('#cover').hidden`)));
   await t.p.shot(SHOT('ST-twovar'));
   /* 线性回归覆盖同一位置 */
   await cell(0, 0); await openStat(/Linear Regression \(mx\+b\)/);
   d = await dlg(); r.check('回归对话框栏位', JSON.stringify(d.rows.map(x => x[0])) === JSON.stringify(['X List:', 'Y List:', 'Save RegEqn to:', 'Frequency List:', 'Category List:', 'Include Categories:', '1st Result Column:']), JSON.stringify(d.rows.map(x => x[0])));
-  r.check('第一结果列默认是下一个空列 e[]', d.rows[6][1] === 'e[]', d.rows[6][1]);
-  await pick(1, "'y");
+  r.check('第一结果列默认是光标右一列 b[]（官方实测）', d.rows[6][1] === 'b[]', d.rows[6][1]);
+  await pick(0, "'x"); await pick(1, "'y");
   const res = await rowXY(6); await t.at(res[0], res[1]);
   for (let k = 0; k < 4; k++) await t.press('del'); await t.press('C ctrl ('); 
   d = await dlg(); r.check('第一结果列改成 c[]', d.rows[6][1].toLowerCase() === 'c[]', d.rows[6][1]);
@@ -281,7 +281,7 @@ tests['ST'] = async t => {
   d = await dlg(); r.check('目标列已有结果 → Data Loss 提示', d.title === 'Data Loss' && /overwrite data in the current column/.test(d.desc), d.title + ' / ' + d.desc);
   await t.clickText(/^Cancel$/, '#actions button, button'); await sleep(150);
   C = await col(2); r.check('取消后不改动', C[0] === 'Title' && C[1] === 'x̄', C.slice(0, 2).join(','));
-  await cell(0, 0); await openStat(/Linear Regression \(mx\+b\)/); await pick(1, "'y");
+  await cell(0, 0); await openStat(/Linear Regression \(mx\+b\)/); await pick(0, "'x"); await pick(1, "'y");
   const res2 = await rowXY(6); await t.at(res2[0], res2[1]);
   for (let k = 0; k < 4; k++) await t.press('del'); await t.press('C ctrl (');
   await t.clickText(/^OK$/, '#actions button, #panel button, button'); await sleep(200); await t.clickText(/^OK$/, '#actions button, button'); await sleep(250);
@@ -298,18 +298,365 @@ tests['ST'] = async t => {
   return r.done(true, 'C/D 两列：' + C.slice(0, 6).join(' | '));
 };
 
+/* 置信区间 / 检验的 Data 输入方式：与官方软件 Document3 实测同一流程、同一组数 */
+tests['CI'] = async t => {
+  const r = rec('区间与检验-Data', '表格输入 x、y → 光标 E1 → menu → Statistics → Confidence Intervals → t Interval... → Data Input Method 保持 Data → OK → List 用 ▸ 选 x → OK；光标 H1 → Stat Tests → t Test... → OK → μ0 改 20 → List 选 x → OK', '与官方实测一致：先问 Data Input Method（默认 Data）；栏位与默认值相同；结果 7.56822 / 37.0032 …，t 0.38002，PVal 0.717019');
+  await fresh(t.p, URL_); t.keys = null;
+  const onHome = await t.p.read(`!!document.querySelector('.homeGrid button')?.offsetParent`); if (!onHome) await t.press('home');
+  await t.press('1'); await sleep(250); await t.clickText(/Add Lists & Spreadsheet/); await sleep(300); t.keys = null;
+  const cell = async (rr, cc) => {
+    for (let k = 0; k < 20; k++) {
+      const q = await t.p.read(`(()=>{const e=document.getElementById('cell_${rr}_${cc}');if(!e)return null;const b=e.getBoundingClientRect(),s=e.closest('.scroll'),a=s.getBoundingClientRect(),th=document.querySelector('#sheet thead').getBoundingClientRect(),top=${rr}<0?a.top:th.bottom;return {x:b.left+b.width/2,y:b.top+b.height/2,ok:b.left>=a.left&&b.right<=a.right&&b.top>=top&&b.bottom<=a.bottom,cx:a.left+a.width/2,cy:a.top+a.height/2,dx:b.left<a.left?-1:b.right>a.right?1:0,dy:b.top<top?-1:b.bottom>a.bottom?1:0}})()`);
+      if (!q) throw Error('no cell ' + rr + ',' + cc);
+      if (q.ok) { await t.at(q.x, q.y); await sleep(60); return; }
+      if (t.p.touch) await t.p.drag(q.cx, q.cy, q.cx - q.dx * 80, q.cy - q.dy * 80, 6); else await t.p.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: q.cx, y: q.cy, deltaX: q.dx * 100, deltaY: q.dy * 100 });
+      await sleep(250);
+    }
+    throw Error('滑动后仍看不到单元格 ' + rr + ',' + cc);
+  };
+  const val = (rr, cc) => t.p.read(`document.getElementById('cell_${rr}_${cc}')?.value??null`);
+  const col = async cc => { const out = []; for (let k = 0; k < 9; k++) out.push(await val(k, cc)); return out; };
+  const dlg = () => t.p.read(`(()=>{const p=document.querySelector('#panel');return {title:document.querySelector('#heading')?.textContent,rows:[...p.querySelectorAll('.dialogRow')].map(r=>{const e=r.querySelector('input,select');return [r.querySelector('span').textContent.trim(),e.tagName==='SELECT'?e.options[e.selectedIndex].textContent:e.value]})}})()`);
+  const rowXY = async row => {
+    for (let k = 0; k < 12; k++) {
+      const q = await t.p.read(`(()=>{const e=document.querySelector('#panel [data-row="${row}"]'),b=e.getBoundingClientRect(),box=document.querySelector('#box')||document.querySelector('#panel');let a=box.getBoundingClientRect();const act=document.querySelector('#actions');const bottom=act?Math.min(a.bottom,act.getBoundingClientRect().top):a.bottom;return {x:b.left+b.width/2,y:b.top+b.height/2,ok:b.top>=a.top&&b.bottom<=bottom,cx:a.left+a.width/2,cy:(a.top+bottom)/2}})()`);
+      if (q.ok) return [q.x, q.y];
+      if (t.p.touch) await t.p.drag(q.cx, q.cy + 60, q.cx, q.cy - 60, 6); else await t.p.wheel(q.cx, q.cy, 120);
+    }
+    throw Error('滚动后仍看不到第 ' + row + ' 栏');
+  };
+  const pick = async (row, text) => { await rowXY(row); const b = await t.p.read(`(()=>{const e=document.querySelector('#panel [data-row="${row}"]').closest('.combo').querySelector('button').getBoundingClientRect();return [e.left+e.width/2,e.top+e.height/2]})()`); await t.at(b[0], b[1]); await sleep(120); await t.clickText(new RegExp('^' + text + '$'), '.comboList button'); await sleep(120); };
+  const X = [2, 5, 13, 24, 33, 37, 42], Y = [10, 16, 30, 59, 76, 79, 82];
+  await cell(-1, 0); await t.press('X enter'); await cell(-1, 1); await t.press('Y enter');
+  await cell(0, 0); for (const v of X) await t.press(String(v).split('').join(' ') + ' enter');
+  await cell(0, 1); for (const v of Y) await t.press(String(v).split('').join(' ') + ' enter');
+  await cell(0, 4);
+  await t.press('menu'); await t.clickText(/Statistics/); await t.clickText(/Confidence Intervals/); await t.clickText(/^[0-9A-Z]\s*t Interval/); await sleep(200);
+  let d = await dlg(); r.check('先出 Data Input Method，默认 Data（官方实测）', d.title === 't Interval' && JSON.stringify(d.rows) === JSON.stringify([['Data Input Method:', 'Data']]), JSON.stringify(d));
+  await t.clickText(/^OK$/, '#actions button, button'); await sleep(200);
+  d = await dlg(); r.check('Data 栏位与默认值（官方实测）', JSON.stringify(d.rows) === JSON.stringify([['List:', 'e[]'], ['Frequency List:', '1'], ['C Level:', '0.95'], ['1st Result Column:', 'f[]']]), JSON.stringify(d.rows));
+  await pick(0, "'x"); await t.clickText(/^OK$/, '#actions button, button'); await sleep(250);
+  let F = await col(5), G = await col(6);
+  r.check('F 列名称（官方实测）', JSON.stringify(F.slice(0, 8)) === JSON.stringify(['Title', 'CLower', 'CUpper', 'x̄', 'ME', 'df', 'sx := sₙ₋₁x', 'n']), JSON.stringify(F));
+  r.check('G 列数值（官方实测）', JSON.stringify(G.slice(0, 8)) === JSON.stringify(['t Interval', '7.56822', '37.0032', '22.2857', '14.7175', '6.', '15.9135', '7.']), JSON.stringify(G));
+  let f = await t.p.read(`document.getElementById('cell_f_6')?.value`); r.check('公式格 =tInterval(…', /^=tInterval\('x,1,0\.95\)/.test(f || ''), f);
+  await t.p.shot(SHOT('CI-tinterval'));
+  await cell(0, 7);
+  await t.press('menu'); await t.clickText(/Statistics/); await t.clickText(/Stat Tests/); await t.clickText(/^[0-9A-Z]\s*t Test/); await sleep(200);
+  d = await dlg(); r.check('t Test 也先问输入方式', d.title === 't Test' && d.rows.length === 1 && d.rows[0][1] === 'Data', JSON.stringify(d));
+  await t.clickText(/^OK$/, '#actions button, button'); await sleep(200);
+  d = await dlg(); r.check('t Test 栏位（官方实测）', JSON.stringify(d.rows.map(x => x[0])) === JSON.stringify(['μ0:', 'List:', 'Frequency List:', 'Alternate Hyp:', '1st Result Column:', 'Draw:']) && d.rows[1][1] === 'h[]' && d.rows[3][1] === 'Ha: μ ≠ μ0' && d.rows[4][1] === 'i[]', JSON.stringify(d.rows));
+  const m0 = await rowXY(0); await t.at(m0[0], m0[1]); for (let k = 0; k < 3; k++) await t.press('del'); await t.press('2 0');
+  await pick(1, "'x"); await t.clickText(/^OK$/, '#actions button, button'); await sleep(250);
+  const I = await col(8), J = await col(9);
+  r.check('I 列名称（官方实测）', JSON.stringify(I.slice(0, 8)) === JSON.stringify(['Title', 'Alternate Hyp', 't', 'PVal', 'df', 'x̄', 'sx := sₙ₋₁x', 'n']), JSON.stringify(I));
+  r.check('J 列数值（官方实测）', JSON.stringify(J.slice(0, 8)) === JSON.stringify(['t Test', 'μ ≠ μ0', '0.38002', '0.717019', '6.', '22.2857', '15.9135', '7.']), JSON.stringify(J));
+  f = await t.p.read(`document.getElementById('cell_f_9')?.value`); r.check('公式格 =tTest(20,…', /^=tTest\(20,'x,1,0\)/.test(f || ''), f);
+  await t.p.shot(SHOT('CI-ttest'));
+  return r.done(true, G.slice(1, 3).join(' / ') + '；t ' + J[2] + ' PVal ' + J[3]);
+};
+tests['DS'] = async t => {
+  const r = rec('数据与统计-设置/窗口/数值/正态', 'D&S 页：Histogram → Analyze → Show Normal PDF；Scatter Plot → Regression → Show Linear；Settings… 勾 Diagnostics；Window Settings…；Plot Value', '菜单位置与官方截图一致；对话框栏位：Display Digits=Auto、Diagnostics；XMin/XMax/YMin/YMax');
+  await fresh(t.p, URL_); t.keys = null;
+  const onHome = await t.p.read(`!!document.querySelector('.homeGrid button')?.offsetParent`); if (!onHome) await t.press('home');
+  await t.press('1'); await sleep(250); await t.clickText(/Add Lists & Spreadsheet/); await sleep(300); t.keys = null;
+  const cell = async (rr, cc) => {
+    for (let k = 0; k < 20; k++) {
+      const q = await t.p.read(`(()=>{const e=document.getElementById('cell_${rr}_${cc}');if(!e)return null;const b=e.getBoundingClientRect(),s=e.closest('.scroll'),a=s.getBoundingClientRect(),th=document.querySelector('#sheet thead').getBoundingClientRect(),top=${rr}<0?a.top:th.bottom;return {x:b.left+b.width/2,y:b.top+b.height/2,ok:b.left>=a.left&&b.right<=a.right&&b.top>=top&&b.bottom<=a.bottom,cx:a.left+a.width/2,cy:a.top+a.height/2,dx:b.left<a.left?-1:b.right>a.right?1:0,dy:b.top<top?-1:b.bottom>a.bottom?1:0}})()`);
+      if (!q) throw Error('no cell ' + rr + ',' + cc);
+      if (q.ok) { await t.at(q.x, q.y); await sleep(60); return; }
+      if (t.p.touch) await t.p.drag(q.cx, q.cy, q.cx - q.dx * 80, q.cy - q.dy * 80, 6); else await t.p.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: q.cx, y: q.cy, deltaX: q.dx * 100, deltaY: q.dy * 100 });
+      await sleep(250);
+    }
+    throw Error('滑动后仍看不到单元格 ' + rr + ',' + cc);
+  };
+  const val = (rr, cc) => t.p.read(`document.getElementById('cell_${rr}_${cc}')?.value??null`);
+  const col = async cc => { const out = []; for (let k = 0; k < 9; k++) out.push(await val(k, cc)); return out; };
+  const dlg = () => t.p.read(`(()=>{const p=document.querySelector('#panel');return {title:document.querySelector('#heading')?.textContent,rows:[...p.querySelectorAll('.dialogRow')].map(r=>{const e=r.querySelector('input,select');return [r.querySelector('span').textContent.trim(),e.tagName==='SELECT'?e.options[e.selectedIndex].textContent:e.value]})}})()`);
+  const rowXY = async row => {
+    for (let k = 0; k < 12; k++) {
+      const q = await t.p.read(`(()=>{const e=document.querySelector('#panel [data-row="${row}"]'),b=e.getBoundingClientRect(),box=document.querySelector('#box')||document.querySelector('#panel');let a=box.getBoundingClientRect();const act=document.querySelector('#actions');const bottom=act?Math.min(a.bottom,act.getBoundingClientRect().top):a.bottom;return {x:b.left+b.width/2,y:b.top+b.height/2,ok:b.top>=a.top&&b.bottom<=bottom,cx:a.left+a.width/2,cy:(a.top+bottom)/2}})()`);
+      if (q.ok) return [q.x, q.y];
+      if (t.p.touch) await t.p.drag(q.cx, q.cy + 60, q.cx, q.cy - 60, 6); else await t.p.wheel(q.cx, q.cy, 120);
+    }
+    throw Error('滚动后仍看不到第 ' + row + ' 栏');
+  };
+  const pick = async (row, text) => { await rowXY(row); const b = await t.p.read(`(()=>{const e=document.querySelector('#panel [data-row="${row}"]').closest('.combo').querySelector('button').getBoundingClientRect();return [e.left+e.width/2,e.top+e.height/2]})()`); await t.at(b[0], b[1]); await sleep(120); await t.clickText(new RegExp('^' + text + '$'), '.comboList button'); await sleep(120); };
+  const X = [2, 5, 13, 24, 33, 37, 42], Y = [10, 16, 30, 59, 76, 79, 82];
+  await cell(-1, 0); await t.press('X enter'); await cell(-1, 1); await t.press('Y enter');
+  await cell(0, 0); for (const v of X) await t.press(String(v).split('').join(' ') + ' enter');
+  await cell(0, 1); for (const v of Y) await t.press(String(v).split('').join(' ') + ' enter');
+
+  await t.press('ctrl doc'); await sleep(250); await t.clickText(/Add Data & Statistics/); await sleep(400);
+  const menu = async (...path) => { await t.press('menu'); for (const re of path) await t.clickText(re); await sleep(250); };
+  await menu(/Plot Type/, /Histogram/); await menu(/Analyze/, /Show Normal PDF/);
+  await t.p.shot(SHOT('DS-npdf'));
+  await t.press('menu'); await t.clickText(/Analyze/); const hide = await t.p.read(`[...document.querySelectorAll('.pop .item')].some(e=>/Hide Normal PDF/.test(e.textContent))`); r.check('打开后菜单项变成 Hide Normal PDF', hide, hide); await t.press('esc esc');
+  await menu(/Plot Type/, /Scatter Plot/);
+  await t.press('menu'); await t.clickText(/Analyze/); const off = await t.p.read(`[...document.querySelectorAll('.pop .item')].find(e=>/Normal PDF/.test(e.textContent))?.classList.contains('na')`); r.check('散点图时 Show Normal PDF 灰显（官方截图）', off === true, off); await t.press('esc esc');
+  await menu(/Analyze/, /Regression/, /Show Linear \(mx\+b\)/);
+  await menu(/Settings/);
+  let d = await dlg(); r.check('Settings 对话框（官方截图）', d.title === 'Data & Statistics Settings' && JSON.stringify(d.rows.map(x => x[0])) === JSON.stringify(['Display Digits:', 'Diagnostics']) && d.rows[0][1] === 'Auto', JSON.stringify(d));
+  const box = await t.p.read(`(()=>{const e=document.querySelector('#panel input[type=checkbox]').getBoundingClientRect();return [e.left+e.width/2,e.top+e.height/2]})()`); await t.at(box[0], box[1]); await sleep(100);
+  r.check('点一下勾上 Diagnostics', await t.p.read(`document.querySelector('#panel input[type=checkbox]').checked`));
+  await t.clickText(/^OK$/, '#actions button, button'); await sleep(250);
+  await menu(/Window\/Zoom/, /Window Settings/);
+  d = await dlg(); r.check('Window Settings 栏位', JSON.stringify(d.rows.map(x => x[0])) === JSON.stringify(['XMin:', 'XMax:', 'YMin:', 'YMax:']), JSON.stringify(d.rows));
+  const x1 = await rowXY(1); await t.at(x1[0], x1[1]); await t.press('ctrl del'); await t.press('6 0'); await t.clickText(/^OK$/, '#actions button, button'); await sleep(250);
+  await menu(/Analyze/, /Plot Value/);
+  const v1 = await rowXY(0); await t.at(v1[0], v1[1]); await t.press('2 0'); await t.clickText(/^OK$/, '#actions button, button'); await sleep(300);
+  r.check('对话框都已关闭、页面无报错', await t.p.read(`document.querySelector('#cover').hidden`));
+  await t.p.shot(SHOT('DS-scatter'));
+  return r.done(true, '截图 DS-npdf、DS-scatter');
+};
+tests['SH'] = async t => {
+  const r = rec('表格-表头固定', 'home → 1 新建 → 表格 → 点 A1 → 屏幕键输入 1…20（每个后按 enter），表格随光标往下滚', '列字母、变量名、公式三行固定在顶上；变量名行和公式行有不透明底色，下面滚上来的数据不会透出来（用户手机截图反馈）');
+  await fresh(t.p, URL_); t.keys = null;
+  const onHome = await t.p.read(`!!document.querySelector('.homeGrid button')?.offsetParent`); if (!onHome) await t.press('home');
+  await t.press('1'); await sleep(250); await t.clickText(/Add Lists & Spreadsheet/); await sleep(300); t.keys = null;
+  const c = await t.p.read(`(()=>{const b=document.getElementById('cell_0_0').getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2]})()`);
+  await t.at(c[0], c[1]); await sleep(150);
+  for (let i = 1; i <= 20; i++) { await t.press(String(i).split('').join(' ')); await t.press('enter'); }
+  await sleep(300);
+  const q = await t.p.read(`(()=>{const th=document.querySelector('#sheet thead'),hb=th.getBoundingClientRect(),s=th.closest('.scroll'),rows=[...th.rows];
+    const alpha=e=>{const m=getComputedStyle(e).backgroundColor.match(/rgba?\\(([^)]*)\\)/);if(!m)return 0;const p=m[1].split(',');return p.length>3?+p[3]:1};
+    const op=e=>alpha(e)>=1||[...e.querySelectorAll('input')].some(i=>alpha(i)>=1);
+    const under=[...document.querySelectorAll('#sheet tbody tr')].filter(tr=>{const b=tr.getBoundingClientRect();return b.bottom>hb.top+2&&b.top<hb.bottom-2}).map(tr=>tr.querySelector('th')?.textContent);
+    return {scrolled:s.scrollTop,pinned:Math.abs(hb.top-s.getBoundingClientRect().top)<2,rows:rows.length,under,clear:rows.slice(1).map(r=>[...r.cells].filter(c=>c.offsetParent&&!op(c)).length)}})()`);
+  await t.p.shot(SHOT('SH'));
+  r.check('表格已随光标往下滚（有数据行滚到表头底下）', q.scrolled > 0 && q.under.length > 0, JSON.stringify(q.under));
+  r.check('表头三行固定在表格顶上', q.pinned && q.rows === 3, q.rows);
+  r.check('变量名行、公式行每个格子都有不透明底色', q.clear.every(n => n === 0), JSON.stringify(q.clear));
+  r.done(true, `滚动 ${q.scrolled}px；表头底下的行 ${q.under.join(',')}；透明格子数 ${JSON.stringify(q.clear)}`);
+};
+tests['FL'] = async t => {
+  const r = rec('表格-填充', '表格输入 x、y → 点 E1 → 按键 = A 1 × 2 enter → 点 E1 → menu → Data → Fill → ↓ ↓ → enter', '与官方实测一致：虚线框扩到 E1:E3，enter 后 E2=10、E3=26，公式按相对引用');
+  await fresh(t.p, URL_); t.keys = null;
+  const onHome = await t.p.read(`!!document.querySelector('.homeGrid button')?.offsetParent`); if (!onHome) await t.press('home');
+  await t.press('1'); await sleep(250); await t.clickText(/Add Lists & Spreadsheet/); await sleep(300); t.keys = null;
+  const cell = async (rr, cc) => {
+    for (let k = 0; k < 20; k++) {
+      const q = await t.p.read(`(()=>{const e=document.getElementById('cell_${rr}_${cc}');if(!e)return null;const b=e.getBoundingClientRect(),s=e.closest('.scroll'),a=s.getBoundingClientRect(),th=document.querySelector('#sheet thead').getBoundingClientRect(),top=${rr}<0?a.top:th.bottom;return {x:b.left+b.width/2,y:b.top+b.height/2,ok:b.left>=a.left&&b.right<=a.right&&b.top>=top&&b.bottom<=a.bottom,cx:a.left+a.width/2,cy:a.top+a.height/2,dx:b.left<a.left?-1:b.right>a.right?1:0,dy:b.top<top?-1:b.bottom>a.bottom?1:0}})()`);
+      if (!q) throw Error('no cell ' + rr + ',' + cc);
+      if (q.ok) { await t.at(q.x, q.y); await sleep(60); return; }
+      if (t.p.touch) await t.p.drag(q.cx, q.cy, q.cx - q.dx * 80, q.cy - q.dy * 80, 6); else await t.p.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: q.cx, y: q.cy, deltaX: q.dx * 100, deltaY: q.dy * 100 });
+      await sleep(250);
+    }
+    throw Error('滑动后仍看不到单元格 ' + rr + ',' + cc);
+  };
+  const val = (rr, cc) => t.p.read(`document.getElementById('cell_${rr}_${cc}')?.value??null`);
+  const col = async cc => { const out = []; for (let k = 0; k < 9; k++) out.push(await val(k, cc)); return out; };
+  const dlg = () => t.p.read(`(()=>{const p=document.querySelector('#panel');return {title:document.querySelector('#heading')?.textContent,rows:[...p.querySelectorAll('.dialogRow')].map(r=>{const e=r.querySelector('input,select');return [r.querySelector('span').textContent.trim(),e.tagName==='SELECT'?e.options[e.selectedIndex].textContent:e.value]})}})()`);
+  const rowXY = async row => {
+    for (let k = 0; k < 12; k++) {
+      const q = await t.p.read(`(()=>{const e=document.querySelector('#panel [data-row="${row}"]'),b=e.getBoundingClientRect(),box=document.querySelector('#box')||document.querySelector('#panel');let a=box.getBoundingClientRect();const act=document.querySelector('#actions');const bottom=act?Math.min(a.bottom,act.getBoundingClientRect().top):a.bottom;return {x:b.left+b.width/2,y:b.top+b.height/2,ok:b.top>=a.top&&b.bottom<=bottom,cx:a.left+a.width/2,cy:(a.top+bottom)/2}})()`);
+      if (q.ok) return [q.x, q.y];
+      if (t.p.touch) await t.p.drag(q.cx, q.cy + 60, q.cx, q.cy - 60, 6); else await t.p.wheel(q.cx, q.cy, 120);
+    }
+    throw Error('滚动后仍看不到第 ' + row + ' 栏');
+  };
+  const pick = async (row, text) => { await rowXY(row); const b = await t.p.read(`(()=>{const e=document.querySelector('#panel [data-row="${row}"]').closest('.combo').querySelector('button').getBoundingClientRect();return [e.left+e.width/2,e.top+e.height/2]})()`); await t.at(b[0], b[1]); await sleep(120); await t.clickText(new RegExp('^' + text + '$'), '.comboList button'); await sleep(120); };
+  const X = [2, 5, 13, 24, 33, 37, 42], Y = [10, 16, 30, 59, 76, 79, 82];
+  await cell(-1, 0); await t.press('X enter'); await cell(-1, 1); await t.press('Y enter');
+  await cell(0, 0); for (const v of X) await t.press(String(v).split('').join(' ') + ' enter');
+  await cell(0, 1); for (const v of Y) await t.press(String(v).split('').join(' ') + ' enter');
+
+  await cell(0, 4); await t.press('= A 1 × 2 enter'); await cell(0, 4);
+  await t.press('menu'); await t.clickText(/^\d\s*Data/); await t.clickText(/^\d\s*Fill/); await sleep(200);
+  await t.press('down down'); await sleep(150);
+  const addr = await t.p.read(`document.querySelector('#addr').textContent`), boxes = await t.p.read(`document.querySelectorAll('#sheet td.fillRange').length`);
+  r.check('↓↓ 后虚线框 E1:E3（官方状态栏同样显示范围）', addr === 'E1:E3' && boxes === 3, addr + ' ' + boxes);
+  await t.p.shot(SHOT('FL-range'));
+  await t.press('enter'); await sleep(250);
+  const e = [await val(0, 4), await val(1, 4), await val(2, 4)];
+  r.check('E2、E3 = 10、26（官方实测同一组数）；E1 仍是源公式（网页里获得焦点的格显示公式）', JSON.stringify(e) === JSON.stringify(['=a1*2', '10', '26']), JSON.stringify(e));
+  await cell(2, 4); const f3 = await t.p.read(`document.getElementById('cell_2_4').value`); r.check('E3 公式是 =a3*2', f3 === '=a3*2', f3);
+  return r.done(true, e.join(', '));
+};
+tests['HB'] = async t => {
+  const r = rec('直方图组距/刻度与 Draw', 'x 列直方图 → Plot Properties ▸ Histogram Properties ▸ Bin Settings ▸ Equal Bin Width；Histogram Scale ▸ Percent；表格 1-Prop z Test 勾 Draw: Shade P Value', '默认宽 2、对齐 0（官方 Q2）；当前刻度灰显；勾 Draw 后结果列 + 新页画阴影分布');
+  await fresh(t.p, URL_); t.keys = null;
+  const onHome = await t.p.read(`!!document.querySelector('.homeGrid button')?.offsetParent`); if (!onHome) await t.press('home');
+  await t.press('1'); await sleep(250); await t.clickText(/Add Lists & Spreadsheet/); await sleep(300); t.keys = null;
+  const cell = async (rr, cc) => {
+    for (let k = 0; k < 20; k++) {
+      const q = await t.p.read(`(()=>{const e=document.getElementById('cell_${rr}_${cc}');if(!e)return null;const b=e.getBoundingClientRect(),s=e.closest('.scroll'),a=s.getBoundingClientRect(),th=document.querySelector('#sheet thead').getBoundingClientRect(),top=${rr}<0?a.top:th.bottom;return {x:b.left+b.width/2,y:b.top+b.height/2,ok:b.left>=a.left&&b.right<=a.right&&b.top>=top&&b.bottom<=a.bottom,cx:a.left+a.width/2,cy:a.top+a.height/2,dx:b.left<a.left?-1:b.right>a.right?1:0,dy:b.top<top?-1:b.bottom>a.bottom?1:0}})()`);
+      if (!q) throw Error('no cell ' + rr + ',' + cc);
+      if (q.ok) { await t.at(q.x, q.y); await sleep(60); return; }
+      if (t.p.touch) await t.p.drag(q.cx, q.cy, q.cx - q.dx * 80, q.cy - q.dy * 80, 6); else await t.p.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: q.cx, y: q.cy, deltaX: q.dx * 100, deltaY: q.dy * 100 });
+      await sleep(250);
+    }
+    throw Error('滑动后仍看不到单元格 ' + rr + ',' + cc);
+  };
+  const val = (rr, cc) => t.p.read(`document.getElementById('cell_${rr}_${cc}')?.value??null`);
+  const col = async cc => { const out = []; for (let k = 0; k < 9; k++) out.push(await val(k, cc)); return out; };
+  const dlg = () => t.p.read(`(()=>{const p=document.querySelector('#panel');return {title:document.querySelector('#heading')?.textContent,rows:[...p.querySelectorAll('.dialogRow')].map(r=>{const e=r.querySelector('input,select');return [r.querySelector('span').textContent.trim(),e.tagName==='SELECT'?e.options[e.selectedIndex].textContent:e.value]})}})()`);
+  const rowXY = async row => {
+    for (let k = 0; k < 12; k++) {
+      const q = await t.p.read(`(()=>{const e=document.querySelector('#panel [data-row="${row}"]'),b=e.getBoundingClientRect(),box=document.querySelector('#box')||document.querySelector('#panel');let a=box.getBoundingClientRect();const act=document.querySelector('#actions');const bottom=act?Math.min(a.bottom,act.getBoundingClientRect().top):a.bottom;return {x:b.left+b.width/2,y:b.top+b.height/2,ok:b.top>=a.top&&b.bottom<=bottom,cx:a.left+a.width/2,cy:(a.top+bottom)/2}})()`);
+      if (q.ok) return [q.x, q.y];
+      if (t.p.touch) await t.p.drag(q.cx, q.cy + 60, q.cx, q.cy - 60, 6); else await t.p.wheel(q.cx, q.cy, 120);
+    }
+    throw Error('滚动后仍看不到第 ' + row + ' 栏');
+  };
+  const pick = async (row, text) => { await rowXY(row); const b = await t.p.read(`(()=>{const e=document.querySelector('#panel [data-row="${row}"]').closest('.combo').querySelector('button').getBoundingClientRect();return [e.left+e.width/2,e.top+e.height/2]})()`); await t.at(b[0], b[1]); await sleep(120); await t.clickText(new RegExp('^' + text + '$'), '.comboList button'); await sleep(120); };
+  const X = [2, 5, 13, 24, 33, 37, 42];
+  await cell(-1, 0); await t.press('X enter');
+  await cell(0, 0); for (const v of X) await t.press(String(v).split('').join(' ') + ' enter');
+  await t.press('ctrl doc'); await sleep(250); await t.clickText(/Add Data & Statistics/); await sleep(400);
+  const menu = async (...path) => { await t.press('menu'); for (const re of path) await t.clickText(re); await sleep(250); };
+  await menu(/Plot Type/, /Histogram/);
+  await t.press('menu'); await t.clickText(/Plot Properties/); await t.clickText(/Histogram Properties/);
+  let sub = await t.p.read(`[...document.querySelectorAll('.pop')].at(-1).textContent`); r.check('Histogram Properties ▸ Histogram Scale / Bin Settings（官方 Q1）', /Histogram Scale/.test(sub) && /Bin Settings/.test(sub) && !/Bin Width\.\.\./.test(sub), sub);
+  await t.clickText(/Histogram Scale/); const grey = await t.p.read(`[...[...document.querySelectorAll('.pop')].at(-1).querySelectorAll('.item')].map(e=>e.textContent.replace(/^\\s*\\w\\s*/,'').trim()+(e.classList.contains('na')?'×':''))`);
+  r.check('当前刻度 Frequency 灰显', JSON.stringify(grey) === JSON.stringify(['Frequency×', 'Percent', 'Density']), JSON.stringify(grey));
+  await t.clickText(/Percent/); await sleep(250); await t.p.shot(SHOT('HB-percent'));
+  await menu(/Plot Properties/, /Histogram Properties/, /Bin Settings/, /Equal Bin Width/);
+  let d = await dlg(); r.check('Equal Bin Width Settings：Width 2、Alignment 0（官方 Q2）', d.title === 'Equal Bin Width Settings' && JSON.stringify(d.rows) === JSON.stringify([['Width:', '2'], ['Alignment:', '0']]), JSON.stringify(d));
+  const w0 = await rowXY(0); await t.at(w0[0], w0[1]); await t.press('ctrl del'); await t.press('5'); await t.clickText(/^OK$/, '#actions button, button'); await sleep(250);
+  await menu(/Plot Properties/, /Histogram Properties/, /Bin Settings/, /Equal Bin Width/);
+  d = await dlg(); r.check('改成宽 5 后再打开仍是 5、0', JSON.stringify(d.rows.map(x => x[1])) === JSON.stringify(['5', '0']), JSON.stringify(d.rows)); await t.press('esc'); await sleep(150);
+  await t.p.shot(SHOT('HB-width5'));
+  const pages0 = await t.p.read(`document.querySelectorAll('#tabs button').length`);
+  await t.clickText(/^1\.1$/, '#tabs button'); await sleep(300); t.keys = null;
+  await cell(0, 2);
+  await t.press('menu'); await t.clickText(/Statistics/); await t.clickText(/Stat Tests/); await t.clickText(/^[0-9A-Z]\s*1-Prop z Test/); await sleep(200);
+  d = await dlg(); r.check('1-Prop z Test 栏位（官方 P15/Q7）', JSON.stringify(d.rows.map(x => x[0])) === JSON.stringify(['P0:', 'Successes, x:', 'n:', 'Alternate Hyp:', '1st Result Column:', 'Draw:']) && d.rows[4][1] === 'd[]', JSON.stringify(d.rows));
+  for (const [row, v] of [[0, '. 5'], [1, '3 0'], [2, '5 0']]) { const q = await rowXY(row); await t.at(q[0], q[1]); await t.press(v); }
+  const bx = await rowXY(5); await t.at(bx[0], bx[1]); await sleep(100);
+  r.check('点一下勾上 Shade P Value', await t.p.read(`document.querySelector('#panel [data-row="5"]').checked`));
+  await t.clickText(/^OK$/, '#actions button, button'); await sleep(400);
+  const pages1 = await t.p.read(`document.querySelectorAll('#tabs button').length`), lab = await t.p.read(`document.querySelector('#chart')?document.querySelector('#cover').hidden:false`);
+  r.check('勾 Draw 后多一页数据与统计（官方是分屏）', pages1 === pages0 + 1 && lab, `${pages0} → ${pages1}`);
+  await t.p.shot(SHOT('HB-draw'));
+  await t.clickText(/^1\.1$/, '#tabs button'); await sleep(300);
+  const D = await col(3), E = await col(4);
+  r.check('结果列（官方 Q5）', JSON.stringify(D.slice(0, 6)) === JSON.stringify(['Title', 'Alternate Hyp', 'z', 'PVal', 'p̂', 'n']) && E[2] === '1.41421' && E[3] === '0.157299', JSON.stringify(D.slice(0, 6)) + ' ' + JSON.stringify(E.slice(0, 6)));
+  return r.done(true, '截图 HB-percent、HB-width5、HB-draw');
+};
+tests['X6'] = async t => {
+  const r = rec('χ² GOF（Draw）与 ANOVA', '表格 x、y 两列 → C1 → menu → Statistics → Stat Tests → χ² GOF：Observed ▸ x、Expected ▸ y、df 6、勾 Draw → OK；F1 → menu → Statistics → Stat Tests → C（ANOVA）：Data、2 组 → List ▸ x、y → OK', '栏位、结果行与数值同官方第六轮实测（RX、RA）；勾 Draw 多一页 χ² 分布');
+  await fresh(t.p, URL_); t.keys = null;
+  const onHome = await t.p.read(`!!document.querySelector('.homeGrid button')?.offsetParent`); if (!onHome) await t.press('home');
+  await t.press('1'); await sleep(250); await t.clickText(/Add Lists & Spreadsheet/); await sleep(300); t.keys = null;
+  const cell = async (rr, cc) => {
+    for (let k = 0; k < 20; k++) {
+      const q = await t.p.read(`(()=>{const e=document.getElementById('cell_${rr}_${cc}');if(!e)return null;const b=e.getBoundingClientRect(),s=e.closest('.scroll'),a=s.getBoundingClientRect(),th=document.querySelector('#sheet thead').getBoundingClientRect(),top=${rr}<0?a.top:th.bottom;return {x:b.left+b.width/2,y:b.top+b.height/2,ok:b.left>=a.left&&b.right<=a.right&&b.top>=top&&b.bottom<=a.bottom,cx:a.left+a.width/2,cy:a.top+a.height/2,dx:b.left<a.left?-1:b.right>a.right?1:0,dy:b.top<top?-1:b.bottom>a.bottom?1:0}})()`);
+      if (!q) throw Error('no cell ' + rr + ',' + cc);
+      if (q.ok) { await t.at(q.x, q.y); await sleep(60); return; }
+      if (t.p.touch) await t.p.drag(q.cx, q.cy, q.cx - q.dx * 80, q.cy - q.dy * 80, 6); else await t.p.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: q.cx, y: q.cy, deltaX: q.dx * 100, deltaY: q.dy * 100 });
+      await sleep(250);
+    }
+    throw Error('滑动后仍看不到单元格 ' + rr + ',' + cc);
+  };
+  const val = (rr, cc) => t.p.read(`document.getElementById('cell_${rr}_${cc}')?.value??null`);
+  const col = async cc => { const out = []; for (let k = 0; k < 9; k++) out.push(await val(k, cc)); return out; };
+  const dlg = () => t.p.read(`(()=>{const p=document.querySelector('#panel');return {title:document.querySelector('#heading')?.textContent,rows:[...p.querySelectorAll('.dialogRow')].map(r=>{const e=r.querySelector('input,select');return [r.querySelector('span').textContent.trim(),e.tagName==='SELECT'?e.options[e.selectedIndex].textContent:e.value]})}})()`);
+  const rowXY = async row => {
+    for (let k = 0; k < 12; k++) {
+      const q = await t.p.read(`(()=>{const e=document.querySelector('#panel [data-row="${row}"]'),b=e.getBoundingClientRect(),box=document.querySelector('#box')||document.querySelector('#panel');let a=box.getBoundingClientRect();const act=document.querySelector('#actions');const bottom=act?Math.min(a.bottom,act.getBoundingClientRect().top):a.bottom;return {x:b.left+b.width/2,y:b.top+b.height/2,ok:b.top>=a.top&&b.bottom<=bottom,cx:a.left+a.width/2,cy:(a.top+bottom)/2}})()`);
+      if (q.ok) return [q.x, q.y];
+      if (t.p.touch) await t.p.drag(q.cx, q.cy + 60, q.cx, q.cy - 60, 6); else await t.p.wheel(q.cx, q.cy, 120);
+    }
+    throw Error('滚动后仍看不到第 ' + row + ' 栏');
+  };
+  const pick = async (row, text) => { await rowXY(row); const b = await t.p.read(`(()=>{const e=document.querySelector('#panel [data-row="${row}"]').closest('.combo').querySelector('button').getBoundingClientRect();return [e.left+e.width/2,e.top+e.height/2]})()`); await t.at(b[0], b[1]); await sleep(120); await t.clickText(new RegExp('^' + text + '$'), '.comboList button'); await sleep(120); };
+  const X = [2, 5, 13, 24, 33, 37, 42], Y = [12, 16, 30, 59, 76, 79, 82];
+  await cell(-1, 0); await t.press('X enter'); await cell(0, 0); for (const v of X) await t.press(String(v).split('').join(' ') + ' enter');
+  await cell(-1, 1); await t.press('Y enter'); await cell(0, 1); for (const v of Y) await t.press(String(v).split('').join(' ') + ' enter');
+  const pages0 = await t.p.read(`document.querySelectorAll('#tabs button').length`);
+  await cell(0, 2);
+  await t.press('menu'); await t.clickText(/Statistics/);
+  { const mi = await t.p.read(`(()=>{const i=[...document.querySelectorAll('.pop .item i')].at(-1),r=i.getBoundingClientRect(),f=parseFloat(getComputedStyle(i.parentNode).fontSize);return {w:r.width,h:r.height,f}})()`); r.check('子菜单箭头是小实心三角（高约为大写字母的 0.6，不超过半个字号；官方 W73）', mi.h > 0 && mi.h <= mi.f * 0.5 && mi.w <= mi.h, JSON.stringify(mi)); }
+  await t.clickText(/Stat Tests/); await t.clickText(/^[0-9A-Z]\s*χ² GOF/); await sleep(200);
+  let d = await dlg(); r.check('χ² GOF 栏位（官方 W82）', JSON.stringify(d.rows.map(x => x[0])) === JSON.stringify(['Observed List:', 'Expected List:', 'Deg of Freedom, df:', '1st Result Column:', 'Draw:']) && d.rows[3][1] === 'd[]', JSON.stringify(d.rows));
+  const look = await t.p.read(`(()=>{const b=document.querySelector('#panel .comboBtn'),r=b.getBoundingClientRect(),c=getComputedStyle(b),k=getComputedStyle(b.parentNode);return {w:r.width,h:r.height,bg:c.backgroundImage.includes('svg'),sep:c.borderLeftStyle==='solid'&&c.borderLeftWidth==='1px',box:k.borderTopStyle==='solid'&&k.borderTopWidth==='1px',txt:c.color}})()`);
+  r.check('下拉栏位右侧是正方形小三角格、与输入框共用一圈细框（官方 W75，用户要求按官网设计）', Math.abs(look.w - look.h) < 3 && look.bg && look.sep && look.box && /rgba\(0, 0, 0, 0\)|transparent/.test(look.txt), JSON.stringify(look));
+  await pick(0, "'x"); await pick(1, "'y"); { const q = await rowXY(2); await t.at(q[0], q[1]); await t.press('6'); }
+  { const q = await rowXY(4); await t.at(q[0], q[1]); await sleep(100); }
+  r.check('点一下勾上 Shade P Value', await t.p.read(`document.querySelector('#panel [data-row="4"]').checked`));
+  await t.clickText(/^OK$/, '#actions button, button'); await sleep(400);
+  const pages1 = await t.p.read(`document.querySelectorAll('#tabs button').length`);
+  r.check('勾 Draw 后多一页（χ² 分布）', pages1 === pages0 + 1 && await t.p.read(`!!document.querySelector('#chart')`), `${pages0} → ${pages1}`);
+  await t.p.shot(SHOT('X6-draw'));
+  await t.clickText(/^1\.1$/, '#tabs button'); await sleep(300); t.keys = null;
+  let D = await col(3), E = await col(4);
+  r.check('χ² GOF 结果列（官方 RX）', JSON.stringify(D.slice(0, 5)) === JSON.stringify(['Title', 'χ²', 'PVal', 'df', 'CompList']) && E[1] === '112.462' && /^6\.21619E-22$/.test(E[2]) && E[3] === '6.', JSON.stringify(D.slice(0, 5)) + ' ' + JSON.stringify(E.slice(0, 5)));
+  await cell(0, 5);
+  await t.press('menu'); await t.clickText(/Statistics/); await t.clickText(/Stat Tests/); /* 菜单 13 项，ANOVA 在小窗口里排到屏幕外：像官方一样按 C 键选第 C 项 */ await t.press('C'); await sleep(200);
+  { const sl = await t.p.read(`(()=>{const e=document.querySelector('#panel select'),c=getComputedStyle(e);return {app:c.appearance,bg:c.backgroundImage.includes('svg')}})()`); r.check('选择栏也是同样的三角格，不用浏览器自带箭头（官方 W62）', sl.app === 'none' && sl.bg, JSON.stringify(sl)); }
+  d = await dlg(); r.check('ANOVA 先问 Data Input Method、Number of Groups（官方 W89）', JSON.stringify(d.rows) === JSON.stringify([['Data Input Method:', 'Data'], ['Number of Groups:', '2']]), JSON.stringify(d.rows));
+  await t.clickText(/^OK$/, '#actions button, button'); await sleep(250);
+  d = await dlg(); r.check('ANOVA 栏位（官方 W90）', JSON.stringify(d.rows.map(x => x[0])) === JSON.stringify(['List 1:', 'List 2:', '1st Result Column:']) && d.rows[2][1] === 'g[]', JSON.stringify(d.rows));
+  await pick(0, "'x"); await pick(1, "'y"); await t.clickText(/^OK$/, '#actions button, button'); await sleep(300);
+  const G = await col(6), H = await col(7);
+  r.check('ANOVA 结果列（官方 RA）', JSON.stringify(G.slice(0, 9)) === JSON.stringify(['Title', 'F', 'PVal', 'df', 'SS', 'MS', 'dfError', 'SSError', 'MSError']) && H[1] === '4.70693' && H[3] === '1.' && H[7] === '7139.14', JSON.stringify(G.slice(0, 9)) + ' ' + JSON.stringify(H.slice(0, 9)));
+  await t.p.shot(SHOT('X6-anova'));
+  return r.done(true, '截图 X6-draw、X6-anova');
+};
+tests['CF'] = async t => {
+  const r = rec('计算器-分数与历史选中', '便签本计算：2 6 2 ÷ 5 enter；ctrl (-) ÷ 3 0 0；esc；ctrl ÷ 2 6 2 ↓ 3 0 0 →；esc；↑ ↑ enter', '同官方 Scratchpad 实测（F4–F10、G0–G12，用户手机反馈）：÷ 一行显示 ans/300；模板分母末尾的光标在分母里，→ 后到分数右边；↑ 先选答案再选式子，enter 贴进输入行不计算');
+  await newPage(t, 'A');
+  await t.press('2 6 2 ÷ 5 enter'); await sleep(200);
+  const n0 = await t.p.read(`document.querySelectorAll('#history .hist').length`);
+  await t.press('ctrl (-) ÷ 3 0 0'); await sleep(150);
+  let f = await t.field(); r.check('÷ 在输入行一行显示（官方 Ans/300）', f.value === 'ans/300' && f.vis === 'ans/300' && f.a === 7, JSON.stringify([f.value, f.vis, f.a]));
+  let pr = await t.probe(); r.check('末尾按 + 落在光标处', pr.ok, pr.why);
+  await t.press('esc'); await t.press('ctrl ÷ 2 6 2 down 3 0 0'); await sleep(150);
+  f = await t.field(); const h1 = f.caret && f.caret.b - f.caret.t;
+  r.check('分数模板：光标在分母 300 右边、仍在分母里（官方 F8）', f.value === '(262)/(300)' && f.a === 10 && f.vis === '(262)/(300)', JSON.stringify([f.value, f.vis, f.a]));
+  pr = await t.probe(); r.check('分母末尾按 + 落进分母', pr.ok, pr.why);
+  await t.press('right'); await sleep(120); f = await t.field(); const h2 = f.caret && f.caret.b - f.caret.t;
+  r.check('再按 → 到整个分数右边，光标跨分子分母（官方 F9 红色高光标）', f.a === 11 && h2 > h1 * 1.5, JSON.stringify([f.a, h1, h2]));
+  pr = await t.probe(); r.check('分数右边按 + 落在分数后面', pr.ok, pr.why);
+  await t.press('esc'); await t.press('up'); await sleep(120);
+  const sel = () => t.p.read(`(()=>{const x=document.querySelector('#history .histSel');if(!x)return '-';const b=x.closest('.hist'),r=x.getBoundingClientRect(),q=b.getBoundingClientRect();return (x.classList.contains('answer')?'A':'E')+[...document.querySelectorAll('#history .hist')].indexOf(b)+(r.width<q.width*0.6?'':'(wide)')})()`);
+  let s1 = await sel(); f = await t.field();
+  r.check('↑ 先选中最后一条的答案，输入行光标隐藏（官方 G1）', s1 === 'A0' && f.value === '' && !(await t.p.read(`getComputedStyle(document.querySelector('#expr').closest('.mathshell').querySelector('.caret')).visibility!=='hidden'`)), s1);
+  await t.press('up'); await sleep(120); const s2 = await sel(); r.check('再 ↑ 选中这一条的式子（只涂式子文字，官方 G2）', s2 === 'E0', s2);
+  await t.press('enter'); await sleep(150); f = await t.field(); const n1 = await t.p.read(`document.querySelectorAll('#history .hist').length`);
+  r.check('enter 把式子贴进输入行，不计算（官方 G4）', f.value === '262/5' && n1 === n0 && (await sel()) === '-', JSON.stringify([f.value, n0, n1]));
+  await t.p.shot(SHOT('CF'));
+  return r.done(true, `ans/300 一行；模板光标 10→11（高 ${Math.round(h1)}→${Math.round(h2)}）；↑ ${s1} → ${s2} → enter 贴入 262/5`);
+};
+tests['SY'] = async t => {
+  const r = rec('π▸ 符号小面板', '便签本计算：5 1 5 6 ← π▸ → → enter；menu → Probability → Distributions → Normal Cdf：π▸ ↓ esc；点 Lower Bound 的 ▸', '同官方实测（H1–H9，用户截图）：光标下方弹出 2 行 5 列 π i ∞ e θ / ° r g ′，不占满屏幕；方向键移动，enter 插到光标处，esc 只关面板；空变量列表是空白框');
+  await newPage(t, 'A');
+  const pop = () => t.p.read(`(()=>{const b=document.querySelector('.symPop');if(!b)return null;const r=b.getBoundingClientRect();return {l:r.left,t:r.top,w:r.width,h:r.height,on:b.querySelector('.on')?.textContent,cells:[...b.querySelectorAll('button')].map(c=>c.textContent).join(' '),W:innerWidth,cover:!document.querySelector('#cover').hidden}})()`);
+  await t.press('5 1 5 6 left π'); await sleep(150);
+  let f = await t.field(), q = await pop();
+  r.check('计算器：π▸ 弹出小面板，格子同官方', q && q.cells === "π i ∞ e θ ° r g '" && q.on === 'π', JSON.stringify(q));
+  r.check('面板贴在光标下方、不是全屏（官方 H8）', q && !q.cover && q.w < q.W * 0.6 && Math.abs(q.l - f.caret.l) < 40 && q.t >= f.caret.b - 4 && q.t - f.caret.b < 40, JSON.stringify([q, f.caret]));
+  await t.press('right right'); q = await pop(); r.check('→ → 高亮移到 ∞', q?.on === '∞', q?.on);
+  await t.press('enter'); await sleep(120); f = await t.field(); q = await pop();
+  r.check('enter 把 ∞ 插到光标处并关闭面板（官方 H3）', !q && f.value === '515∞6' && f.a === 4, JSON.stringify([f.value, f.a, q]));
+  await t.press('menu'); await t.clickText(/Probability/); await t.clickText(/Distributions/); await t.clickText(/Normal Cdf/); await sleep(250);
+  await t.press('π'); await sleep(150); q = await pop();
+  r.check('对话框栏位里 π▸ 也是小面板，对话框仍在（官方 H6）', q && q.cover && q.w < q.W * 0.6 && q.on === 'π', JSON.stringify(q));
+  await t.p.shot(SHOT('SY'));
+  await t.press('down'); q = await pop(); r.check('↓ 移到下一行 °', q?.on === '°', q?.on);
+  await t.press('esc'); q = await pop(); const open = await t.p.read(`!document.querySelector('#cover').hidden&&!!document.querySelector('#panel .dialogRow')`);
+  r.check('esc 只关面板', !q && open, JSON.stringify([q, open]));
+  const b = await t.p.read(`(()=>{const e=document.querySelector('#panel .comboBtn').getBoundingClientRect();return [e.left+e.width/2,e.top+e.height/2]})()`); await t.at(b[0], b[1]); await sleep(200);
+  const em = await t.p.read(`(()=>{const e=document.querySelector('#panel .comboList');if(!e)return null;const x=e.querySelector('.comboEmpty');return {n:e.querySelectorAll('button').length,txt:x?getComputedStyle(x).textIndent:'-',h:e.getBoundingClientRect().height}})()`);
+  r.check('Lower Bound 的 ▸：没有变量时是空白框，不显示文字（官方 H4）', em && em.n === 0 && /^-/.test(em.txt) && em.h > 8, JSON.stringify(em));
+  await t.press('esc'); await t.press('esc');
+  return r.done(true, '计算器与对话框的 π▸ 小面板；空变量列表为空白框');
+};
 tests['STc'] = async t => {
-  const r = rec('统计-计算器', 'Calculate → menu → Statistics → Stat Calculations → Two-Variable Statistics（X、Y 用 {…} 列表）→ OK → enter', '结果表含标题和参考手册列出的 25 项');
+  const r = rec('统计-计算器', 'Calculate → menu → Statistics → Stat Calculations → Two-Variable Statistics（X、Y 用 {…} 列表）→ OK', '官方实测：X、Y 默认空白，OK 后直接执行 TwoVar xs,ys,1: stat.results，历史里留下标题加 25 项的两列矩阵');
   await newPage(t, 'A');
   await t.p.type('xs:={2,5,13,24,33,37,42}'); await t.p.key('Enter'); await t.p.type('ys:={10,16,30,59,76,79,82}'); await t.p.key('Enter');
   await t.press('menu'); await t.clickText(/Statistics/); await t.clickText(/Stat Calculations/); await t.clickText(/Two-Variable Statistics/); await sleep(200);
   const inputs = await t.p.read(`[...document.querySelectorAll('#panel [data-row]')].map(e=>{const q=e.getBoundingClientRect();return [q.left+q.width/2,q.top+q.height/2]})`);
   for (const [k, txt] of [[0, 'xs'], [1, 'ys']]) { await t.p.click(inputs[k][0], inputs[k][1]); await t.p.key('Backspace'); for (let z = 0; z < 6; z++) await t.p.key('Backspace'); await t.p.type(txt); }
   await t.clickText(/^OK$/, '#actions button, button'); await sleep(200);
-  const f = await t.field(); r.check('命令写入输入行（TI 语法）', f.value === 'TwoVar xs,ys,1', f.value);
-  await t.press('enter'); await sleep(250);
-  const rows = await t.p.read(`[...document.querySelectorAll('#panel table.report tr')].map(tr=>tr.children[0].textContent.trim())`);
-  r.check('结果表 26 行（标题 + 25 项）', rows.length === 26 && rows[0] === 'Title' && rows[25] === 'Σ(y-ȳ)²', JSON.stringify(rows));
+  const f = await t.field(); r.check('OK 后输入行清空（直接执行，不需再按 enter）', f.value === '', f.value);
+  const cmd = await t.p.read(`[...document.querySelectorAll('#history .hist')].at(-1)?.textContent.split('\\\\displaystyle')[0].trim()`);
+  r.check('历史里的命令', /^TwoVar\s?xs,ys,1:\s?stat\.results$/.test(cmd || ''), cmd);
+  const rows = await t.p.read(`[...document.querySelectorAll('.answer')].at(-1)?[...[...document.querySelectorAll('.answer')].at(-1).querySelectorAll('.statOut tr')].map(tr=>tr.children[0].textContent.trim()):[]`);
+  r.check('结果矩阵 26 行（标题 + 25 项）', rows.length === 26 && rows[0] === '"Title"' && rows[25] === '"SSY := Σ(y-ȳ)²"', JSON.stringify(rows));
+  r.check('没有弹出结果窗', !(await t.p.read(`!document.querySelector('#cover').hidden`)));
   return r.done(true, rows.length + ' 行');
 };
 
