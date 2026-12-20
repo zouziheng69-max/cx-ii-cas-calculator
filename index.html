@@ -219,6 +219,7 @@ for(let [z,v] of [[pi,'π'],[Math.sqrt(2),'√(2)'],[Math.sqrt(3),'√(3)'],[Mat
 function surd2(x){if(!isFinite(x)||Math.abs(x)>1e4||Math.abs(x)<1e-6)return null;const R=[2,3,5,6,7,10,11,13,14,15],g=(a,b)=>b?g(b,a%b):Math.abs(a),t=(a,k)=>(a===1?'':a===-1?'-':a+'*')+'√('+k+')';
  for(let c=1;c<=12;c++)for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){let m=R[i],n=R[j],rm=Math.sqrt(m),rn=Math.sqrt(n);for(let a=-12;a<=12;a++){if(!a)continue;let b=(x*c-a*rm)/rn,B=Math.round(b);if(B&&Math.abs(B)<=12&&Math.abs(b-B)<1e-9&&Math.abs((a*rm+B*rn)/c-x)<1e-11*Math.max(1,Math.abs(x))&&g(g(a,B),c)===1){let num=a>0&&B>0||a<0&&B>0?t(B,n)+(a>0?'+':'')+t(a,m):t(a,m)+(B>0?'+':'')+t(B,n);return c===1?num:'('+num+')/'+c}}}return null}
 function parse(src){
+ if(/\blimit\(/i.test(src))src=normalizeLimitDirection(src);
  if(/[a-z_]\w*\.[a-z]/i.test(src))src=statTokens(src);
  src=markVecSrc(src);
  let str=src.toLowerCase().replace(/\binfinity\b/g,'inf').replaceAll('χ²','chi2').replaceAll('θ','theta').replaceAll('ℯ','e').replaceAll('ᴇ','e').replaceAll('⁻','-').replaceAll('⁄','/').replaceAll('³','^3').replaceAll('π',' pi ').replaceAll('²','^2').replaceAll('√','sqrt').replaceAll('∫','integral').replaceAll('∞','inf').replaceAll('−','-').replace(/[×·]/g,'*').replaceAll('÷','/').replaceAll('{','[').replaceAll('}',']').replace(/\]\s*\[/g,'],[').replace(/\s+/g,' ').trim();
@@ -2586,16 +2587,199 @@ function boxPress(k,physical=false){
 }
 $('#cancel').onclick=()=>closeBox();cover.onmousedown=e=>{if(e.target===cover)closeBox()};
 function infoActive(){return active&&active.isConnected&&['INPUT','TEXTAREA'].includes(active.tagName)}
+// The evaluator takes arguments in storage order. Editing follows the visual
+// slots of each template. Keep offsets into the unmodified expression so
+// history, paste, graphs, and saved drafts can all use the same model.
+function mathLayout(src){
+ const stack=[],nodes=[],pairs=[],quotes=[],fields=(a,b,commas)=>[a,...commas.map(i=>i+1)].map((lo,j)=>({lo,hi:commas[j]??b}));
+ for(let i=0;i<src.length;i++){
+  let ch=src[i];
+  if(ch==='"'){let start=i;while(++i<src.length&&src[i]!=='"')if(src[i]==='\\')i++;quotes.push([start,i]);continue}
+  if('([{'.includes(ch))stack.push({i,ch,c:[]});
+  else if(ch===','&&stack.length)stack.at(-1).c.push(i);
+  else if(')]}'.includes(ch)&&stack.length){
+   let g=stack.pop();if('([{'.indexOf(g.ch)!==')]}'.indexOf(ch))continue;
+   pairs.push({...g,end:i+1});
+  }
+ }
+ const add=(type,start,end,f,order=f.map((_,j)=>j))=>nodes.push({type,start,end,f,order});
+ const at=new Map(pairs.map(g=>[g.i,g]));
+ for(let {i,ch,c,end} of pairs){
+  let f=fields(i+1,end-1,c),m=ch==='('&&src.slice(0,i).match(/[a-zA-Z_]\w*$/),name=m?m[0].toLowerCase():'',start=i-name.length;
+  if(ch==='['&&src[i+1]==='['){
+   let rows=f.map(x=>at.get(x.lo));
+   if(rows.every((r,j)=>r&&r.ch==='['&&r.end===f[j].hi)){
+    let cols=rows[0].c.length+1;
+    if(rows.every(r=>r.c.length===cols-1)){add('matrix',i,end,rows.flatMap(r=>fields(r.i+1,r.end-1,r.c)));nodes.at(-1).cols=cols}
+   }
+  }
+  if(ch!=='(')continue;
+  if(!name&&src[i-1]==='^'&&f.length===1)add('power',i-1,end,f);
+  if(!name&&/[\/÷]/.test(src[end])&&at.get(end+1)?.ch==='('){
+   const den=at.get(end+1);add('frac',i,den.end,[{lo:i+1,hi:end-1},{lo:end+2,hi:den.end-1}])
+  }
+  if(!name)continue;
+  if(['integral','nintegral','int'].includes(name)&&[2,4].includes(f.length))add('integral',start,end,f,f.length===4?[2,3,0,1]:[0,1]);
+  else if(['sum','product'].includes(name)&&f.length===4)add('sum',start,end,f,[1,2,3,0]);
+  else if(name==='limit'&&[3,4].includes(f.length))add('limit',start,end,f,f.length===4?[1,2,3,0]:[1,2,0]);
+  else if(['diff','d','derivative'].includes(name)&&[2,3].includes(f.length))add('diff',start,end,f,f.length===3?[1,2,0]:[1,0]);
+  else if(['log','root'].includes(name)&&f.length===2)add(name,start,end,f,[1,0]);
+  else if((name==='sqrt'||name==='abs')&&f.length===1)add(name,start,end,f);
+  else if(name==='piecewise'||name==='dms')add(name,start,end,f);
+  else if(c.length)add('args',start,end,f);
+ }
+ nodes.sort((a,b)=>a.start-b.start||b.end-a.end);
+ const inside=(x,p)=>x.lo<=p&&p<=x.hi;
+ const scope=p=>nodes.flatMap(n=>{let j=n.f.findIndex(x=>inside(x,p));return j<0?[]:[{n,j,x:n.f[j]}]}).reverse();
+ return {src,nodes,scope,quoted:p=>quotes.some(([a,b])=>a<p&&p<=b)}
+}
+function layoutFor(el){
+ let m=el._layout;
+ if(!m||m.src!==el.value)m=el._layout=mathLayout(el.value);
+ return m
+}
+function mathGoto(el,p){
+ el.focus({preventScroll:true});el.setSelectionRange(p,p);el.caretAt?.();return true
+}
+function templateStart(el,a,end){
+ let n=layoutFor(el).nodes.find(t=>t.start===a&&t.end===end&&t.type!=='args');
+ if(n&&n.order[0]!==0){let f=n.f[n.order[0]];return f.lo}
+ return null
+}
+function mathTab(el,back){
+ let p=back?el.selectionStart:el.selectionEnd,{nodes,scope,quoted}=layoutFor(el);
+ if(!nodes.length||quoted(p))return false;
+ // Native Tab traverses one level, even when the destination has content.
+ // In a nested denominator the first Tab exits the fraction, the next
+ // advances from the integral body to its differential variable.
+ let inner=scope(p)[0];
+ if(inner){
+  const {n,j}=inner;
+  if(n.type==='args')return false;
+  let idx=n.order.indexOf(j)+(back?-1:1),next=n.f[n.order[idx]];
+  return mathGoto(el,next?next.hi:back?n.start:n.end)
+ }
+ let edge=nodes.find(n=>n.type!=='args'&&(back?n.end:n.start)===p);
+ if(edge)return mathGoto(el,edge.f[back?edge.order.at(-1):edge.order[0]].hi);
+ if(back&&p===0||!back&&p===el.value.length)return true;
+ return false
+}
+function mathExtend(el,dir){
+ let a=el.selectionStart,b=el.selectionEnd,p=dir<0?a:b,m=layoutFor(el);
+ if(!m.nodes.length||m.quoted(p))return false;
+ const edge=m.nodes.find(n=>n.type!=='args'&&(dir<0?n.end:n.start)===p);
+ let x=m.scope(p).find(({n,x})=>n.type!=='args'&&(dir<0?x.lo:x.hi)===p);
+ if(!edge&&!x)return false;
+ const n=edge||x.n;
+ el.setSelectionRange(Math.min(a,n.start),Math.max(b,n.end));el.caretAt();return true
+}
+function mathHorizontal(el,dir){
+ let p=el.selectionStart,m=layoutFor(el);if(m.quoted(p))return false;
+ let right=dir>0;
+ // Enter a complete structure from its left or right edge.
+ for(let n of m.nodes){
+  if(n.type==='args'||p!==(right?n.start:n.end))continue;
+  let j=right?n.order[0]:n.order.at(-1);
+  if(n.type==='frac')j=n.row??0;
+  if(n.type==='integral'&&n.f.length===4&&right)j=el.closestBound?.(n)??3;
+  return mathGoto(el,right?n.f[j].lo:n.f[j].hi)
+ }
+ for(let {n,j,x} of m.scope(p)){
+  if(p!==(right?x.hi:x.lo))break;
+  if(n.type==='args')return false;
+  let to=n.order[n.order.indexOf(j)+dir];
+  if(n.type==='integral'){
+   if(j>=2)to=right?0:null;
+   if(j===0&&!right&&n.f.length===4)to=el.closestBound?.(n)??3
+  }
+  if(n.type==='sum'){
+   if(j===2&&right||j===3&&right)to=0;
+   if(j===3&&!right)to=null
+  }
+  if(n.type==='frac'){n.row=j;to=null}
+  if(n.type==='matrix'&&Math.floor(to/n.cols)!==Math.floor(j/n.cols))to=null;
+  return mathGoto(el,to==null?(right?n.end:n.start):right?n.f[to].lo:n.f[to].hi)
+ }
+ return false
+}
+function mathVertical(el,dir){
+ const p=el.selectionStart,m=layoutFor(el);
+ if(m.quoted(p))return false;
+ const up=dir<0;
+ if(up){
+  let pow=m.nodes.find(n=>n.type==='power'&&(n.end===p||n.start===p));
+  if(pow)return mathGoto(el,pow.f[0].hi)
+ }
+ for(let {n,j,x} of m.scope(p)){
+  let t=null;
+  if(n.type==='power'&&!up)return mathGoto(el,n.end);
+  if(n.type==='frac')t=j+dir;
+  if(n.type==='matrix')t=j+dir*n.cols;
+  if(n.type==='piecewise')t=j+dir*2;
+  if(n.type==='integral'&&n.f.length===4){
+   if(up&&j===2)t=0;
+   if(up&&j===0)t=3;
+   if(!up&&j===3)t=0;
+   if(!up&&j===0)t=2
+  }
+  if(n.type==='sum'){
+   if(up&&[0,1,2].includes(j))t=3;
+   if(!up&&(j===3||j===0))t=2
+  }
+  if(n.type==='limit'&&n.f.length===4&&up&&j===2)t=3;
+  else if(n.type==='limit'&&j===3&&!up)t=2;
+  else if((n.type==='limit'||n.type==='log')&&((j===0&&!up)||(j>0&&up)))t=j===0?1:0;
+  if(n.type==='root'&&((j===0&&up)||(j===1&&!up)))t=1-j;
+  if(t!=null&&n.f[t]){
+   let target=n.f[t],fallback=n.type==='integral'?(t===0?target.lo:target.hi):Math.min(target.hi,target.lo+p-x.lo);
+   return mathGoto(el,el.nearestSlot?.(target,fallback)??fallback)
+  }
+ }
+ return false
+}
+function mathErase(el){
+ let p=el.selectionStart,m=layoutFor(el);
+ if(m.quoted(p))return false;
+ let ctx=m.scope(p)[0],n=m.nodes.find(k=>k.end===p&&k.type!=='args');
+ if(!n&&ctx?.x.lo===p&&ctx.n.type!=='args')n=ctx.n;
+ if(!n)return false;
+ if(n.type==='integral'&&ctx?.n===n&&ctx.j>=2&&n.f.slice(2).every(f=>f.lo===f.hi)){
+  let at=n.f[0].lo;el.setSelectionRange(n.f[1].hi,n.end-1);place(el,'');return mathGoto(el,at)
+ }
+ if(n.type==='power'&&ctx?.n===n&&n.f[0].lo===n.f[0].hi){el.setSelectionRange(n.start,n.end);place(el,'');return true}
+ if(['integral','frac','power'].includes(n.type)){
+  el.focus({preventScroll:true});el.setSelectionRange(n.start,n.end);el.caretAt();return true
+ }
+ if(n.f.every(x=>x.lo===x.hi)){
+  el.setSelectionRange(n.start,n.end);place(el,'');return true
+ }
+ let moved=mathHorizontal(el,-1);
+ if(moved&&el.selectionStart===n.start&&p!==n.start){el.setSelectionRange(n.start,n.end);el.caretAt()}
+ return moved
+}
+
+// Keep direction glyphs editable in the draft and in history. Only the
+// evaluator needs the signed direction parameter. Work back to front.
+function normalizeLimitDirection(src){
+ const fields=mathLayout(src).nodes.filter(n=>n.type==='limit'&&n.f.length===4).map(n=>n.f[3]).sort((a,b)=>b.lo-a.lo);
+ for(let {lo,hi} of fields){
+  const dir=src.slice(lo,hi).trim();
+  if(!dir)src=src.slice(0,lo-1)+src.slice(hi);
+  else if(['+','-','−'].includes(dir))src=src.slice(0,lo)+(dir==='+'?'1':'-1')+src.slice(hi)
+ }
+ return src
+}
+
 function place(el,text){
  let a=el.selectionStart??el.value.length,b=el.selectionEnd??a;
  if(a===b&&text.length===1&&')]}'.includes(text)&&el.value[a]===text){el.focus();el.setSelectionRange(a+1,a+1);return}
  let j=text.indexOf('|'),sel=el.value.slice(a,b),content=text.replace('|',()=>sel);
  el.focus({preventScroll:true});el.setRangeText(content,a,b,'end');
- if(j>=0){let pos=a+j+sel.length;el.setSelectionRange(pos,pos)}
+ if(j>=0){let pos=a+j+sel.length;if(el.caretAt&&j>0&&text.endsWith(")"))pos=templateStart(el,a,a+content.length)??pos;el.setSelectionRange(pos,pos)}
  el.dispatchEvent(new Event('input',{bubbles:true}))
 }
 function insert(s){if(P.type===0&&s==='.'&&!dialog?.fields?.length)queueMicrotask(maybeStatPop);if(dialog?.fields?.length)return place(dialog.fields[dialog.idx],s);if(!infoActive()){if(P.type===1&&!overlay)showLine();else if(P.type===0&&!overlay)active=$('#expr');else return}if(infoActive())place(active,s)}
-function erase(el,clear=false){if(!el)return;if(clear)el.select();else if(el.selectionStart===el.selectionEnd&&el.selectionStart){if(el.caretAt&&guardErase(el))return;el.setSelectionRange(el.selectionStart-1,el.selectionEnd)}place(el,'')}
+function erase(el,clear=false){if(!el)return;if(clear)el.select();else if(el.selectionStart===el.selectionEnd&&el.selectionStart){if(el.caretAt&&(mathErase(el)||guardErase(el)))return;el.setSelectionRange(el.selectionStart-1,el.selectionEnd)}place(el,'')}
 function guardErase(el,depth=0){
  let s=el.value,a=el.selectionStart,c=s[a-1],cv=el.parentNode?.querySelector?.('.caret'),look=()=>{el.caretAt();return cv?cv.style.left+'|'+cv.style.top:''},c0=look();
  const fwd=i=>{let d=0;for(let j=i;j<s.length;j++){if('([{'.includes(s[j]))d++;else if(')]}'.includes(s[j])&&--d===0)return j}return -1};
@@ -2621,8 +2805,8 @@ function guardErase(el,depth=0){
  if(/[A-Za-z_]/.test(c)&&/^[A-Za-z_0-9]*\(/.test(s.slice(a))){let w=(s.slice(0,a).match(/[A-Za-z_][A-Za-z_0-9]*$/)||[''])[0]+s.slice(a).match(/^[A-Za-z_0-9]*/)[0];if(twoD.test(w))return step()}
  return false
 }
-function move(el,dir,extend=false){if(!el)return;let a=el.selectionStart,b=el.selectionEnd;let p=Math.min(el.value.length,Math.max(0,(dir>0?b:a)+(a!==b&&!extend?0:dir)));let c=!extend&&a===b&&el.caretAt&&el.parentNode?.querySelector?.('.caret'),look=()=>{el.caretAt();return c.style.left+'|'+c.style.top},k0=c&&look();el.focus();el.setSelectionRange(extend&&dir>0?a:p,extend&&dir<0?b:p);if(c&&c.parentNode.getBoundingClientRect().width>0)for(let n=0;n<24&&p>0&&p<el.value.length&&look()===k0;n++){p+=dir;el.setSelectionRange(p,p)};if(c){let v=el.value,junk=q=>q>0&&q<v.length&&(/[\^\/÷]/.test(v[q-1])&&v[q]==='('||/[\/÷]/.test(v[q])&&')]}'.includes(v[q-1])),n=0;while(junkPos(v,p)&&n++<16)p+=dir;el.setSelectionRange(p,p)}}
-function nextField(el,prev=false){
+function move(el,dir,extend=false){if(!el)return;if(extend&&el.caretAt&&mathExtend(el,dir))return;if(!extend&&el.caretAt&&el.selectionStart===el.selectionEnd&&mathHorizontal(el,dir))return;let a=el.selectionStart,b=el.selectionEnd;let p=Math.min(el.value.length,Math.max(0,(dir>0?b:a)+(a!==b&&!extend?0:dir)));let c=!extend&&a===b&&el.caretAt&&el.parentNode?.querySelector?.('.caret'),look=()=>{el.caretAt();return c.style.left+'|'+c.style.top},k0=c&&look();el.focus();el.setSelectionRange(extend&&dir>0?a:p,extend&&dir<0?b:p);if(c&&c.parentNode.getBoundingClientRect().width>0)for(let n=0;n<24&&p>0&&p<el.value.length&&look()===k0;n++){p+=dir;el.setSelectionRange(p,p)};if(c){let v=el.value,junk=q=>q>0&&q<v.length&&(/[\^\/÷]/.test(v[q-1])&&v[q]==='('||/[\/÷]/.test(v[q])&&')]}'.includes(v[q-1])),n=0;while(junkPos(v,p)&&n++<16)p+=dir;el.setSelectionRange(p,p)}}
+function nextField(el,prev=false){if(el.caretAt&&mathTab(el,prev))return;
  let a=el.selectionEnd||0,s=el.value,i=prev?s.lastIndexOf(',',a-2)+1:a+s.slice(a).search(/[,)\]}]/)+1;
  if(!prev){let j=s.indexOf(')/(',a);if(j===i-1)i=j+3;else if(s.slice(i,i+2)===',[')i+=2;else if(s.slice(i,i+2)==='^(')i+=2;else if(s.slice(i,i+2)==='[')i++;else if(s[i]==='[')i++;else if(s.slice(i,i+2)===',[')i+=2}if(i===a)i=s.length;el.focus();el.setSelectionRange(i,i)
 }
@@ -2634,7 +2818,7 @@ function distList(){let a=distDefs.slice(),extra=[['C','invBinom','Inverse Binom
  return a.map((t,i)=>[t[2]+'...',()=>distribution(t),indexKey(i)])}
 function distribution([key,fn,title,fields]){
  let ids=fields.split(' '),expr;
- question(title,ids.map(id=>id==='form'?['输出形式','0',['0','1']]:[labels[id][0],fn==='normCdf'&&id==='low'?'-∞':labels[id][2]||'',{list:Object.keys(S.vars).filter(k=>Number.isFinite(S.vars[k])||(['x','opt'].includes(id)&&arr(S.vars[k])&&S.vars[k].every(Number.isFinite))).sort()}]),()=>{
+ question(title,ids.map(id=>id==='form'?['输出形式','0',['0','1']]:[labels[id][0],id==='low'?(['normCdf','tCdf'].includes(fn)?'-∞':'0'):labels[id][2]||'',{list:Object.keys(S.vars).filter(k=>Number.isFinite(S.vars[k])||(['x','opt'].includes(id)&&arr(S.vars[k])&&S.vars[k].every(Number.isFinite))).sort()}]),()=>{
   if(P.type!==3||!active||active.i==null){insert(expr);if(P.type===0&&!overlay)run();return}
   let {i,r}=active,c=S.cols[i],v=val(expr);if(c.stat)lockedReport();
   if(r<0||active.dirty)return insert(expr);
@@ -2692,12 +2876,12 @@ function texExpression(raw,map=null){
   if(/^[a-z_]/i.test(k)&&ts[p]?.s==='('){
    let open=ts[p++],part=args(')'),v=part.values,[u,x,l,r]=v;
    let sign=s=>token(a,s,0,k.length),dx=z=>'\\,\\mathrm{d}'+z;
-   if(n==='sqrt')return '\\sqrt{'+u+'}';if(n==='root')return '\\sqrt['+x+']{'+u+'}';
+   if(n==='sqrt')return '\\sqrt{'+u+'}';if(n==='root')return '\\sqrt[{'+x+'}]{'+u+'}';
    if(n==='dms')return u+'^\\circ '+x+'^\\prime '+l+'^{\\prime\\prime}';if(n==='piecewise')return '\\begin{cases}'+v.flatMap((z,i)=>i%2?[]:[z+(v[i+1]?' & '+v[i+1]:'')]).join(' \\\\ ')+'\\end{cases}';if(n==='abs')return '\\left|'+u+'\\right|';
    if(n==='diff'||n==='d'||n==='derivative'||n==='nderiv'){let order=l&&n!=='nderiv'?'^{'+l+'}':'';return '\\frac{'+sign('\\mathrm{d}')+order+'}{\\mathrm{d}'+(x||'x')+order+'}\\left('+u+'\\right)'+(n==='nderiv'?'\\big|_{'+x+'='+l+'}':'')}
    if(n==='int'&&v.length>1||n==='integral'||n==='nintegral')return sign('\\int')+(l?'_{'+l+'}^{'+(r||'\\square')+'}':'')+'\\,'+u+dx(x||'x');
    if((n==='sum'||n==='product')&&x)return (n==='sum'?'\\sum':'\\prod')+'_{'+x+'='+l+'}^{'+r+'}'+u;
-   if(n==='limit')return '\\lim_{'+x+'\\to '+l+'}'+u;
+   if(n==='limit')return '\\lim_{'+x+'\\to {'+l+'}'+(r?'^{'+r+'}':'')+'}\\left('+u+'\\right)';
    if(n==='log'&&x)return '\\log_{'+x+'}\\left('+u+'\\right)';
    let name=({asin:'\\sin^{-1}',acos:'\\cos^{-1}',atan:'\\tan^{-1}'})[n]||'\\mathrm{'+k.replaceAll('_','\\_')+'}';
    return sign(name)+(map?token(open,'(')+part.joined+(part.close?token(part.close,')'):')'):'\\left('+part.joined+'\\right)')
@@ -2782,7 +2966,7 @@ function mathInput(parent,id,value,cb,cl=''){
   if(!el.isConnected)return;let a=el.selectionStart??0,b=el.selectionEnd??a,matched=false,best=Infinity,offset=0,chosen=null;
   for(let t of info){let [i,j]=t.p;t.node.classList.toggle('selected',a<b&&i<b&&j>a);let dist=a<i?i-a:a>j?a-j:0;if(dist<best||dist===0&&(j===a||j===i)&&chosen?.p!==t.p){best=dist;chosen=t;offset=(a-i)/Math.max(j-i,1);matched=true}}
   let base=shell.getBoundingClientRect(),sc=base.width&&shell.offsetWidth?base.width/shell.offsetWidth:1,x=5,y=6,h=Math.max(20,shell.clientHeight-12),scroll=ink.scrollLeft||0;
-  let sp=matched&&a===b?structBefore(el.value,a):null,E=sp&&chosen.p[0]>=sp[0]&&chosen.p[1]<=a?structEl(sp[0],a):null;
+  let sp=matched&&a===b?structBefore(el.value,a):null,E=sp&&(chosen.p[0]>=sp[0]&&chosen.p[1]<=a||chosen.p[0]>=a)?structEl(sp[0],a):null;
   let sa=!E&&matched&&a===b&&chosen.p[0]>=a?structAfter(el.value,a):null,E2=sa&&chosen.p[1]<=sa[1]?structEl(sa[0],sa[1]):null;
   if(E){let [R,V]=E;x=(R.right-base.left)/sc;y=(V.top-base.top)/sc;h=Math.max(13,V.height/sc)}
   else if(E2){let [R]=E2;x=(R.left-base.left)/sc;y=(R.top-base.top)/sc;h=Math.max(13,R.height/sc)}
@@ -2806,7 +2990,25 @@ function mathInput(parent,id,value,cb,cl=''){
  el.onpointerdown=e=>{if(!info.length||e.button!==0)return;e.preventDefault();softInput(el);el.focus({preventScroll:true});drag=locate(e);el.setPointerCapture(e.pointerId);el.setSelectionRange(drag,drag);caretAt()};
  el.onpointermove=e=>{if(drag==null)return;let a=locate(e);el.setSelectionRange(Math.min(a,drag),Math.max(a,drag));caretAt()};
  el.onlostpointercapture=()=>drag=null;el.ondblclick=e=>{let best=null,score=Infinity;for(let t of info){if(t.p[1]<=t.p[0])continue;let r=t.node.getBoundingClientRect(),d=Math.hypot(Math.max(r.left-e.clientX,e.clientX-r.right,0),Math.max(r.top-e.clientY,e.clientY-r.bottom,0));if(d<score){score=d;best=t}}let [u,v]=best&&score<10?best.p:[0,el.value.length];if(el.selectionStart===u&&el.selectionEnd===v){u=0;v=el.value.length}el.setSelectionRange(u,v);caretAt()};
- el.vmove=dir=>{if(!info.length)return false;let a=el.selectionStart??0,b=el.selectionEnd??a;if(a!==b)el.setSelectionRange(b,b);caretAt();let sv=el.value,sp0=el.selectionStart,og=openGroups(sv,sp0),pw=[...og].reverse().find(o=>sv[o]==='('&&sv[o-1]==='^'),go=k=>{el.focus({preventScroll:true});el.setSelectionRange(k,k);caretAt();return true},out=()=>{let c=bracketMate(sv,pw);return go(c<0?sv.length:c+1)};if(dir>0&&pw!=null&&og.at(-1)===pw)return out();if(dir<0&&sv[sp0-1]===')'){let o=bracketMate(sv,sp0-1);if(o>0&&sv[o-1]==='^')return go(sp0-1)}let cr=caret.getBoundingClientRect();if(!cr.height)return false;let cx=cr.left,best=null,score=Infinity;for(let t of info){let r=t.node.getBoundingClientRect();if(!r.height)continue;let y=(r.top+r.bottom)/2;let ov=Math.min(r.bottom,cr.bottom)-Math.max(r.top,cr.top);if((dir>0?y<=cr.bottom:y>=cr.top)||ov>.3*Math.min(r.height,cr.height))continue;let dx=Math.max(r.left-cx,cx-r.right,0),dy=dir>0?r.top-cr.bottom:cr.top-r.bottom,d=4*dx+Math.max(0,dy);if(d<score){score=d;best=[t,r]}}if(dir<0){const pd=q=>openGroups(sv,q).filter(o=>sv[o]==='('&&sv[o-1]==='^').length,d0=pd(sp0),bd=best?pd(best[0].p[1]):null;if(!best||bd>d0+1){let alt=null,sc=Infinity;for(let t of info){if(pd(t.p[1])!==d0+1)continue;let r=t.node.getBoundingClientRect();if(!r.height)continue;let d=Math.max(r.left-cx,cx-r.right,0);if(d<sc){sc=d;alt=[t,r]}}if(alt)best=alt}}if(!best)return dir>0&&pw!=null?out():false;let [{p:[i,j]},r]=best,k=i+Math.round((j-i)*Math.max(0,Math.min(1,(cx-r.left)/(r.width||1))));el.focus({preventScroll:true});el.setSelectionRange(k,k);caretAt();return true};el.onfocus=()=>{active=el;caretAt()};el.oninput=()=>{cb?.(el.value);update()};el.onselect=caretAt;el.onkeyup=caretAt;el.paint=update;el.caretAt=caretAt;
+ el.nearestSlot=(field,fallback)=>{
+  let cx=caret.getBoundingClientRect().left,best=Infinity,at=fallback;
+  for(let {node,p:[a,b]} of info){
+   if(a<field.lo||b>field.hi||junkPos(el.value,a)&&junkPos(el.value,b))continue;
+   let r=node.getBoundingClientRect();if(!r.width)continue;
+   let k=a+Math.round((b-a)*Math.min(1,Math.max(0,(cx-r.left)/r.width))),d=Math.max(0,r.left-cx,cx-r.right);
+   if(d<best&&!junkPos(el.value,k)){best=d;at=k}
+  }
+  return at
+ };
+ el.closestBound=n=>{
+  let r=caret.getBoundingClientRect(),y=(r.top+r.bottom)/2;
+  const gap=f=>Math.min(Infinity,...info.filter(t=>t.p[0]>=f.lo&&t.p[1]<=f.hi).map(t=>{let q=t.node.getBoundingClientRect();return Math.max(0,q.top-y,y-q.bottom)}));
+  return gap(n.f[2])<gap(n.f[3])?2:3
+ };
+ el.vmove=dir=>{if(el.selectionStart===el.selectionEnd){
+   if(mathVertical(el,dir))return true;
+   if(layoutFor(el).scope(el.selectionStart).some(({n})=>n.type==='integral'))return false;
+  }if(!info.length)return false;let a=el.selectionStart??0,b=el.selectionEnd??a;if(a!==b)el.setSelectionRange(b,b);caretAt();let sv=el.value,sp0=el.selectionStart,og=openGroups(sv,sp0),pw=[...og].reverse().find(o=>sv[o]==='('&&sv[o-1]==='^'),go=k=>{el.focus({preventScroll:true});el.setSelectionRange(k,k);caretAt();return true},out=()=>{let c=bracketMate(sv,pw);return go(c<0?sv.length:c+1)};if(dir>0&&pw!=null&&og.at(-1)===pw)return out();if(dir<0&&sv[sp0-1]===')'){let o=bracketMate(sv,sp0-1);if(o>0&&sv[o-1]==='^')return go(sp0-1)}let cr=caret.getBoundingClientRect();if(!cr.height)return false;let cx=cr.left,best=null,score=Infinity;for(let t of info){let r=t.node.getBoundingClientRect();if(!r.height)continue;let y=(r.top+r.bottom)/2;let ov=Math.min(r.bottom,cr.bottom)-Math.max(r.top,cr.top);if((dir>0?y<=cr.bottom:y>=cr.top)||ov>.3*Math.min(r.height,cr.height))continue;let dx=Math.max(r.left-cx,cx-r.right,0),dy=dir>0?r.top-cr.bottom:cr.top-r.bottom,d=4*dx+Math.max(0,dy);if(d<score){score=d;best=[t,r]}}if(dir<0){const pd=q=>openGroups(sv,q).filter(o=>sv[o]==='('&&sv[o-1]==='^').length,d0=pd(sp0),bd=best?pd(best[0].p[1]):null;if(!best||bd>d0+1){let alt=null,sc=Infinity;for(let t of info){if(pd(t.p[1])!==d0+1)continue;let r=t.node.getBoundingClientRect();if(!r.height)continue;let d=Math.max(r.left-cx,cx-r.right,0);if(d<sc){sc=d;alt=[t,r]}}if(alt)best=alt}}if(!best)return dir>0&&pw!=null?out():false;let [{p:[i,j]},r]=best,k=i+Math.round((j-i)*Math.max(0,Math.min(1,(cx-r.left)/(r.width||1))));el.focus({preventScroll:true});el.setSelectionRange(k,k);caretAt();return true};el.onfocus=()=>{active=el;caretAt()};el.oninput=()=>{cb?.(el.value);update()};el.onselect=caretAt;el.onkeyup=caretAt;el.paint=update;el.caretAt=caretAt;
  el.onpaste=e=>{let s=e.clipboardData.getData('text');if(s.includes('\\')){e.preventDefault();place(el,fromLatex(s))}};
  update();return el
 }
@@ -3889,7 +4091,7 @@ function appMenu(t){if(t===9)return watchMenu();if(t===8)return P.pyFrom?lessonM
  let polytools=group('多项式求根...|多项式实根|多项式复根|多项式余数|多项式商|最大公因式|多项式系数|多项式次数',[polynomialDialog,'polyRoots','cPolyRoots','polyRemainder','polyQuotient','polyGcd','coeff','degree']);
  let alg=group('求解|因式分解|展开|零点|配方|数值求解|解方程组|多项式工具|分数工具|转换表达式|三角|复数|提取',['solve','factor','expand','zeros','completeSquare','nSolve',group('解方程组...|解线性方程组...',[systemDialog,systemDialog]),polytools,fr,group('转换为 ln|转换为 logbase|转换为 exp|转换为 sin|转换为 cos',[put('▸ln'),put('▸logbase(|)'),put('▸exp'),put('▸sin'),put('▸cos')]),group('展开|合并',['tExpand','tCollect']),group('求解|因式分解|零点',['cSolve','cFactor','cZeros']),group('左侧|右侧',['getLeft','getRight'])]);
  let ncalc=group('一点处的数值导数|带步长的中心差商|数值积分|函数的数值最小值|函数的数值最大值',[put('nDeriv(|,,)'),put('centralDiff(|,,,)'),put('nIntegral(|,,,)'),'nfMin','nfMax']);
- let calculus=group('导数|一点处的导数...|积分|极限|求和|乘积|函数最小值|函数最大值|切线|法线|弧长|级数|微分方程求解器|隐式求导|数值计算',[put('diff(|,)'),derivativeDialog,put('integral(|,,,)'),put('limit(|,,)'),put('sum(|,,,)'),put('product(|,,,)'),'fMin','fMax','tangentLine','normalLine','arcLen',group('泰勒多项式|广义级数|主导项',['taylor','series','dominantTerm']),put('deSolve(|,x,y)'),put('impDif(|,,)'),ncalc]);
+ let calculus=group('导数|一点处的导数...|积分|极限|求和|乘积|函数最小值|函数最大值|切线|法线|弧长|级数|微分方程求解器|隐式求导|数值计算',[put('diff(|,)'),derivativeDialog,put('integral(|,,,)'),put('limit(|,,,)'),put('sum(|,,,)'),put('product(|,,,)'),'fMin','fMax','tangentLine','normalLine','arcLen',group('泰勒多项式|广义级数|主导项',['taylor','series','dominantTerm']),put('deSolve(|,x,y)'),put('impDif(|,,)'),ncalc]);
  if(!book.cas){alg=group('数值求解|解线性方程组...|多项式求根...|多项式工具',['nSolve',systemDialog,polynomialDialog,polytools]);calculus=[...ncalc,['求和',put('sum(|,,,)')],['乘积',put('product(|,,,)')]]}
  let probMenu=[['阶乘 (!)',put('!')],['排列',call('nPr')],['组合',call('nCr')],['随机',group('数值|整数|二项式|正态|样本|种子',['rand','randInt','randBin','randNorm','randSamp',put('RandSeed ')])],['分布',distList()]];
  let finance=group('金融求解器...|TVM 函数|摊销|现金流|利率转换|日期之间的天数',[financeDialog,group('期数|年利率|现值|付款金额|终值',['tvmN','tvmI','tvmPV','tvmPmt','tvmFV']),group('摊销表|余额|已付利息|已付本金',['amortTbl','bal','sumInt','sumPrn']),group('净现值|内部收益率|修正内部收益率',['npv','irr','mirr']),group('名义利率|实际利率',['nom','eff']),'dbd']);
@@ -3959,7 +4161,7 @@ function statFields(i,n){
  if(!sheet&&P.type===4){x0=P.X??0;available=range(S.cols.length).filter(k=>k!==x0&&num(k))}
  for(let j=0;j<n;j++)f.push({k:'x'+j,label:i===0?'X'+(j+1)+' 数组':j?'Y 数组':'X 数组',def:sheet?(j===0?colId(cur).toLowerCase()+'[]':''):P.type===4?colSpec(j?(P.Y>=0?P.Y:available[0]??(x0===1?0:1)):x0):'',opts:{list:names}});
  if(i>=2&&i<=13)f.push({k:'eq',label:'将方程保存至',def:'f'+((k=>k<0?Math.min(S.funcs.length,19):k)(S.funcs.findIndex(v=>!v))+1),opts:['无',...range(20).map(k=>'f'+(k+1))]});
- f.push({k:'freq',label:'频数列表',def:'1',opts:{list:names}},{k:'cat',label:'类别列表',def:'',opts:{list:names}},{k:'inc',label:'包括类别',def:'',opts:{list:names}});
+ if(i!==0||n===1)f.push({k:'freq',label:'频数列表',def:'1',opts:{list:names}},{k:'cat',label:'类别列表',def:'',opts:{list:names}},{k:'inc',label:'包括类别',def:'',opts:{list:names}});
  if(sheet)f.push({k:'out',label:'第一结果列',def:resultField()[1]});
  return f}
 /* 旧版本存下的参数是数组：[X…, 频数, 方程] */
@@ -4350,7 +4552,7 @@ const tplDefs=[
  ['分段函数（2 段）','\\begin{cases}□,□\\\\□,□\\end{cases}','piecewise(|,,,)'],['分段函数','\\begin{cases}□,□\\\\□,□\\\\□,□\\end{cases}',()=>templateCount('段数',n=>insert('piecewise(|'+','.repeat(n*2-1)+')'))],
  ['方程组（2 个方程）','\\begin{cases}□\\\\□\\end{cases}','{|,}'],['方程组','\\begin{cases}□\\\\□\\\\□\\end{cases}',()=>templateCount('方程数',n=>insert('{|'+','.repeat(n-1)+'}'))],['绝对值','\\left|□\\right|','abs(|)'],
  ['度分秒','□^\\circ □^\\prime □^{\\prime\\prime}','dms(|,,)'],['2 × 2 矩阵','\\begin{bmatrix}□&□\\\\□&□\\end{bmatrix}',()=>insertMatrix(2,2)],['行向量','\\begin{bmatrix}□&□\\end{bmatrix}',()=>insertMatrix(1,2)],['列向量','\\begin{bmatrix}□\\\\□\\end{bmatrix}',()=>insertMatrix(2,1)],['矩阵','\\begin{bmatrix}□□□\\\\□□□\\\\□□□\\end{bmatrix}',matrixDialog],
- ['求和','\\sum_{□=□}^{□}□','sum(|,,,)'],['乘积','\\prod_{□=□}^{□}□','product(|,,,)'],['一阶导数','\\frac{d}{d□}□','diff(|,)'],['二阶导数','\\frac{d^2}{d□^2}□','diff(|,,2)'],['n 阶导数','\\frac{d^n}{d□^n}□','diff(|,,)'],['定积分','\\int_{□}^{□}□d□','integral(|,,,)'],['不定积分','\\int □d□','integral(|,)'],['极限','\\lim_{□\\to □}□','limit(|,,)'],['下标','□_{□}','|_']
+ ['求和','\\sum_{□=□}^{□}□','sum(|,,,)'],['乘积','\\prod_{□=□}^{□}□','product(|,,,)'],['一阶导数','\\frac{d}{d□}□','diff(|,)'],['二阶导数','\\frac{d^2}{d□^2}□','diff(|,,2)'],['n 阶导数','\\frac{d^n}{d□^n}□','diff(|,,)'],['定积分','\\int_{□}^{□}□d□','integral(|,,,)'],['不定积分','\\int □d□','integral(|,)'],['极限','\\lim_{□\\to □}□','limit(|,,,)'],['下标','□_{□}','|_']
 ];
 function templateCount(s,f){question(s,[[s,'3']],([v])=>f(+v),'',([v])=>check(Number.isInteger(+v)&&+v>1&&+v<=12))}
 function tplLabel(i){let t=tplDefs[i][1].replaceAll('□','\\square ');try{return katexHTML(t)}catch{return esc(tplDefs[i][0])}}
@@ -4497,7 +4699,7 @@ function operate(k,physical=false){
  if(k==='flag'){palette('',['à','á','â','ä','ç','è','é','ê','ë','í','ñ','ó','ö','ú','ü','ß','ø','å'],6);return true}
  let el=infoActive()?active:null;
  if(P.type===0&&histSel&&histKey(k))return true;
- if(k==='esc'){if(el&&el.value&&P.type===0)erase(el,true);else if(book.sp>=0)go(book.pos);else if(el)el.blur();return true}
+ if(k==='esc'){if(P.type===0&&el&&el.value&&book.sp<0){if(el.selectionStart!==el.selectionEnd)mathGoto(el,el.selectionEnd);return true}else if(P.type===0&&el&&el.value&&book.sp>=0)erase(el,true);else if(book.sp>=0)go(book.pos);else if(el)el.blur();return true}
  if(k==='return'&&P.type===0){if(el&&el.value.includes('[[')){insert('],[');return true}if(el)insert(':');return true}
  if(k==='enter'||k==='center'||k==='return'){if(P.type===0)run();else if(el?.tagName==='TEXTAREA')insert('\n');return true}
  if(k==='up'||k==='down'){let d=k==='up'?-1:1;if(el?.vmove?.(d))return true;if(P.type===0){if(el&&el.id!=='expr')$('#expr')?.focus({preventScroll:true});histKey(k);return true}if(el?.tagName==='TEXTAREA'){lineStep(el,d);return true}}
@@ -4518,7 +4720,11 @@ function keyboard(e){
  if(dialog||!['Z','Y','G','M','T','I','N','O','R','S','L','0','8','2','7','9','3','1','H','F','W','/','=','enter','del','left','right','up','down',"'"].includes(code))return;
  e.preventDefault();if(code==="'")return insert('°');return protect(()=>shortcut(e.shiftKey&&code==='Z'?'Y':code))}
  if(key==='Enter'&&e.target?.tagName==='BUTTON'&&e.target.closest('#actions'))return;
- if(e.shiftKey&&['ArrowLeft','ArrowRight'].includes(key))return;
+ if(e.shiftKey&&['ArrowLeft','ArrowRight'].includes(key)){
+ let f=document.activeElement;
+ if(f?.caretAt&&!menus.length&&!dialog&&mathExtend(f,key==='ArrowLeft'?-1:1))e.preventDefault();
+ return
+}
  if(k==='del'&&document.activeElement?.tagName==='INPUT'&&!document.activeElement.caretAt&&!menus.length&&!ctrl&&!overlay&&!tool)return;
  if(key==='Delete'&&!menus.length)return;
  if(hit(k,true))e.preventDefault()

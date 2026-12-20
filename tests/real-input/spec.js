@@ -619,6 +619,22 @@ tests['CF'] = async t => {
   await t.p.shot(SHOT('CF'));
   return r.done(true, `ans/300 一行；模板光标 10→11（高 ${Math.round(h1)}→${Math.round(h2)}）；↑ ${s1} → ${s2} → enter 贴入 262/5`);
 };
+tests['IX'] = async t => {
+  const r = rec('定积分-指数后面一站', '计算：templates → 定积分 → tab tab → 4 eˣ (-) ctrl ÷ T ↓ 3 → → →', '用户反馈（12-20 截图）：出了指数先停在被积式基线（指数后、d 前），再 → 才到 d 后面的格子；每一站光标处即落字处');
+  await newPage(t, 'A'); await palette(t, 'templates', 21);
+  await t.press('tab tab 4 eˣ (-) ctrl ÷ T down 3 right'); await sleep(120);
+  const f1 = await t.field(), v = f1.value, close = v.indexOf(')),') + 1;
+  r.check('被积式里打好 4e^(−t/3)，光标在指数里分数后面', v === 'integral(4e^(-(t)/(3)),,,)' && depth(v, f1.a) === 1 && f1.a === close, JSON.stringify([v, f1.a]));
+  await t.press('right'); await sleep(120); const f2 = await t.field();
+  r.check('再 → 退出指数、仍在被积式（指数后、d 前）', depth(v, f2.a) === 0 && f2.a === close + 1, '@' + f2.a);
+  let pr = await t.probe(); r.check('这一站按 + 落在光标处', pr.ok, pr.why);
+  await t.press('right'); await sleep(120); const f3 = await t.field();
+  r.check('再 → 才进 d 后面的格子', f3.a === close + 2, '@' + f3.a);
+  r.check('两站光标画在不同地方（指数后的在 d 左边）', f2.caret && f3.caret && f2.caret.l < f3.caret.l - 10, JSON.stringify([f2.caret?.l, f3.caret?.l]));
+  pr = await t.probe(); r.check('d 后面的格子按 + 落在光标处', pr.ok, pr.why);
+  await t.p.shot(SHOT('IX'));
+  return r.done(true, `@${f1.a} → @${f2.a}（x ${Math.round(f2.caret?.l)}）→ @${f3.a}（x ${Math.round(f3.caret?.l)}）`);
+};
 tests['SY'] = async t => {
   const r = rec('π▸ 符号小面板', '便签本计算：5 1 5 6 ← π▸ → → enter；menu → Probability → Distributions → Normal Cdf：π▸ ↓ esc；点 Lower Bound 的 ▸', '同官方实测（H1–H9，用户截图）：光标下方弹出 2 行 5 列 π i ∞ e θ / ° r g ′，不占满屏幕；方向键移动，enter 插到光标处，esc 只关面板；空变量列表是空白框');
   await newPage(t, 'A');
@@ -711,7 +727,7 @@ tests['T6'] = async t => { const r = rec('六', '键入 7 个函数 → enter �
 /* 三、标签排版：每批几条，标签的显示必须和输入行的显示一致，并且不出画布、不互相重叠 */
 tests['T3'] = async t => {
   const items = [['X x²', 'x^{2}'], ['X ^ 3', 'x^{3}'], ['X ^ 4', 'x^{4}'], ['X ^ 1 0', 'x^{10}'], ['X ^ 2 3', 'x^{23}'], ['X ^ (-) 2', 'x^{-2}'], ['X ^ 1 ÷ 2', 'x^{(1)/(2)}'], ['X ^ 2 X + 1', 'x^{2x+1}'],
-    ['X ^ X x²', 'x^{x^{2}}'], ['eˣ X x²', 'e^{x^{2}}'], ['@trig:0 X right x²', 'sin(x)^{2}'], ['@tpl:2 X + 1', '√(x+1)'], ['( X x² + 1 ) ÷ ( X + 1 )', '(x^{2}+1)/(x+1)'], ['@tpl:5 X right 2', 'log_{2}(x)'], ['@tpl:10 X − 3', '|x-3|']];
+    ['X ^ X x²', 'x^{x^{2}}'], ['eˣ X x²', 'e^{x^{2}}'], ['@trig:0 X right x²', 'sin(x)^{2}'], ['@tpl:2 X + 1', '√(x+1)'], ['( X x² + 1 ) ÷ ( X + 1 )', '(x^{2}+1)/(x+1)'], ['@tpl:5 2 right X', 'log_{2}(x)'], ['@tpl:10 X − 3', '|x-3|']];
   for (let b = 0; b < items.length; b += 3) {
     const batch = items.slice(b, b + 3), r = rec('三-' + (b / 3 + 1), batch.map(i => i[0]).join('；'), batch.map(i => i[1]).join('；')); await newPage(t, 'B');
     const typedVis = [];
@@ -749,9 +765,9 @@ tests['K'] = async t => {
   await t.p.type('x^2'); let f = await t.field(); r.check('打 x^2 后在指数里', f.value === 'x^(2)' && depth(f.value, f.a) === 1, `${f.value} @${f.a}`); let pr = await t.probe(); r.check('光标处即落字处', pr.ok, pr.why);
   await t.p.key('ArrowDown'); f = await t.field(); r.check('↓ 退出指数', depth(f.value, f.a) === 0, `@${f.a}`);
   await t.p.type('+1'); f = await t.field(); r.done(f.value === 'x^(2)+1' && norm(f.vis) === 'x^{2}+1', `${f.value} / ${f.vis}`);
-  r = rec('键盘-2', '键盘打 x^2 → → → 3，Backspace', 'x²·3；退格不越层'); await t.clear(); await t.p.type('x^2'); await t.p.key('ArrowRight'); await t.p.type('3'); f = await t.field();
-  r.check('→ 退出后 3 在主行', f.value === 'x^(2)3', f.value); await t.p.key('Backspace'); await t.p.key('Backspace'); f = await t.field(); r.check('第二次退格先进入指数', f.value === 'x^(2)' && depth(f.value, f.a) === 1, `${f.value} @${f.a}`);
-  await t.p.key('Backspace'); await t.p.type('5'); f = await t.field(); r.done(f.value === 'x^(5)', `${f.value} / ${f.vis}`);
+  r = rec('键盘-2', '键盘打 x^2 → → → 3，Backspace ×3，^5', 'x²·3；退格不越层（先选中上标再删）；x⁵'); await t.clear(); await t.p.type('x^2'); await t.p.key('ArrowRight'); await t.p.type('3'); f = await t.field();
+  r.check('→ 退出后 3 在主行', f.value === 'x^(2)3', f.value); await t.p.key('Backspace'); await t.p.key('Backspace'); f = await t.field(); r.check('第二次退格不越层：不删，选中整个上标（ChatGPT 版 RELEASE.md 称官方实测“幂只选上标，保留底数”，待复核）', f.value === 'x^(2)' && f.a === 1 && f.b === 5, `${f.value} @${f.a}-${f.b}`);
+  await t.p.key('Backspace'); f = await t.field(); r.check('第三次退格删掉上标、保留底数', f.value === 'x', f.value); await t.p.type('^5'); f = await t.field(); r.done(f.value === 'x^(5)', `${f.value} / ${f.vis}`);
   r = rec('键盘-3', '键盘打 x^2 → enter，再点标签改', '标签 x²，点开可改'); await t.p.key('Enter'); await sleep(100); await t.clear?.();
   const L = await labels(t.p); r.check('标签', norm(L.labels[0]?.vis) === 'f1(x)=x^{5}', L.labels[0]?.vis); await clickLabel(t, 0); f = await t.field(); r.check('点标签打开', f.value === 'x^(5)', f.value);
   await t.p.key('ArrowLeft'); await t.p.key('Backspace'); await t.p.type('2'); await t.p.key('Enter'); const L2 = await labels(t.p); r.done(norm(L2.labels[0]?.vis) === 'f1(x)=x^{2}', L2.labels[0]?.vis);
