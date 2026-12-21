@@ -635,6 +635,62 @@ tests['IX'] = async t => {
   await t.p.shot(SHOT('IX'));
   return r.done(true, `@${f1.a} → @${f2.a}（x ${Math.round(f2.caret?.l)}）→ @${f3.a}（x ${Math.round(f3.caret?.l)}）`);
 };
+/* 图像页拖动（官方 Scratchpad 实测 S35–S40）：抛物线抓臂伸缩、抓顶点平移成顶点式；直线抓中段平移、抓末端绕 y 截距转；式子标签可拖；拖空白处平移 */
+tests['GD'] = async t => {
+  const r = rec('图像-拖动函数与标签', '图像页：X x² enter → 拖臂 (2,4)→(2,2) → 拖顶点 (0,0)→(1,1) → 拖标签 → 拖空白处；X enter → 拖直线中段 ↑2 → 拖直线末端', '同官方：0.5·x²；0.5·(x−1)²+1；标签跟手；窗口平移；x+2；斜率变、截距 2 不变');
+  await newPage(t, 'B'); await t.press('X x² enter'); await sleep(250);
+  const lab = async f => (await labels(t.p)).labels.find(o => o.f === f && !o.hidden);
+  let w = await win(t.p), a = toScreen(w, 2, 4), b = toScreen(w, 2, 2);
+  await t.p.drag(a[0], a[1], b[0], b[1], 10); await sleep(200); let L1 = await lab(0);
+  r.check('抓臂往下拖：只改开口，0.5·x²', norm(L1?.vis) === 'f1(x)=0.5\\cdot{x}^{2}' || norm(L1?.vis) === norm('f1(x)=0.5⋅x^{2}'), L1?.vis);
+  w = await win(t.p); a = toScreen(w, 0, 0); b = toScreen(w, 1, 1);
+  await t.p.drag(a[0], a[1], b[0], b[1], 10); await sleep(200); L1 = await lab(0);
+  r.check('抓顶点拖：平移成顶点式 0.5·(x−1)²+1', /0\.5.*\(x[-−]1\).*\^\{2\}\+1$/.test(norm(L1?.vis)), L1?.vis);
+  const l0 = await lab(0); await t.p.drag(l0.l + 20, (l0.t + l0.b) / 2, l0.l - 160, (l0.t + l0.b) / 2 + 110, 10); await sleep(200); const l1 = await lab(0);
+  r.check('拖式子标签：标签跟手移动，式子不变', l1 && Math.abs(l1.l - (l0.l - 180)) < 12 && Math.abs(l1.t - (l0.t + 110)) < 12 && l1.vis === l0.vis, JSON.stringify([l0 && [l0.l, l0.t], l1 && [l1.l, l1.t]]));
+  w = await win(t.p); { const px = w.l + (w.r - w.l) * .1, py = w.t - (w.t - w.b) * .15; a = toScreen(w, px, py); b = toScreen(w, px + 2, py); } await t.p.drag(a[0], a[1], b[0], b[1], 10); await sleep(200); const w2 = await win(t.p);
+  r.check('拖空白处：整个坐标系平移', Math.abs((w2.l - w.l) + 2) < .3 && Math.abs(w2.r - w.r + 2) < .3, JSON.stringify([w.l, w2.l]));
+  await t.press('X enter'); await sleep(250); w = await win(t.p);
+  const lo0 = Math.max(w.l, w.b), hi0 = Math.min(w.r, w.t), xm = lo0 + (hi0 - lo0) * .4; a = toScreen(w, xm, xm); b = toScreen(w, xm, xm + 2);
+  await t.p.drag(a[0], a[1], b[0], b[1], 10); await sleep(200); let L2 = await lab(1);
+  r.check('抓直线中段往上拖 2：x+2', norm(L2?.vis) === 'f2(x)=x+2', L2?.vis);
+  w = await win(t.p); const hi = Math.min(w.r, w.t - 2), lo = Math.max(w.l, w.b - 2), xe = hi - (hi - lo) * .08; a = toScreen(w, xe, xe + 2); b = toScreen(w, xe, xe);
+  await t.p.drag(a[0], a[1], b[0], b[1], 10); await sleep(200); L2 = await lab(1);
+  const m = norm(L2?.vis).match(/^f2\(x\)=([\d.]+)(?:\\cdot|⋅)x\+2$/);
+  r.check('抓直线末端往下拖：绕 y 截距转动，斜率 0<k<1、截距仍是 2', m && +m[1] > 0 && +m[1] < 1, L2?.vis);
+  await t.p.shot(SHOT('GD'));
+  return r.done(true, `${norm(L1?.vis)}；${norm(L2?.vis)}`);
+};
+/* 定义域端点（用户 12-21 截图）：f1=4.3·sin(√(3x+5)) 从 (−5/3,0) 起笔；f2=d/dx(f1) 冲到窗口顶边 */
+tests['EP'] = async t => {
+  if (t.p.touch) return rec('定义域端点', '键盘输入', '').skip('手机尺寸不测实体键盘输入');
+  const r = rec('图像-定义域端点', '图像页键盘输入 4.3*sin(sqrt(3x+5)) enter，diff(f1(x),x) enter', 'f1 贴着 x 轴从 x=−5/3 起笔，f2 一直画到窗口顶边，不在半空断开');
+  await newPage(t, 'B'); await t.p.type('4.3*sin(sqrt(3x+5))'); await t.p.key('Enter'); await sleep(200); await t.p.type('diff(f1(x),x)'); await t.p.key('Enter'); await sleep(350);
+  const px = await t.p.read(`(()=>{const c=document.querySelector('#plane'),g=c.getContext('2d'),k=c.width/G.W,ex=G.X(-5/3),y0=G.Y(0);
+    const pix=(x,y)=>g.getImageData(Math.round(x*k),Math.round(y*k),1,1).data,blue=d=>d[2]>140&&d[0]<120,red=d=>d[0]>150&&d[1]<110&&d[2]<130;
+    let nearAxis=false;for(let dx=-1;dx<=3;dx++)for(let dy=-4;dy<=1;dy++)if(blue(pix(ex+dx,y0+dy)))nearAxis=true;
+    let topRed=false;for(let dx=0;dx<=25;dx++)for(let y=0;y<=4;y++)if(red(pix(ex+dx,y)))topRed=true;
+    let gap=false;for(let dy=-14;dy<=-6;dy++){let any=false;for(let dx=0;dx<=8;dx++)if(blue(pix(ex+dx,y0+dy)))any=true;if(!any)gap=true}
+    return {nearAxis,topRed,gap}})()`);
+  r.check('f1 在 x=−5/3 处贴着 x 轴起笔', px.nearAxis, JSON.stringify(px));
+  r.check('f1 从起点往上连续（起点附近没有空隙）', !px.gap, JSON.stringify(px));
+  r.check('f2 在端点右侧一直画到窗口顶边', px.topRed, JSON.stringify(px));
+  await t.p.shot(SHOT('EP'));
+  return r.done(true, JSON.stringify(px));
+};
+/* 电脑键盘打带函数名的括号（检查 Antigravity 版时发现：sqrt( 的右括号连带闭合外层，第二个 ")" 变成多余的） */
+tests['KP'] = async t => {
+  if (t.p.touch) return rec('键盘括号', '键盘输入', '').skip('手机尺寸不测实体键盘');
+  const r = rec('键盘-函数括号', '计算器键盘打 sqrt(3x+5)+1；4.3*sin(sqrt(3*2+5)) enter；(x^2)+1', '括号一一配对，不多出右括号，回车能算');
+  await newPage(t, 'A'); await t.p.type('sqrt(3x+5)+1'); let f = await t.field();
+  r.check('sqrt(3x+5)+1 原样，不多右括号', f.value === 'sqrt(3x+5)+1' && f.a === 12, `${f.value} @${f.a}`);
+  await t.p.key('Escape'); await t.clear(); await t.p.type('4.3*sin(sqrt(3*2+5))'); f = await t.field();
+  r.check('4.3*sin(sqrt(3*2+5)) 原样', f.value === '4.3*sin(sqrt(3*2+5))', f.value);
+  const n0 = await t.p.read(`document.querySelectorAll('#history .hist').length`); await t.p.key('Enter'); await sleep(200);
+  const n1 = await t.p.read(`document.querySelectorAll('#history .hist').length`); r.check('回车后进入历史（式子有效）', n1 === n0 + 1, `${n0}→${n1}`);
+  await t.p.type('(x^2)+1'); f = await t.field(); r.check('(x^2)+1：指数里打的 ) 闭合外层括号', f.value === '(x^(2))+1', f.value);
+  return r.done(true, f.value);
+};
 tests['SY'] = async t => {
   const r = rec('π▸ 符号小面板', '便签本计算：5 1 5 6 ← π▸ → → enter；menu → Probability → Distributions → Normal Cdf：π▸ ↓ esc；点 Lower Bound 的 ▸', '同官方实测（H1–H9，用户截图）：光标下方弹出 2 行 5 列 π i ∞ e θ / ° r g ′，不占满屏幕；方向键移动，enter 插到光标处，esc 只关面板；空变量列表是空白框');
   await newPage(t, 'A');

@@ -45,7 +45,7 @@ body:not(.whole) #workspace.focused,body:not(.whole) #device.focused{outline:2px
 .mathshell input,#expr,.entryLine .mathshell input{display:block;position:absolute;inset:0;box-sizing:border-box;width:100%;height:100%;margin:0;background:transparent!important;color:transparent;outline:none!important;border:none;box-shadow:none!important;caret-color:transparent;font-size:inherit;padding:4px 8px;cursor:text;z-index:2}
 .mathshell input::selection{background:transparent;color:transparent}.mathshell.raw input,#expr:focus .raw{color:#131619;caret-color:#000}.mathshell.raw input::selection{background:#0878c9;color:#fff}.mathshell.raw .written{visibility:hidden}.mathshell.raw i{display:none}
 .mathshell.past:hover,.mathshell.past:focus-within{background:#f2f9ff}.mathshell .caret{pointer-events:none;display:none;width:1.7px;position:absolute;background:#172432;animation:blink 1.08s steps(1) infinite}.mathshell:not(.raw):focus-within .caret{display:block}.mathshell .selected{background:#b4d9ff}.mathshell.raw #expr{color:#131619;caret-color:black}
-.entryLine .mathshell{border:1px solid #919a9f;font-size:clamp(19px,2.6cqw,29px)}.entryLine .mathshell:focus-within{border-color:#308ac7}math{font-family:"STIX Two Math","Cambria Math","Latin Modern Math",math}.katex{display:inline-block}.answer{white-space:nowrap}
+.entryLine .mathshell{border:1px solid #919a9f;font-size:clamp(19px,2.6cqw,29px)}.entryLine .mathshell:focus-within{border-color:#308ac7}math{font-family:"STIX Two Math","Cambria Math","Latin Modern Math",math}.katex{display:inline-block}.answer{white-space:nowrap}.axisEdit{position:absolute;z-index:6;width:4.5em;padding:1px 4px;border:1.5px solid #0a68c9;background:#fff;color:#111;font:clamp(13px,2cqw,19px) Arial,sans-serif;box-shadow:0 1px 4px #0003;border-radius:2px}
 @keyframes blink{0%,56%{opacity:1}57%,100%{opacity:.01}}
 
 
@@ -218,8 +218,17 @@ function exact(x){if(arr(x))return arrStr(x,exact);let f=frac(x);if(f!==fmt(x)||
 for(let [z,v] of [[pi,'π'],[Math.sqrt(2),'√(2)'],[Math.sqrt(3),'√(3)'],[Math.sqrt(5),'√(5)'],[Math.sqrt(6),'√(6)'],[Math.sqrt(7),'√(7)'],[Math.E,'e'],[pi*pi,'π^2']]){let t=frac(x/z);if(/^-?\d{1,3}(\/\d{1,3})?$/.test(t)){let [a,b]=t.split('/');return (a==1?'':a==-1?'-':a+'*')+v+(b?'/'+b:'')}}return surd(x)??surd2(x)??f}
 function surd2(x){if(!isFinite(x)||Math.abs(x)>1e4||Math.abs(x)<1e-6)return null;const R=[2,3,5,6,7,10,11,13,14,15],g=(a,b)=>b?g(b,a%b):Math.abs(a),t=(a,k)=>(a===1?'':a===-1?'-':a+'*')+'√('+k+')';
  for(let c=1;c<=12;c++)for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){let m=R[i],n=R[j],rm=Math.sqrt(m),rn=Math.sqrt(n);for(let a=-12;a<=12;a++){if(!a)continue;let b=(x*c-a*rm)/rn,B=Math.round(b);if(B&&Math.abs(B)<=12&&Math.abs(b-B)<1e-9&&Math.abs((a*rm+B*rn)/c-x)<1e-11*Math.max(1,Math.abs(x))&&g(g(a,B),c)===1){let num=a>0&&B>0||a<0&&B>0?t(B,n)+(a>0?'+':'')+t(a,m):t(a,m)+(B>0?'+':'')+t(B,n);return c===1?num:'('+num+')/'+c}}}return null}
+function implicitVarCall(z,t,nextIdx){
+ if(S?.defs&&has(S.defs,z))return false;
+ if(/^f[1-9]\d?$/.test(z)&&S?.funcs?.[+z.slice(1)-1])return false;
+ if(['pi','e','ans','theta','inf'].includes(z))return true;
+ if(S?.vars&&has(S.vars,z)&&typeof S.vars[z]==='number')return true;
+ if(z.length===1&&z!=='d')return true;
+ if(z==='d'){let dep=0;for(let k=nextIdx;k<t.length;k++){if(t[k]==='('||t[k]==='[')dep++;else if(t[k]===')'||t[k]===']'){if(--dep===0)break}else if(t[k]===','&&dep===1)return false}return true}
+ return false
+}
 function parse(src){
- if(/\blimit\(/i.test(src))src=normalizeLimitDirection(src);
+ if(/\b(?:limit|log|root|diff|d|derivative)\(/i.test(src))src=normalizeTemplateDefaults(normalizeLimitDirection(src));
  if(/[a-z_]\w*\.[a-z]/i.test(src))src=statTokens(src);
  src=markVecSrc(src);
  let str=src.toLowerCase().replace(/\binfinity\b/g,'inf').replaceAll('χ²','chi2').replaceAll('θ','theta').replaceAll('ℯ','e').replaceAll('ᴇ','e').replaceAll('⁻','-').replaceAll('⁄','/').replaceAll('³','^3').replaceAll('π',' pi ').replaceAll('²','^2').replaceAll('√','sqrt').replaceAll('∫','integral').replaceAll('∞','inf').replaceAll('−','-').replace(/[×·]/g,'*').replaceAll('÷','/').replaceAll('{','[').replaceAll('}',']').replace(/\]\s*\[/g,'],[').replace(/\s+/g,' ').trim();
@@ -233,7 +242,7 @@ function parse(src){
  else if(z==='[')v=['list',...list(']')];
  else if(z==='-'||z==='+'){v=read(4);if(z==='-')v=['neg',v]}
  else if(/^[\d.]/.test(z))v=finite(+z);
- else if(/^[a-z_]/.test(z)){v=z;if(t[i]==='('&&(!['x','y','z','pi','e','ans'].includes(z)||S.defs&&has(S.defs,z))){i++;v=[z,...list(')')]}}
+ else if(/^[a-z_]/.test(z)){v=z;if(t[i]==='('&&!implicitVarCall(z,t,i)){i++;v=[z,...list(')')]}}
  else err();
  while(i<t.length){let o=t[i],implicit=/^[a-z_\d.(]/.test(o),k=implicit?3:({':=':1,'=':1,'≠':1,'>':1,'<':1,'≤':1,'≥':1,'+':2,'-':2,'*':3,'/':3,'^':5,'!':6,'%':6})[o];
  if(!k||k<=p)break;if(!implicit)i++;else o='*';
@@ -2470,7 +2479,7 @@ for(const row of [
 'Function|函数;Relation|关系;Equation Templates|方程模板;Parametric|参数;Polar|极坐标;Scatter Plot|散点图;Sequence|序列;Diff Eq|微分方程;Line|直线;Parabola|抛物线;Circle|圆;Ellipse|椭圆;Hyperbola|双曲线;Conic|圆锥曲线;Window Settings|窗口设置;XMin|x 最小值;XMax|x 最大值;XScale|x 比例尺;YMin|y 最小值;YMax|y 最大值;YScale|y 比例尺;Zoom - Box|缩放 - 方框;Zoom - In|缩放 - 放大;Zoom - Out|缩放 - 缩小;Zoom - Standard|缩放 - 标准;Zoom - Quadrant 1|缩放 - 象限 1;Zoom - User|缩放 - 用户;Zoom - Trig|缩放 - 三角函数;Zoom - Data|缩放 - 数据;Zoom - Fit|缩放 - 适合;Zoom - Square|缩放 - 正方形;Zoom - Decimal|缩放 - 小数',
 'Graph Trace|图像跟踪;Trace All|全部跟踪;Trace Step|跟踪步长;Geometry Trace|几何跟踪;Erase Geometry Trace|清除几何跟踪;Step Size|步长;Zero|零点;Minimum|最小值;Maximum|最大值;Intersection|交点;Inflection|拐点;Integral|积分;Bounded Area|有界面积;Analyze Conics|分析圆锥曲线;Center|中心;Vertices|顶点;Foci|焦点;Axes of Symmetry|对称轴;Directrix|准线;Asymptotes|渐近线;Radius|半径;Eccentricity|离心率;Latus Rectum|通径;Split-screen Table|分屏显示表格;Remove Table|移除表格;Table Settings|表格设置;Table Start|表格起点;Table Step|表格步长;Graphs & Geometry Settings|图形与几何设置;Graphing Angle|绘图角度;Show axes end values|显示坐标轴端值;Show plot labels|显示绘图标签;Slider Settings|滑块设置;Variable|变量;Value|数值;Attributes|属性;Color|颜色;Line Style|线型;Thickness|粗细;Blue|蓝色;Red|红色;Green|绿色;Purple|紫色;Orange|橙色;Teal|青色;Solid|实线;Dotted|点线;Dashed|虚线',
 'Document|文档;Resize Row|调整行高;Insert Row|插入行;Delete Row|删除行;Store Var|存储变量;Unlink|取消链接;Link To:|链接到：;Line Color|线条颜色;Fill Color|填充颜色;Text Color|文本颜色;Symbols...|符号...;Math Templates...|数学模板...;Generate Sequence|生成序列;Data Capture|数据捕获;Clear Data|清除数据;Clear History|清除历史记录;Delete|删除;Select Variable|选择变量;Show Warning Info...|显示警告信息...;Math Actions|数学操作;Try to Factor|尝试因式分解;Recent|最近使用;Window / Zoom|窗口/缩放;Delete all|全部删除;Erase Geometry Trace|清除几何轨迹;Pin|固定;Hide|隐藏;Calculate|计算;Convert to geometric|转换为几何对象;Attach|附着;Detach|分离;Conditions...|条件...;Format text...|设置文本格式...;Insert Math Box|插入数学框;Insert Chem Box|插入化学框;Shapes|形状;Add X Variable with Summary List|添加带汇总数组的 X 变量;Add Y Variable with Summary List|添加带汇总数组的 Y 变量;Set Caption|设置标题;Insert Cell|插入单元格;Delete Cell|删除单元格;Fill|填充;Variables|变量;Resize|调整大小;Summary Plot|汇总图;Quick Graph|快速绘图;Observed List|观测值列表;Expected List|期望值列表;Deg of Freedom, df|自由度 df;Number of Groups|组数;Histogram Scale|直方图刻度;Bin Settings|组距设置;Equal Bin Width Settings|等组距设置;Variable Bin Width Settings|不等组距设置;Equal Bin Width|等组距;Variable Bin Width|不等组距;List of Bin Boundaries|组边界列表;Alignment|对齐;Frequency|频数;Percent|百分比;Density|密度;Width|宽度;Shade P Value|P 值涂色;Draw|绘图;Data & Statistics Settings|数据与统计设置;Diagnostics|诊断;Hide Normal PDF|隐藏正态 PDF;Show Normal PDF|显示正态 PDF;Plot Value|绘制数值;XMin|X 最小值;XMax|X 最大值;YMin|Y 最小值;YMax|Y 最大值;Graphs & Geometry Settings|图形与几何设置;Graphing Angle|图形角度;Geometry Angle|几何角度;Grid|网格;No Grid|无网格;Dot Grid|点网格;Lined Grid|线网格;Automatically hide plot labels|自动隐藏绘图标签;Show axes end values|显示坐标轴端值;Show tool tips for function manipulation|显示函数操作提示;Automatically find points of interest|自动查找关注点;Force geometric triangle angles to integers|几何三角形角度取整;Evaluate|计算;Approximate|近似;Evaluate & Replace|计算并替换;Deactivate|停用;Deactivate All|全部停用;Activate|激活;Activate All|全部激活;Templates|模板;Q&A|问答;Proof|证明;Default|默认;Hide Answer (Q&A)|隐藏答案（问答）;Math Box|数学框;Chem Box|化学框;Shape|形状;Comment|注释;Teacher|教师;Reviewer|审阅者;Slider|滑块;Format text|设置文本格式;Line color|线条颜色;Fill color|填充颜色;Text color|文本颜色;Math Box Options|数学框选项;Math Box Attributes|数学框属性;Show Warning Info|显示警告信息;Show Error|显示错误;Calculations|计算;Define Variables|定义变量;Delete Variable|删除变量;Library|库;Create Copy|创建副本;Rename|重命名;Change Library Access|更改库访问权限;Comment/Uncomment|注释/取消注释;Find|查找;Find and Replace|查找和替换;Go to Line|转到行;Go Back|返回;Close|关闭;Check Syntax & Store|检查语法并存储;Check Syntax|检查语法;Run|运行;Lock|锁定;Lock Variable|锁定变量;Unlock Variable|解锁变量;Get Lock Info|获取锁定信息;Transfers|转移;Hub|Hub;Draw|绘制;Shapes|形状;Check Syntax & Save|检查语法并保存;Go to Shell|转到 Shell;Indent|缩进;Dedent|取消缩进;Insert Multi-line String|插入多行字符串;Replace|替换;Insert Line Above|在上方插入行;Paste Line Below|在下方粘贴行;Go to Next Line|转到下一行;Built-ins|内置;Functions|函数;Ops|运算;Lists|列表;Type|类型;Math|数学;Const|常数;Trig|三角;More Modules|更多模块;Complex Math|复数数学;Time|时间;TI System|TI 系统;TI Image|TI 图像;Install as Python module|安装为 Python 模块;Rotate|旋转;Auto Rotation|自动旋转;Hide Box|隐藏框;Hide Legend|隐藏图例;Hide Box End Values|隐藏框端值;Orthographic Projection|正交投影;Perspective View|透视视图;3D Graph Entry/Edit|三维图形输入/编辑;Range/Zoom|范围/缩放;Range Settings|范围设置;Aspect Ratio|纵横比;Shrink Box|缩小框;Magnify Box|放大框;x-y-z Orientation|x-y-z 方向;x-y Orientation|x-y 方向;y-z Orientation|y-z 方向;x-z Orientation|x-z 方向;z Trace|z 跟踪;Trace Setup|跟踪设置;MathDraw|MathDraw;Hide Scale|隐藏比例;Show Analytic Window|显示分析窗口;Display Digits|显示位数;Angle|角度;Exponential Format|指数格式;Real or Complex|实数或复数;Auto or Approx|自动或近似;Vector Format|向量格式;Base|进制;Unit System|单位制;Get Mode|获取模式;Get Language Info|获取语言信息;Get Platform Info|获取平台信息;Radian|弧度;Degree|角度;Gradian|百分度;Normal|常规;Scientific|科学;Engineering|工程;Real|实数;Rectangular|直角;Polar|极坐标;Approximate|近似;Exact|精确;Cylindrical|柱面;Spherical|球面;Decimal|十进制;Hex|十六进制;Binary|二进制;Back|后退;Forward|前进;Custom Split|自定义拆分;Select App|选择应用程序;Swap Applications|交换应用程序;Delete Application|删除应用程序;Group|分组;Ungroup|取消分组;Send|发送;View copyright information|查看版权信息;Delete|删除;Change Language|更改语言;Handheld Setup|手持设备设置;Restore Factory Defaults|恢复出厂默认设置;Login|登录;Press-to-Test|考试模式;Refresh Libraries|刷新库;Path Plot|路径图;Path Setup|路径设置;Plot Type|绘图类型;Dot Plot|点图;Box Plot|箱线图;Histogram|直方图;Normal Probability Plot|正态概率图;XY Line Plot|XY 折线图;Dot Chart|点状图;Bar Chart|条形图;Pie Chart|饼图;Plot Properties|绘图属性;Connect Data Points|连接数据点;Histogram Properties|直方图属性;Bin Width|组距;Extend Box Plot Whiskers|延长箱线图须;Show All Labels|显示所有标签;X Variable|X 变量;X Summary List|X 摘要列表;Remove X Variable|删除 X 变量;Y Variable|Y 变量;Y Summary List|Y 摘要列表;Remove Y Variable|删除 Y 变量;Force Categorical X|强制 X 为分类;Force Categorical Y|强制 Y 为分类;Split Categories by Variable|按变量拆分类别;Remove Split Variable|删除拆分变量;Clear All|全部清除;Remove|删除;Hide Text|隐藏文本;Insert Text|插入文本;Insert Slider|插入滑块;Select All Points|选择所有点;Select Image|选择图像;Sort|排序;Analyze|分析;Add Movable Line|添加可移动直线;Lock Intercept at Zero|锁定截距为零;Plot Function|绘制函数;Shade Under Function|函数下方阴影;Regression|回归;Show Linear (mx+b)|显示线性 (mx+b);Show Linear (a+bx)|显示线性 (a+bx);Show Median-Median|显示中位-中位线;Show Quadratic|显示二次;Show Cubic|显示三次;Show Quartic|显示四次;Show Power|显示幂;Show Exponential|显示指数;Show Logarithmic|显示对数;Show Sinusoidal|显示正弦;Show Logistic (d=0)|显示逻辑 (d=0);Show Logistic (d≠0)|显示逻辑 (d≠0);Residuals|残差;Show Residual Squares|显示残差平方;Show Residual Plot|显示残差图;Plot Value|绘制值;Show Normal PDF|显示正态 PDF;Window/Zoom|窗口/缩放;Zoom - In|放大;Zoom - Out|缩小;Large Screen|切换大屏幕/整机;Screen Capture|屏幕捕获;Connectivity|连接;Help|帮助;Insert|插入;Undo|撤销;Redo|重做;Previous Page|上一页;Next Page|下一页;Full Screen|全屏;New Document|新建文档;Open from Computer|从计算机打开;Save to Computer|保存到计算机;Close Document|关闭文档;Problem|问题;Page|页面;Calculator|计算器;Graphs|图形;Lists & Spreadsheet|列表与电子表格;Data & Statistics|数据与统计;Notes|注释;Widget|小组件;Program Editor|程序编辑器;Name|名称;File|文件;Open Document|打开文档;Close|关闭;Save|保存;Save As...|另存为...;Edit|编辑;Cut|剪切;Copy|复制;Paste|粘贴;Select All|全选;Page Layout|页面布局;Select Layout|选择布局;Delete Page|删除页面;Problem & Page|问题与页面;Page Sorter|页面排序器;Insert Problem|插入问题;Insert Page|插入页面;Settings & Status|设置与状态;Document Settings|文档设置;Graph Settings|图形设置;Status|状态;Display Digits|显示位数;Angle|角度;Calculation Mode|计算模式;Radian|弧度;Degree|角度;Auto|自动;Approximate|近似;Yes|是;No|否;Graph|图形;OK|确定;Cancel|取消',
-'Normal Pdf|正态 Pdf;Normal Cdf|正态 Cdf;Inverse Normal|反向正态;Inverse t|反向 t;Inverse χ²|反向 χ²;Binomial Pdf|二项式 Pdf;Binomial Cdf|二项式 Cdf;Inverse Binomial|负二项;Inverse Binomial N|负二项 N;Inverse F|反向 F;Geometric Pdf|几何 Pdf;Geometric Cdf|几何 Cdf;Poisson Pdf|泊松 Pdf;Poisson Cdf|泊松 Cdf;Num Trials, n|试验次数 n;Prob Success, p|成功概率 p;X Value|X 值;Lower Bound|下界;Upper Bound|上界;Area|面积;df|自由度;Numerator df|分子自由度;Denominator df|分母自由度;parametric|参数;polar|极坐标;sequence|序列;relation|关系;scatter|散点图;ode|微分方程'
+'Normal Pdf|正态 Pdf;Normal Cdf|正态 Cdf;Inverse Normal|反向正态;Inverse t|反向 t;Inverse χ²|反向 χ²;Binomial Pdf|二项式 Pdf;Binomial Cdf|二项式 Cdf;Inverse Binomial|负二项;Inverse Binomial N|负二项 N;Inverse F|反向 F;Geometric Pdf|几何 Pdf;Geometric Cdf|几何 Cdf;Poisson Pdf|泊松 Pdf;Poisson Cdf|泊松 Cdf;Num Trials, n|试验次数 n;Prob Success, p|成功概率 p;X Value|X 值;Lower Bound|下界;Upper Bound|上界;Area|面积;df|自由度;Numerator df|分子自由度;Denominator df|分母自由度;parametric|参数;polar|极坐标;sequence|序列;relation|关系;scatter|散点图;ode|微分方程;Unpin|取消固定;Reset Position|重置位置'
 ]) for(let pair of row.split(';')){let [a,b]=pair.split('|');names[a]=b}
 function tr(s){if(typeof s!=='string'||LANG==='en')return s;if(has(names,s))return names[s];if(s.endsWith('...'))return tr(s.slice(0,-3))+'...';if(s.startsWith('Add '))return '添加'+tr(s.slice(4));return s.replace(/^Float /,'浮点 ')}
 const menuGlyphs={Calculator:['ϟ','½▸.5','x=','∫𝑑','⚄','x̅','⊞','$ €','⁰¹₁₀'],Graphs:['ϟ','▣','∿','⚲','∩','⊕','▦','◩','⚙'],View:['＋','◩','⬡','⊞','⊥','▦','∿','↦','◁'],'Graph Entry/Edit':['↧','⤴','⊕','∩','⁙','⋰','⊟','⊞'],'Window / Zoom':['☑','⊡','⊕','⊖','⦿','⊞','⊞','∿','⊠','⊕','□','⊡']};
@@ -2591,7 +2600,7 @@ function infoActive(){return active&&active.isConnected&&['INPUT','TEXTAREA'].in
 // slots of each template. Keep offsets into the unmodified expression so
 // history, paste, graphs, and saved drafts can all use the same model.
 function mathLayout(src){
- const stack=[],nodes=[],pairs=[],quotes=[],fields=(a,b,commas)=>[a,...commas.map(i=>i+1)].map((lo,j)=>({lo,hi:commas[j]??b}));
+ const stack=[],nodes=[],pairs=[],quotes=[],struct=new Set(),fields=(a,b,commas)=>[a,...commas.map(i=>i+1)].map((lo,j)=>({lo,hi:commas[j]??b}));
  for(let i=0;i<src.length;i++){
   let ch=src[i];
   if(ch==='"'){let start=i;while(++i<src.length&&src[i]!=='"')if(src[i]==='\\')i++;quotes.push([start,i]);continue}
@@ -2602,7 +2611,8 @@ function mathLayout(src){
    pairs.push({...g,end:i+1});
   }
  }
- const add=(type,start,end,f,order=f.map((_,j)=>j))=>nodes.push({type,start,end,f,order});
+ const mark=(...xs)=>{for(let k of xs)if(arr(k))k.forEach(z=>struct.add(z));else struct.add(k)};
+ const add=(type,start,end,f,order=f.map((_,j)=>j))=>{nodes.push({type,start,end,f,order});return nodes.at(-1)};
  const at=new Map(pairs.map(g=>[g.i,g]));
  for(let {i,ch,c,end} of pairs){
   let f=fields(i+1,end-1,c),m=ch==='('&&src.slice(0,i).match(/[a-zA-Z_]\w*$/),name=m?m[0].toLowerCase():'',start=i-name.length;
@@ -2610,28 +2620,30 @@ function mathLayout(src){
    let rows=f.map(x=>at.get(x.lo));
    if(rows.every((r,j)=>r&&r.ch==='['&&r.end===f[j].hi)){
     let cols=rows[0].c.length+1;
-    if(rows.every(r=>r.c.length===cols-1)){add('matrix',i,end,rows.flatMap(r=>fields(r.i+1,r.end-1,r.c)));nodes.at(-1).cols=cols}
+    if(rows.every(r=>r.c.length===cols-1)){add('matrix',i,end,rows.flatMap(r=>fields(r.i+1,r.end-1,r.c))).cols=cols;mark(i,end-1,c);rows.forEach(r=>mark(r.i,r.end-1,r.c))}
    }
   }
   if(ch!=='(')continue;
-  if(!name&&src[i-1]==='^'&&f.length===1)add('power',i-1,end,f);
+  if(!name&&src[i-1]==='^'&&f.length===1){add('power',i-1,end,f);mark(i-1,i,end-1)}
   if(!name&&/[\/÷]/.test(src[end])&&at.get(end+1)?.ch==='('){
-   const den=at.get(end+1);add('frac',i,den.end,[{lo:i+1,hi:end-1},{lo:end+2,hi:den.end-1}])
+   const den=at.get(end+1);add('frac',i,den.end,[{lo:i+1,hi:end-1},{lo:end+2,hi:den.end-1}]);mark(i,end-1,end,den.i,den.end-1)
   }
   if(!name)continue;
-  if(['integral','nintegral','int'].includes(name)&&[2,4].includes(f.length))add('integral',start,end,f,f.length===4?[2,3,0,1]:[0,1]);
-  else if(['sum','product'].includes(name)&&f.length===4)add('sum',start,end,f,[1,2,3,0]);
-  else if(name==='limit'&&[3,4].includes(f.length))add('limit',start,end,f,f.length===4?[1,2,3,0]:[1,2,0]);
-  else if(['diff','d','derivative'].includes(name)&&[2,3].includes(f.length))add('diff',start,end,f,f.length===3?[1,2,0]:[1,0]);
-  else if(['log','root'].includes(name)&&f.length===2)add(name,start,end,f,[1,0]);
-  else if((name==='sqrt'||name==='abs')&&f.length===1)add(name,start,end,f);
-  else if(name==='piecewise'||name==='dms')add(name,start,end,f);
+  let nd=null;
+  if(['integral','nintegral','int'].includes(name)&&[2,4].includes(f.length))nd=add('integral',start,end,f,f.length===4?[2,3,0,1]:[0,1]);
+  else if(['sum','product'].includes(name)&&f.length===4)nd=add('sum',start,end,f,[1,2,3,0]);
+  else if(name==='limit'&&[3,4].includes(f.length))nd=add('limit',start,end,f,f.length===4?[1,2,3,0]:[1,2,0]);
+  else if(['diff','d','derivative'].includes(name)&&[2,3].includes(f.length))nd=add('diff',start,end,f,f.length===3?[1,2,0]:[1,0]);
+  else if(['log','root'].includes(name)&&f.length===2)nd=add(name,start,end,f,[1,0]);
+  else if((name==='sqrt'||name==='abs')&&f.length===1)nd=add(name,start,end,f);
+  else if(name==='piecewise'||name==='dms')nd=add(name,start,end,f);
   else if(c.length)add('args',start,end,f);
+  if(nd)mark(i,end-1,c);
  }
  nodes.sort((a,b)=>a.start-b.start||b.end-a.end);
  const inside=(x,p)=>x.lo<=p&&p<=x.hi;
  const scope=p=>nodes.flatMap(n=>{let j=n.f.findIndex(x=>inside(x,p));return j<0?[]:[{n,j,x:n.f[j]}]}).reverse();
- return {src,nodes,scope,quoted:p=>quotes.some(([a,b])=>a<p&&p<=b)}
+ return {src,nodes,scope,struct,quoted:p=>quotes.some(([a,b])=>a<p&&p<=b)}
 }
 function layoutFor(el){
  let m=el._layout;
@@ -2740,22 +2752,35 @@ function mathVertical(el,dir){
 function mathErase(el){
  let p=el.selectionStart,m=layoutFor(el);
  if(m.quoted(p))return false;
- let ctx=m.scope(p)[0],n=m.nodes.find(k=>k.end===p&&k.type!=='args');
- if(!n&&ctx?.x.lo===p&&ctx.n.type!=='args')n=ctx.n;
+ let ctx=m.scope(p)[0],nEnd=m.nodes.find(k=>k.end===p&&k.type!=='args'),n=nEnd||((ctx?.x.lo===p&&ctx.n.type!=='args')?ctx.n:null);
  if(!n)return false;
+ if(nEnd){
+  if(['integral','frac','power'].includes(n.type)||!n.f.every(x=>x.lo===x.hi)){
+   el.focus({preventScroll:true});el.setSelectionRange(n.start,n.end);el.caretAt();return true
+  }
+  el.setSelectionRange(n.start,n.end);place(el,'');return true
+ }
  if(n.type==='integral'&&ctx?.n===n&&ctx.j>=2&&n.f.slice(2).every(f=>f.lo===f.hi)){
   let at=n.f[0].lo;el.setSelectionRange(n.f[1].hi,n.end-1);place(el,'');return mathGoto(el,at)
  }
- if(n.type==='power'&&ctx?.n===n&&n.f[0].lo===n.f[0].hi){el.setSelectionRange(n.start,n.end);place(el,'');return true}
- if(['integral','frac','power'].includes(n.type)){
-  el.focus({preventScroll:true});el.setSelectionRange(n.start,n.end);el.caretAt();return true
+ if(n.type==='power'){
+  if(n.f[0].lo===n.f[0].hi){el.setSelectionRange(n.start,n.end);place(el,'');return true}
+  return mathGoto(el,n.start)
+ }
+ if(n.type==='frac'){
+  let num=el.value.slice(n.f[0].lo,n.f[0].hi),den=el.value.slice(n.f[1].lo,n.f[1].hi);
+  if(ctx.j===1&&el._ghosts?.has(n.f[1].hi)){el._ghosts.delete(n.f[1].hi);el.setSelectionRange(n.f[1].lo-1,n.f[1].hi+1);place(el,den);return mathGoto(el,n.f[1].lo-1)}
+  if(!num.trim()&&!den.trim()){el.setSelectionRange(n.start,n.end);place(el,'');return true}
+  if(ctx.j===1&&!den.trim()){el.setSelectionRange(n.start,n.end);place(el,num);return mathGoto(el,n.start+num.length)}
+  if(ctx.j===0&&!num.trim()){el.setSelectionRange(n.start,n.end);place(el,den);return mathGoto(el,n.start)}
+  if(ctx.j===1){el.setSelectionRange(n.start,n.end);place(el,num+den);return mathGoto(el,n.start+num.length)}
+  return mathGoto(el,n.start)
  }
  if(n.f.every(x=>x.lo===x.hi)){
+  if(el._ghosts?.has(n.end-1)&&n.f.length===1){el._ghosts.delete(n.end-1);el.setSelectionRange(n.f[0].lo-1,n.end);place(el,'');return true}
   el.setSelectionRange(n.start,n.end);place(el,'');return true
  }
- let moved=mathHorizontal(el,-1);
- if(moved&&el.selectionStart===n.start&&p!==n.start){el.setSelectionRange(n.start,n.end);el.caretAt()}
- return moved
+ return mathHorizontal(el,-1)
 }
 
 // Keep direction glyphs editable in the draft and in history. Only the
@@ -2769,43 +2794,102 @@ function normalizeLimitDirection(src){
  }
  return src
 }
-
-function place(el,text){
- let a=el.selectionStart??el.value.length,b=el.selectionEnd??a;
- if(a===b&&text.length===1&&')]}'.includes(text)&&el.value[a]===text){el.focus();el.setSelectionRange(a+1,a+1);return}
+function normalizeTemplateDefaults(src){
+ const edits=[];
+ for(let n of mathLayout(src).nodes){
+  if((n.type==='log'||n.type==='root')&&!src.slice(n.f[1].lo,n.f[1].hi).trim())edits.push({lo:n.f[1].lo,hi:n.f[1].hi,rep:n.type==='log'?'10':'2'});
+  else if(n.type==='diff'&&n.f.length===3&&!src.slice(n.f[2].lo,n.f[2].hi).trim())edits.push({lo:n.f[2].lo-1,hi:n.f[2].hi,rep:''});
+ }
+ edits.sort((a,b)=>b.lo-a.lo);
+ for(let {lo,hi,rep} of edits)src=src.slice(0,lo)+rep+src.slice(hi);
+ return src
+}
+function syncGhosts(el,a,b,insLen,ghostAt=-1,nonStructOnly=false){
+ if(!el)return;let gs=el._ghosts;if(!gs&&ghostAt<0)return;
+ let next=new Set(),d=insLen-(b-a);
+ if(gs)for(let g of gs){if(g<a)next.add(g);else if(g>=b)next.add(g+d)}
+ if(ghostAt>=0&&(!nonStructOnly||!(el.caretAt&&layoutFor(el).struct.has(ghostAt))))next.add(ghostAt);
+ for(let g of [...next])if(!')]}'.includes(el.value[g]))next.delete(g);
+ el._ghosts=next.size?next:null
+}
+function unclosedIn(s){
+ let d=0;for(let c of s){if('([{'.includes(c))d++;else if(')]}'.includes(c)&&d>0)d--}return d
+}
+function place(el,text,ghost=false){
+ let a=el.selectionStart??el.value.length,b=el.selectionEnd??a,m=el.caretAt?layoutFor(el):null;
+ if(a===b&&text.length===1&&')]}'.includes(text)){
+  if(el.value[a]===text&&(!m?.struct.has(a)||el._ghosts?.has(a))){
+   let chg=el._ghosts?.delete(a);el.focus({preventScroll:true});el.setSelectionRange(a+1,a+1);if(chg)el.paint?.();else el.caretAt?.();return
+  }
+  let own=m&&m.struct.has(a)&&m.nodes.find(n=>n.end-1===a&&n.type!=='args'&&/[a-z_]/i.test(el.value[n.start]||''));
+  if(own&&el.value[a]===text){el._ghosts?.delete(a);el.focus({preventScroll:true});el.setSelectionRange(a+1,a+1);el.paint?.();el.caretAt?.();return}
+  if(m&&m.struct.has(a)){
+   let pos=a,outerStart=a;
+   while(true){
+    let inner=m.scope(pos).find(({n})=>n.type!=='args');
+    if(!inner)break;
+    let last=inner.n.f[inner.n.order.at(-1)];
+    if(pos!==last.hi||unclosedIn(el.value.slice(last.lo,pos))>0)break;
+    outerStart=inner.n.start;pos=inner.n.end;
+    if(el.value[pos]===text&&(!m.struct.has(pos)||el._ghosts?.has(pos)))break
+   }
+   if(pos>a){
+    if(el.value[pos]===text&&(!m.struct.has(pos)||el._ghosts?.has(pos))){
+     let chg=el._ghosts?.delete(pos);el.focus({preventScroll:true});el.setSelectionRange(pos+1,pos+1);if(chg)el.paint?.();else el.caretAt?.();return
+    }
+    if(text===')'&&openGroups(el.value,outerStart).some(o=>el.value[o]==='('&&!m.struct.has(o)&&bracketMate(el.value,o)<0)){a=b=pos}
+   }
+  }
+ }
  let j=text.indexOf('|'),sel=el.value.slice(a,b),content=text.replace('|',()=>sel);
+ let callGhost=!ghost&&el.caretAt&&a===b&&j>=0&&j===text.length-2&&')]}'.includes(text.at(-1))&&text[j-1]==='(',autoGhost=ghost||callGhost;
  el.focus({preventScroll:true});el.setRangeText(content,a,b,'end');
+ let closeIdx=a+content.length-1;
  if(j>=0){let pos=a+j+sel.length;if(el.caretAt&&j>0&&text.endsWith(")"))pos=templateStart(el,a,a+content.length)??pos;el.setSelectionRange(pos,pos)}
+ syncGhosts(el,a,b,content.length,autoGhost?closeIdx:-1,callGhost);
  el.dispatchEvent(new Event('input',{bubbles:true}))
 }
-function insert(s){if(P.type===0&&s==='.'&&!dialog?.fields?.length)queueMicrotask(maybeStatPop);if(dialog?.fields?.length)return place(dialog.fields[dialog.idx],s);if(!infoActive()){if(P.type===1&&!overlay)showLine();else if(P.type===0&&!overlay)active=$('#expr');else return}if(infoActive())place(active,s)}
-function erase(el,clear=false){if(!el)return;if(clear)el.select();else if(el.selectionStart===el.selectionEnd&&el.selectionStart){if(el.caretAt&&(mathErase(el)||guardErase(el)))return;el.setSelectionRange(el.selectionStart-1,el.selectionEnd)}place(el,'')}
+function insert(s,ghost=false){if(P.type===0&&s==='.'&&!dialog?.fields?.length)queueMicrotask(maybeStatPop);if(dialog?.fields?.length)return place(dialog.fields[dialog.idx],s,ghost);if(!infoActive()){if(P.type===1&&!overlay)showLine();else if(P.type===0&&!overlay)active=$('#expr');else return}if(infoActive())place(active,s,ghost)}
+function erase(el,clear=false){if(!el)return;if(clear){el._ghosts=null;el.select()}else if(el.selectionStart===el.selectionEnd&&el.selectionStart){if(el.caretAt&&(mathErase(el)||guardErase(el)))return;el.setSelectionRange(el.selectionStart-1,el.selectionEnd)}place(el,'')}
 function guardErase(el,depth=0){
- let s=el.value,a=el.selectionStart,c=s[a-1],cv=el.parentNode?.querySelector?.('.caret'),look=()=>{el.caretAt();return cv?cv.style.left+'|'+cv.style.top:''},c0=look();
+ let s=el.value,a=el.selectionStart,c=s[a-1],m=layoutFor(el),cv=el.parentNode?.querySelector?.('.caret'),look=()=>{el.caretAt();return cv?cv.style.left+'|'+cv.style.top:''},c0=look();
  const fwd=i=>{let d=0;for(let j=i;j<s.length;j++){if('([{'.includes(s[j]))d++;else if(')]}'.includes(s[j])&&--d===0)return j}return -1};
  const back=i=>{let d=0;for(let j=i;j>=0;j--){if(')]}'.includes(s[j]))d++;else if('([{'.includes(s[j])&&--d===0)return j}return -1};
- const set=(v,p)=>{el.focus({preventScroll:true});el.value=v;el.setSelectionRange(p,p);el.dispatchEvent(new Event('input',{bubbles:true}));return true};
+ const set=(v,p)=>{el._ghosts=null;el.focus({preventScroll:true});el.value=v;el.setSelectionRange(p,p);el.dispatchEvent(new Event('input',{bubbles:true}));return true};
  const junk=q=>junkPos(s,q);
  const step=()=>{let p=a-1;while(p>0&&junk(p))p--;el.focus({preventScroll:true});el.setSelectionRange(p,p);if(p>0&&depth<12&&look()===c0&&!guardErase(el,depth+1)){el.setSelectionRange(p-1,p);place(el,'')}return true},blank=v=>/^[\s,]*$/.test(v);
  const twoD=/^(sqrt|root|abs|sum|product|integral|int|nintegral|diff|d|derivative|nderiv|limit|piecewise|dms)$/i;
  function drop(o,j){
   while(s[o]==='['&&s[o-1]==='['){o--;j=fwd(o)}
   if(s[o]==='['&&!/^[\s,\[\]]*$/.test(s.slice(o+1,j)))return step();
-  let st=o,en=j+1,pre=s.slice(0,o),m=pre.match(/[A-Za-z_][A-Za-z_0-9]*$/);
-  if(m){if(twoD.test(m[0]))st-=m[0].length}
+  let st=o,en=j+1,pre=s.slice(0,o),mm=pre.match(/[A-Za-z_][A-Za-z_0-9]*$/);
+  if(mm){if(twoD.test(mm[0]))st-=mm[0].length}
   else if(/[\/^÷]$/.test(pre)){st--;if(s[st-1]===')'){let o2=back(st-1),inner=s.slice(o2+1,st-1);if(o2>=0&&/^[\w.]*$/.test(inner)&&!/[\w.]$/.test(s.slice(0,o2)))return set(s.slice(0,o2)+inner+s.slice(en),o2+inner.length)}}
   else if(/^[\/^÷]\(/.test(s.slice(en))){let j2=fwd(en+1);if(j2<0||!blank(s.slice(en+2,j2))){el.setSelectionRange(o,o);return true}en=j2+1}
   return set(s.slice(0,st)+s.slice(en),st)
  }
- if(')]}'.includes(c)){let o=back(a-1);if(o<0)return false;return blank(s.slice(o+1,a-1))?drop(o,a-1):step()}
- if('([{'.includes(c)){let j=fwd(a-1);if(j<0)return false;return blank(s.slice(a,j))?drop(a-1,j):step()}
+ if(')]}'.includes(c)){if(!m.struct.has(a-1))return false;let o=back(a-1);if(o<0)return false;return blank(s.slice(o+1,a-1))?drop(o,a-1):step()}
+ if('([{'.includes(c)){
+  let j=fwd(a-1);
+  if(!m.struct.has(a-1)){
+   if(j>=a&&(j===a||el._ghosts?.has(j))){
+    el._ghosts?.delete(j);
+    let nv=s.slice(0,a-1)+s.slice(a,j)+s.slice(j+1);
+    el.focus({preventScroll:true});el.value=nv;el.setSelectionRange(a-1,a-1);
+    syncGhosts(el,j,j+1,0);syncGhosts(el,a-1,a,0);
+    el.dispatchEvent(new Event('input',{bubbles:true}));return true
+   }
+   return false
+  }
+  if(j<0)return false;return blank(s.slice(a,j))?drop(a-1,j):step()
+ }
  if(/[\/^÷]/.test(c)&&s[a]==='(')return step();
  const encl=i=>{let d=0;for(let j=i;j>=0;j--){if(')]}'.includes(s[j]))d++;else if('([{'.includes(s[j])){if(!d)return j;d--}}return -1};
- if(c===','){let o=encl(a-2);if(o>=0&&(s[o]==='('&&/[A-Za-z_0-9]$/.test(s.slice(0,o))||s[o]==='['&&(s[o-1]==='['||s[o-1]===',')||s[o]==='['&&s[o+1]==='['))return step()}
+ if(c===','){if(!m.struct.has(a-1))return false;let o=encl(a-2);if(o>=0&&(s[o]==='('&&/[A-Za-z_0-9]$/.test(s.slice(0,o))||s[o]==='['&&(s[o-1]==='['||s[o-1]===',')||s[o]==='['&&s[o+1]==='['))return step()}
  if(/[A-Za-z_]/.test(c)&&/^[A-Za-z_0-9]*\(/.test(s.slice(a))){let w=(s.slice(0,a).match(/[A-Za-z_][A-Za-z_0-9]*$/)||[''])[0]+s.slice(a).match(/^[A-Za-z_0-9]*/)[0];if(twoD.test(w))return step()}
  return false
 }
-function move(el,dir,extend=false){if(!el)return;if(extend&&el.caretAt&&mathExtend(el,dir))return;if(!extend&&el.caretAt&&el.selectionStart===el.selectionEnd&&mathHorizontal(el,dir))return;let a=el.selectionStart,b=el.selectionEnd;let p=Math.min(el.value.length,Math.max(0,(dir>0?b:a)+(a!==b&&!extend?0:dir)));let c=!extend&&a===b&&el.caretAt&&el.parentNode?.querySelector?.('.caret'),look=()=>{el.caretAt();return c.style.left+'|'+c.style.top},k0=c&&look();el.focus();el.setSelectionRange(extend&&dir>0?a:p,extend&&dir<0?b:p);if(c&&c.parentNode.getBoundingClientRect().width>0)for(let n=0;n<24&&p>0&&p<el.value.length&&look()===k0;n++){p+=dir;el.setSelectionRange(p,p)};if(c){let v=el.value,junk=q=>q>0&&q<v.length&&(/[\^\/÷]/.test(v[q-1])&&v[q]==='('||/[\/÷]/.test(v[q])&&')]}'.includes(v[q-1])),n=0;while(junkPos(v,p)&&n++<16)p+=dir;el.setSelectionRange(p,p)}}
+function move(el,dir,extend=false){if(!el)return;if(extend&&el.caretAt&&mathExtend(el,dir))return;if(!extend&&el.caretAt&&el.selectionStart===el.selectionEnd&&mathHorizontal(el,dir))return;let a=el.selectionStart,b=el.selectionEnd;let p=Math.min(el.value.length,Math.max(0,(dir>0?b:a)+(a!==b&&!extend?0:dir)));let solid=!extend&&a===b&&dir>0&&el._ghosts?.delete(a);let c=!extend&&a===b&&el.caretAt&&el.parentNode?.querySelector?.('.caret'),look=()=>{el.caretAt();return c.style.left+'|'+c.style.top},k0=c&&look(),m=c&&layoutFor(el),isStop=q=>m?.nodes.some(nd=>nd.type!=='args'&&(q===nd.start||q===nd.end||nd.f.some(f=>q===f.lo||q===f.hi)));el.focus();el.setSelectionRange(extend&&dir>0?a:p,extend&&dir<0?b:p);if(c&&c.parentNode.getBoundingClientRect().width>0)for(let n=0;n<24&&p>0&&p<el.value.length&&!isStop(p)&&look()===k0;n++){p+=dir;el.setSelectionRange(p,p)};if(c){let v=el.value,n=0;while(junkPos(v,p)&&n++<16)p+=dir;el.setSelectionRange(p,p)}if(solid)el.paint?.();else el.caretAt?.()}
 function nextField(el,prev=false){if(el.caretAt&&mathTab(el,prev))return;
  let a=el.selectionEnd||0,s=el.value,i=prev?s.lastIndexOf(',',a-2)+1:a+s.slice(a).search(/[,)\]}]/)+1;
  if(!prev){let j=s.indexOf(')/(',a);if(j===i-1)i=j+3;else if(s.slice(i,i+2)===',[')i+=2;else if(s.slice(i,i+2)==='^(')i+=2;else if(s.slice(i,i+2)==='[')i++;else if(s[i]==='[')i++;else if(s.slice(i,i+2)===',[')i+=2}if(i===a)i=s.length;el.focus();el.setSelectionRange(i,i)
@@ -2853,10 +2937,11 @@ function distribution([key,fn,title,fields]){
 
 // Convert a keyboard expression to LaTeX. Annotate individual tokens only during editing.
 let linearSlash=false;
-function texExpression(raw,map=null){
+function texExpression(raw,map=null,ghosts=null){
  let src=String(raw),ts=[...src.matchAll(/[A-Za-z_][a-zA-Z_0-9]*|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?|:=|[^\s]/g)].map(m=>({s:m[0],i:m.index})),p=0;check(ts.length<=650);
  const quote=v=>v.replace(/\\/g,'').replace(/([#%&_{}$])/g,'\\$1');
  function token(s,tex,pos=0,len=s?.s.length||0){if(!map||!s)return tex;map.push([s.i+pos,s.i+pos+len]);return '\\textcolor{#'+(0x300000+map.length).toString(16)+'}{'+tex+'}'}
+ function closeTok(c,sym){return !c?'':token(c,ghosts?.has(c.i)?'\\textcolor{#959da8}{'+sym+'}':sym)}
  function hole(){return token({i:ts[p]?.i??src.length,s:''},'\\square')}
  function atom(){
   let a=ts[p++];if(!a)return hole();let k=a.s,n=k.toLowerCase();
@@ -2868,25 +2953,25 @@ function texExpression(raw,map=null){
   if(k==='('||k==='['||k==='{'){let prev=ts[p-2]?.s,ao=p-1;
    let end=k==='('?')':k==='['?']':'}',parts=args(end),rows=parts.values;
    if(k==='['&&rows.every(v=>v.startsWith('\\left[')&&v.endsWith('\\right]'))&&rows.length<15)return '\\begin{bmatrix}'+rows.map(v=>v.slice(6,-7).replaceAll('\\mathpunct{,}',' & ')).join(' \\\\ ')+'\\end{bmatrix}';
-   if(k==='('&&(prev==='^'||(prev==='/'||prev==='÷')&&(!linearSlash||ts[ao-2]?.s===')')||prev==='√'||(ts[p]?.s==='/'||ts[p]?.s==='÷')&&(!linearSlash||ts[p+1]?.s==='(')||parts.joined.startsWith('\\frac{')&&parts.joined.endsWith('}')))return parts.joined;
+   if(k==='('&&(prev==='^'||(prev==='/'||prev==='÷')&&(!linearSlash||ts[ao-2]?.s===')')||prev==='√'||(ts[p]?.s==='/'||ts[p]?.s==='÷')&&(!linearSlash||ts[p+1]?.s==='(')))return parts.joined;
    let left=k==='{'?'\\{':k,right=k==='{'?'\\}':end;
-   if(map)return token(a,left)+parts.joined+(parts.close?token(parts.close,right):right);
-   return '\\left'+left+parts.joined+'\\right'+right
+   if(map)return '{'+token(a,left)+parts.joined+closeTok(parts.close,right)+'}';
+   return '\\left'+left+parts.joined+(parts.close?'\\right'+right:'\\right.')
   }
   if(/^[a-z_]/i.test(k)&&ts[p]?.s==='('){
    let open=ts[p++],part=args(')'),v=part.values,[u,x,l,r]=v;
    let sign=s=>token(a,s,0,k.length),dx=z=>'\\,\\mathrm{d}'+z;
    if(n==='sqrt')return '\\sqrt{'+u+'}';if(n==='root')return '\\sqrt[{'+x+'}]{'+u+'}';
-   if(n==='dms')return u+'^\\circ '+x+'^\\prime '+l+'^{\\prime\\prime}';if(n==='piecewise')return '\\begin{cases}'+v.flatMap((z,i)=>i%2?[]:[z+(v[i+1]?' & '+v[i+1]:'')]).join(' \\\\ ')+'\\end{cases}';if(n==='abs')return '\\left|'+u+'\\right|';
-   if(n==='diff'||n==='d'||n==='derivative'||n==='nderiv'){let order=l&&n!=='nderiv'?'^{'+l+'}':'';return '\\frac{'+sign('\\mathrm{d}')+order+'}{\\mathrm{d}'+(x||'x')+order+'}\\left('+u+'\\right)'+(n==='nderiv'?'\\big|_{'+x+'='+l+'}':'')}
-   if(n==='int'&&v.length>1||n==='integral'||n==='nintegral')return sign('\\int')+(l?'_{'+l+'}^{'+(r||'\\square')+'}':'')+'\\,'+u+dx(x||'x');
-   if((n==='sum'||n==='product')&&x)return (n==='sum'?'\\sum':'\\prod')+'_{'+x+'='+l+'}^{'+r+'}'+u;
-   if(n==='limit')return '\\lim_{'+x+'\\to {'+l+'}'+(r?'^{'+r+'}':'')+'}\\left('+u+'\\right)';
-   if(n==='log'&&x)return '\\log_{'+x+'}\\left('+u+'\\right)';
+   if(n==='dms')return '{'+u+'^\\circ '+x+'^\\prime '+l+'^{\\prime\\prime}}';if(n==='piecewise')return '\\begin{cases}'+v.flatMap((z,i)=>i%2?[]:[z+(v[i+1]?' & '+v[i+1]:'')]).join(' \\\\ ')+'\\end{cases}';if(n==='abs')return '\\left|'+u+'\\right|';
+   if(n==='diff'||n==='d'||n==='derivative'||n==='nderiv'){let order=l&&n!=='nderiv'?'^{'+l+'}':'';return '{\\frac{'+sign('\\mathrm{d}')+order+'}{\\mathrm{d}'+(x||'x')+order+'}\\left('+u+'\\right)'+(n==='nderiv'?'\\big|_{'+x+'='+l+'}':'')+'}'}
+   if(n==='int'&&v.length>1||n==='integral'||n==='nintegral')return '{'+sign('\\int')+(l?'_{'+l+'}^{'+(r||'\\square')+'}':'')+'\\,'+u+dx(x||'x')+'}';
+   if((n==='sum'||n==='product')&&x)return '{'+(n==='sum'?'\\sum':'\\prod')+'_{'+x+'='+l+'}^{'+r+'}'+u+'}';
+   if(n==='limit')return '{\\lim_{'+x+'\\to {'+l+'}'+(r?'^{'+r+'}':'')+'}\\left('+u+'\\right)}';
+   if(n==='log'&&x)return '{\\log_{'+x+'}\\left('+u+'\\right)}';
    let name=({asin:'\\sin^{-1}',acos:'\\cos^{-1}',atan:'\\tan^{-1}'})[n]||'\\mathrm{'+k.replaceAll('_','\\_')+'}';
-   return sign(name)+(map?token(open,'(')+part.joined+(part.close?token(part.close,')'):')'):'\\left('+part.joined+'\\right)')
+   return map?'{'+sign(name)+token(open,'(')+part.joined+closeTok(part.close,')')+'}':sign(name)+'\\left('+part.joined+(part.close?'\\right)':'\\right.')
   }
-  if(k==='√'&&ts[p]?.s==='(')return '\\sqrt{'+atom()+'}';if(k==='▸'||k==='▶')return token(a,'\\blacktriangleright');if(k[0]==='_'&&k.length>1)return token(a,'\\,\\mathrm{'+quote(k.slice(1))+'}');if(k.includes('_')&&k[0]!=='_'){let i=k.indexOf('_');return token(a,k.slice(0,i),0,i)+'_{'+(i+1===k.length?hole():token(a,quote(k.slice(i+1)),i+1))+'}'}if(n==='or')return token(a,'\\;\\mathrm{or}\\;');if(n==='pi'||k==='π')return token(a,'\\pi');if(k==='∞'||n==='inf'||n==='infinity')return token(a,'\\infty');if(k==='θ')return token(a,'\\theta');
+  if(k==='√'&&ts[p]?.s==='(')return '\\sqrt{'+atom()+'}';if(k==='▸'||k==='▶')return token(a,'\\blacktriangleright');if(k[0]==='_'&&k.length>1)return token(a,'\\,\\mathrm{'+quote(k.slice(1))+'}');if(k.includes('_')&&k[0]!=='_'){let i=k.indexOf('_');return '{'+token(a,k.slice(0,i),0,i)+'_{'+(i+1===k.length?hole():token(a,quote(k.slice(i+1)),i+1))+'}}'}if(n==='or')return token(a,'\\;\\mathrm{or}\\;');if(n==='pi'||k==='π')return token(a,'\\pi');if(k==='∞'||n==='inf'||n==='infinity')return token(a,'\\infty');if(k==='θ')return token(a,'\\theta');
   if(/^[a-z0-9.]+$/i.test(k)){let q=k.match(/^f(\d+)$/i);if(q&&!map)return 'f_{'+q[1]+'}';return token(a,k)}
   let symbol={'−':'-','+':'+','*':'\\cdot','×':'\\times','÷':'\\div','→':'\\to','≤':'\\leq','≥':'\\geq','≠':'\\ne','%':'\\%','°':'{}^\\circ','□':'\\square','²':'{}^2','_':'\\_','&':'\\&','|':'\\mid','^':'\\wedge'}[k];
   return token(a,symbol||(/^[=,.!:?<>±-]$/.test(k)?k:'\\text{'+quote(k)+'}'))
@@ -2894,13 +2979,17 @@ function texExpression(raw,map=null){
  function power(){
   let v=ts[p]?.s==='^'?hole():atom();while(ts[p]?.s==='^'){p++;let sign=ts[p]?.s==='-'?atom():'';let w=!ts[p]||/^[,\]})]$/.test(ts[p].s)?hole():atom();if(!map&&w.startsWith('\\left(')&&w.endsWith('\\right)'))w=w.slice(6,-7);v='{'+v+'}^{'+sign+w+'}'}return v
  }
- function row(){let parts=[];while(p<ts.length&&!/^[,)\]}]$/.test(ts[p].s)){
+ function row(end){let parts=[];while(p<ts.length&&ts[p].s!==','&&ts[p].s!==end){
+   if(/^[)\]}]$/.test(ts[p].s)){
+    if(end!==';')break;
+    let t=ts[p++],sym=t.s==='}'?'\\}':t.s;parts.push(token(t,map?'\\textcolor{#c63b2f}{'+sym+'}':sym));continue
+   }
    if((ts[p].s==='/'||ts[p].s==='÷')&&parts.length&&linearSlash&&!(ts[p-1]?.s===')'&&ts[p+1]?.s==='(')){let t=ts[p++];parts.push(token(t,t.s==='÷'?'\\div':'/'))}
    else if((ts[p].s==='/'||ts[p].s==='÷')&&parts.length){p++;let num=parts.pop(),sign=ts[p]?.s==='-'?atom():'',den=!ts[p]||/^[,\]})]$/.test(ts[p].s)?hole():power();parts.push('\\frac{'+num+'}{'+sign+den+'}')}
    else parts.push(power())
  }return parts.length?parts.join(' '):hole()}
- function args(end){let values=[],joined='',close=null;do{if(values.length){let a=ts[p++];joined+=map?token(a,','):'\\mathpunct{,}'}let v=row();values.push(v);joined+=v}while(ts[p]?.s===',');if(ts[p]?.s===end)close=ts[p++];return {joined,close,values}}
- let t=args(';').joined;if(p<ts.length)throw Error('Unbalanced expression');return t
+ function args(end){let values=[],joined='',close=null;while(true){if(values.length){let a=ts[p++];joined+=map?token(a,','):'\\mathpunct{,}'}let v=row(end);values.push(v);joined+=v;if(ts[p]?.s===',')continue;if(end!==';'&&ts[p]&&/^[)\]}]$/.test(ts[p].s)&&ts[p].s!==end){let t=ts[p++],sym=t.s==='}'?'\\}':t.s,u=token(t,map?'\\textcolor{#c63b2f}{'+sym+'}':sym),tail=row(end);values[values.length-1]+=' '+u+(tail==='\\square'?'':' '+tail);joined+=' '+u+(tail==='\\square'?'':' '+tail);if(ts[p]?.s===',')continue}break}if(ts[p]?.s===end)close=ts[p++];return {joined,close,values}}
+ return args(';').joined
 }
 /* 求导范围、函数的幂、对数底数：按括号边界截取 */
 function latexFix(s){
@@ -2927,9 +3016,9 @@ function fromLatex(text){
  return s.replaceAll('{','(').replaceAll('}',')')
 }
 const katexHTML=s=>KaTeX.renderToString(s,{output:'mathml',displayMode:false,strict:'ignore',trust:false,throwOnError:true,maxExpand:500,maxSize:18});
-function typeset(raw,map=null){
+function typeset(raw,map=null,ghosts=null){
  if(!raw)return '';try{if(raw.length>1250||raw.startsWith('©'))return esc(raw);
- let v=/\\[a-zA-Z]/.test(raw)?raw.replace(/^\$+|\$+$/g,''):texExpression(raw,map);
+ let v=/\\[a-zA-Z]/.test(raw)?raw.replace(/^\$+|\$+$/g,''):texExpression(raw,map,ghosts);
  let h=katexHTML('\\displaystyle '+v);if(map)h=h.replace(/mathcolor="#3([0-9a-f]{5})"/gi,(m,z)=>'data-pos="'+(parseInt(z,16)-1)+'"');
  return h}catch{return esc(raw)}
 }
@@ -2937,14 +3026,14 @@ function cleanInput(v){return v.includes('\\')?fromLatex(v):v}
 /* 指数、分数等结构：括号配对，光标前面的整块结构，光标所在的括号层 */
 function bracketMate(s,i){let d=0;if('([{'.includes(s[i])){for(let j=i;j<s.length;j++){if('([{'.includes(s[j]))d++;else if(')]}'.includes(s[j])&&!--d)return j}}else if(')]}'.includes(s[i])){for(let j=i;j>=0;j--){if(')]}'.includes(s[j]))d++;else if('([{'.includes(s[j])&&!--d)return j}}return -1}
 function operandStart(s,e){if(e<=0)return -1;if(')]}'.includes(s[e-1])){let o=bracketMate(s,e-1);if(o<0)return -1;let m=s.slice(0,o).match(/[A-Za-z_]\w*$/);return o-(m?m[0].length:0)}let m=s.slice(0,e).match(/(?:[A-Za-z_]\w*|\d+\.?\d*|\.\d+|[πθ∞])$/);return m?e-m[0].length:-1}
-function structBefore(s,a){if(a<1)return null;let st;
+function structBefore(s,a,linear=false){if(a<1)return null;let st;
  if(')]}'.includes(s[a-1]))st=operandStart(s,a);
- else{let m=s.slice(0,a).match(/[\^\/÷]-?(?:[A-Za-z_]\w*|\d+\.?\d*|\.\d+|[πθ∞])$/);if(!m)return null;st=a-m[0].length+1}
- for(let n=0;n<8&&st>0&&/[\^\/÷]/.test(s[st-1]);n++){let k=operandStart(s,st-1);if(k<0)break;st=k}
+ else{let m=s.slice(0,a).match(/[\^\/÷]-?(?:[A-Za-z_]\w*|\d+\.?\d*|\.\d+|[πθ∞])$/);if(!m||linear&&/[\/÷]/.test(m[0][0]))return null;st=a-m[0].length+1}
+ for(let n=0;n<8&&st>0&&/[\^\/÷]/.test(s[st-1]);n++){if(linear&&/[\/÷]/.test(s[st-1])&&!(s[st-2]===')'&&s[st]==='('))break;let k=operandStart(s,st-1);if(k<0)break;st=k}
  return st<0?null:[st,a]}
 function operandEnd(s,i){if('([{'.includes(s[i])){let c=bracketMate(s,i);return c<0?-1:c+1}let m=s.slice(i).match(/^(?:[A-Za-z_]\w*|\d+\.?\d*|\.\d+|[πθ∞])/);if(!m)return -1;let e=i+m[0].length;if(/^[A-Za-z_]/.test(m[0])&&s[e]==='('){let c=bracketMate(s,e);return c<0?-1:c+1}return e}
-function structAfter(s,a){let e=operandEnd(s,a);if(e<0)return null;let nm=s.slice(a).match(/^[A-Za-z_]\w*(?=\()/);if(nm&&TWO_D.test(nm[0])&&!/[\^\/÷]/.test(s[e]||''))return [a,e];if(s[a]==='('&&structAfter(s,a+1)?.[1]===e-1&&!/[\^\/÷]/.test(s[e]||''))return [a,e];for(let n=0;n<8&&s[e]==='^';n++){let k=operandEnd(s,s[e+1]==='-'?e+2:e+1);if(k<0)return null;e=k}
- if(!/[\/÷]/.test(s[e]||''))return null;let k=operandEnd(s,s[e+1]==='-'?e+2:e+1);if(k<0)return null;for(let n=0;n<8&&s[k]==='^';n++){let q=operandEnd(s,s[k+1]==='-'?k+2:k+1);if(q<0)break;k=q}return [a,k]}
+function structAfter(s,a,linear=false){let e=operandEnd(s,a);if(e<0)return null;let nm=s.slice(a).match(/^[A-Za-z_]\w*(?=\()/);if(nm&&TWO_D.test(nm[0])&&!/[\^\/÷]/.test(s[e]||''))return [a,e];if(s[a]==='('&&structAfter(s,a+1,linear)?.[1]===e-1&&!/[\^\/÷]/.test(s[e]||''))return [a,e];for(let n=0;n<8&&s[e]==='^';n++){let k=operandEnd(s,s[e+1]==='-'?e+2:e+1);if(k<0)return null;e=k}
+ if(!/[\/÷]/.test(s[e]||'')||linear&&!(s[e-1]===')'&&s[e+1]==='('))return null;let k=operandEnd(s,s[e+1]==='-'?e+2:e+1);if(k<0)return null;for(let n=0;n<8&&s[k]==='^';n++){let q=operandEnd(s,s[k+1]==='-'?k+2:k+1);if(q<0)break;k=q}return [a,k]}
 const TWO_D=/^(sqrt|root|abs|sum|product|integral|int|nintegral|diff|d|derivative|nderiv|limit|piecewise|dms|log)$/i;
 /* 光标不能停的位置：^ 与 ( 之间、分子 ) 与 / 之间、函数名里面或函数名与 ( 之间、矩阵行与行的分隔处 */
 function junkPos(s,q){if(q<=0||q>=s.length)return false;let a=s[q-1],b=s[q];
@@ -2953,24 +3042,58 @@ function junkPos(s,q){if(q<=0||q>=s.length)return false;let a=s[q-1],b=s[q];
  return a==='['&&b==='['||a===']'&&(b===','||b===']')||a===','&&b==='['&&s[q-2]===']'}
 function openGroups(s,a){let st=[];for(let i=0;i<a&&i<s.length;i++){if('([{'.includes(s[i]))st.push(i);else if(')]}'.includes(s[i]))st.pop()}return st}
 /* 屏幕按键输入的幂一律带括号：光标在指数里和指数后面是两个不同的位置 */
-function groupPow(s){s=String(s??'');if(!s.includes('^')||/[\\"©]/.test(s))return s;return s.replace(/\^(-?(?:\d+\.?\d*|\.\d+)|-?[a-zA-Zπθ])(?![\w.(πθ°!^'′])/g,'^($1)')}
-function plainPow(s){return String(s).replace(/\^\((\d+(?:\.\d+)?|[a-zA-Zπθ])\)(?![\w.(πθ°!^'′])/g,'^$1')}
+function groupPow(s){
+ s=String(s??'');if(!s.includes('^')||/[\\"©]/.test(s))return s;
+ const expEnd=(str,i)=>{
+  let k=i;if(str[k]==='-'||str[k]==='−')k++;
+  if(str[k]==='('){let c=bracketMate(str,k);return c<0?-1:c+1}
+  let m=str.slice(k).match(/^(?:[A-Za-z_]\w*|\d+\.?\d*|\.\d+|[πθ∞])/);
+  if(!m)return -1;
+  let e=k+m[0].length;
+  if(/^[A-Za-z_]/.test(m[0])&&str[e]==='('){let c=bracketMate(str,e);return c<0?-1:c+1}
+  return e
+ };
+ for(let pass=0;pass<20;pass++){
+  let chg=false;
+  for(let i=s.length-1;i>=0;i--){
+   if(s[i]!=='^'||s[i+1]==='(')continue;
+   let e=expEnd(s,i+1);if(e<0)continue;
+   if(s[e]==='^'){let e2=expEnd(s,e+1);if(e2>e)e=e2;else continue}
+   if(/^[°!′']/.test(s[e]||''))continue;
+   s=s.slice(0,i+1)+'('+s.slice(i+1,e)+')'+s.slice(e);chg=true;break
+  }
+  if(!chg)break
+ }
+ return s
+}
+function plainPow(s){return String(s).replace(/\^\((\d+(?:\.\d+)?|[a-zA-Z_]\w*|[πθ])\)(?![\w.(πθ°!^'′])/g,'^$1')}
 function labelText(s){const sup=d=>[...d].map(c=>c==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(c)]).join('');return String(s).replaceAll('*','·').replace(/\^(?:\((-?\d+)\)|(\d+)(?![\d.]))(?!\^)/g,(m,a,b)=>sup(a??b))}
 function mathInput(parent,id,value,cb,cl=''){
  let shell=document.createElement('div');shell.className='mathshell '+cl;shell.innerHTML='<div class="written math"></div><input autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><i class="caret"></i>';parent.append(shell);let el=shell.querySelector('input'),ink=shell.firstChild,caret=shell.lastChild;
  softInput(el);el.id=id;el.value=value;el.setAttribute('aria-label',id);let positions=[],info=[],drag=null;
  function update(){
-  if(!el.isConnected)return;positions=[];linearSlash=el.id==='expr';try{ink.innerHTML=typeset(el.value,positions)}finally{linearSlash=false}shell.classList.toggle('raw',!!el.value&&(!positions.length||!ink.querySelector('[data-pos]')));info=Array.from(ink.querySelectorAll('[data-pos]')).map(node=>({node,p:positions[+node.getAttribute('data-pos')]})).filter(x=>x.p);caretAt()
+  if(!el.isConnected)return;if(!el.value)el._ghosts=null;else if(el._ghosts){for(let g of [...el._ghosts])if(!')]}'.includes(el.value[g]))el._ghosts.delete(g);if(!el._ghosts.size)el._ghosts=null}
+  positions=[];linearSlash=el.id==='expr';try{ink.innerHTML=typeset(el.value,positions,el._ghosts)}finally{linearSlash=false}shell.classList.toggle('raw',!!el.value&&(!positions.length||!ink.querySelector('[data-pos]')));info=Array.from(ink.querySelectorAll('[data-pos]')).map(node=>({node,p:positions[+node.getAttribute('data-pos')]})).filter(x=>x.p);caretAt()
+ }
+ function slotBox(node,rect,base,sc){
+  let bt=(rect.top-base.top)/sc,bb=(rect.bottom-base.top)/sc,bh=rect.height/sc;
+  let fs=parseFloat(getComputedStyle(node).fontSize)||20,minH=Math.max(13,fs*.94);
+  if(bh>=minH)return [bt,bh];
+  let txt=(node.childElementCount<=1?node.textContent:'').trim();
+  if(/^[+\-−=×÷·*<>≤≥≠≈→]$/.test(txt)){let mid=(bt+bb)/2;return [mid-minH*.52,minH]}
+  if(bh<fs*.62&&!/^[°′″^⁻⁰-⁹]$/.test(txt))return [bb-minH*.83,minH];
+  return [bt-(minH-bh)*.25,minH]
  }
  function caretAt(){
   if(!el.isConnected)return;let a=el.selectionStart??0,b=el.selectionEnd??a,matched=false,best=Infinity,offset=0,chosen=null;
   for(let t of info){let [i,j]=t.p;t.node.classList.toggle('selected',a<b&&i<b&&j>a);let dist=a<i?i-a:a>j?a-j:0;if(dist<best||dist===0&&(j===a||j===i)&&chosen?.p!==t.p){best=dist;chosen=t;offset=(a-i)/Math.max(j-i,1);matched=true}}
-  let base=shell.getBoundingClientRect(),sc=base.width&&shell.offsetWidth?base.width/shell.offsetWidth:1,x=5,y=6,h=Math.max(20,shell.clientHeight-12),scroll=ink.scrollLeft||0;
-  let sp=matched&&a===b?structBefore(el.value,a):null,E=sp&&(chosen.p[0]>=sp[0]&&chosen.p[1]<=a||chosen.p[0]>=a)?structEl(sp[0],a):null;
-  let sa=!E&&matched&&a===b&&chosen.p[0]>=a?structAfter(el.value,a):null,E2=sa&&chosen.p[1]<=sa[1]?structEl(sa[0],sa[1]):null;
-  if(E){let [R,V]=E;x=(R.right-base.left)/sc;y=(V.top-base.top)/sc;h=Math.max(13,V.height/sc)}
-  else if(E2){let [R]=E2;x=(R.left-base.left)/sc;y=(R.top-base.top)/sc;h=Math.max(13,R.height/sc)}
-  else if(matched){let box=chosen.node.getBoundingClientRect();x=(box.left-base.left+Math.max(0,Math.min(1,offset))*box.width)/sc;y=(box.top-base.top)/sc;h=Math.max(13,box.height/sc);if(a===el.value.length&&chosen.p[1]<a&&/[)\]}]$/.test(el.value)){let rect=ink.firstChild.getBoundingClientRect();x=(rect.right-base.left)/sc;y=(rect.top-base.top)/sc;h=rect.height/sc}else if(a<chosen.p[0]&&info.every(t=>t.p[0]>a)&&a<el.value.length){let rect=ink.firstChild.getBoundingClientRect();x=(rect.left-base.left)/sc;y=(rect.top-base.top)/sc;h=rect.height/sc}}
+  let base=shell.getBoundingClientRect(),sc=base.width&&shell.offsetWidth?base.width/shell.offsetWidth:1,fs0=parseFloat(getComputedStyle(ink).fontSize)||24,h=Math.max(15,Math.min(shell.clientHeight-4,fs0*.96)),y=Math.max(2,(shell.clientHeight-h)/2),x=8,scroll=ink.scrollLeft||0;
+  let lin=el.id==='expr',visClose=matched&&a===b&&a>0&&')]}\u0027'.includes(el.value[a-1])&&chosen.p[0]===a-1&&chosen.p[1]===a,visOpen=matched&&a===b&&'([{'.includes(el.value[a]||'')&&chosen.p[0]===a&&chosen.p[1]===a+1;
+  let sp=matched&&a===b&&!visClose?structBefore(el.value,a,lin):null,E=sp&&(chosen.p[0]>=sp[0]&&chosen.p[1]<=a||chosen.p[0]>=a)?structEl(sp[0],a):null;
+  let sa=!E&&matched&&a===b&&!visOpen&&chosen.p[0]>=a?structAfter(el.value,a,lin):null,E2=sa&&chosen.p[1]<=sa[1]?structEl(sa[0],sa[1]):null;
+  if(E){let [R,V,VN]=E;x=(R.right-base.left)/sc;[y,h]=slotBox(VN,V,base,sc)}
+  else if(E2){let [R,,RN]=E2;x=(R.left-base.left)/sc;[y,h]=slotBox(RN,R,base,sc)}
+  else if(matched){let box=chosen.node.getBoundingClientRect();x=(box.left-base.left+Math.max(0,Math.min(1,offset))*box.width)/sc;[y,h]=slotBox(chosen.node,box,base,sc);if(a===el.value.length&&chosen.p[1]<a&&/[)\]}]$/.test(el.value)){let rect=ink.firstChild.getBoundingClientRect();x=(rect.right-base.left)/sc;[y,h]=slotBox(ink.firstChild,rect,base,sc)}else if(a<chosen.p[0]&&info.every(t=>t.p[0]>a)&&a<el.value.length){let rect=ink.firstChild.getBoundingClientRect();x=(rect.left-base.left)/sc;[y,h]=slotBox(ink.firstChild,rect,base,sc)}}
   if(x>shell.clientWidth-8||x<3){let old=scroll;ink.scrollLeft=Math.max(0,scroll+(x>shell.clientWidth-8?x-shell.clientWidth+12:x-6));x+=old-(ink.scrollLeft||0)}
   {let H0=shell.clientHeight;if(H0>20){if(y<1){h+=y-1;y=1}if(h>H0-2)h=H0-2;if(y+h>H0-1)y=H0-1-h}}
   caret.style.cssText='left:'+x+'px;top:'+y+'px;height:'+h+'px';caret.hidden=a!==b;reveal()
@@ -2979,10 +3102,19 @@ function mathInput(parent,id,value,cb,cl=''){
   let k=q.height/sc.clientHeight,r=shell.getBoundingClientRect(),c=caret.hidden?r:caret.getBoundingClientRect(),top=Math.min(r.top,c.top),bot=Math.max(r.bottom,c.bottom);if(bot-top>q.height-8){top=c.top-6;bot=c.bottom+6}
   if(bot>q.bottom-2)sc.scrollTop+=(bot-q.bottom+6)/k;else if(top<q.top+2)sc.scrollTop-=(q.top-top+6)/k}
  function structEl(st,a){let inSpan=info.filter(t=>t.p[0]>=st&&t.p[1]<=a);if(!inSpan.length)return null;let E=inSpan[0].node;for(let t of inSpan)while(E&&!E.contains(t.node))E=E.parentElement;if(!E||!ink.contains(E))return null;
-  let pos=new Map(info.map(t=>[t.node,t.p])),inside=n=>{let p=pos.get(n);return !p||p[0]>=st&&p[1]<=a};
-  while(E.parentElement&&E.parentElement!==ink&&!/^(math|semantics)$/i.test(E.parentElement.tagName)&&[...E.parentElement.querySelectorAll('[data-pos]')].every(inside))E=E.parentElement;
+  let pos=new Map(info.map(t=>[t.node,t.p])),inside=n=>{let p=pos.get(n);return !p||p[0]>=st&&p[1]<=a},allIn=n=>inside(n)&&[...n.querySelectorAll('[data-pos]')].every(inside);
+  if(!allIn(E)){
+   let kids=[...E.children].filter(c=>inSpan.some(t=>c===t.node||c.contains(t.node)));
+   if(!kids.length||!kids.every(allIn))return null;
+   let rs=kids.map(k=>k.getBoundingClientRect()).filter(r=>r.height);if(!rs.length)return null;
+   let R={left:Math.min(...rs.map(r=>r.left)),top:Math.min(...rs.map(r=>r.top)),right:Math.max(...rs.map(r=>r.right)),bottom:Math.max(...rs.map(r=>r.bottom))};R.width=R.right-R.left;R.height=R.bottom-R.top;
+   let last=kids.at(-1);while(last.children.length===1&&/^(mrow|mstyle)$/i.test(last.tagName))last=last.firstElementChild;
+   let VN=(/^(msup|msubsup)$/i.test(last.tagName)&&last.firstElementChild?last.firstElementChild:last),V=VN.getBoundingClientRect();
+   return R.height&&V.height?[R,V,VN]:null
+  }
+  while(E.parentElement&&E.parentElement!==ink&&!/^(math|semantics)$/i.test(E.parentElement.tagName)&&allIn(E.parentElement))E=E.parentElement;
   let core=E;while(core.children.length===1&&/^(mrow|mstyle)$/i.test(core.tagName))core=core.firstElementChild;
-  let R=E.getBoundingClientRect(),V=(/^(msup|msubsup)$/i.test(core.tagName)&&core.firstElementChild?core.firstElementChild:E).getBoundingClientRect();return R.height&&V.height?[R,V]:null}
+  let VN=(/^(msup|msubsup)$/i.test(core.tagName)&&core.firstElementChild?core.firstElementChild:E),R=E.getBoundingClientRect(),V=VN.getBoundingClientRect();return R.height&&V.height?[R,V,VN]:null}
  function locate(e){let score=Infinity,k=el.value.length;
   for(let {node,p:[a,b]} of info){let r=node.getBoundingClientRect(),x=e.clientX,y=e.clientY,d=Math.hypot(Math.max(r.left-x,x-r.right,0),Math.max(r.top-y,y-r.bottom,0)*2);
    if(d<score){k=a+Math.round((b-a)*Math.max(0,Math.min(1,(x-r.left)/(r.width||1))));score=d}}
@@ -3009,7 +3141,7 @@ function mathInput(parent,id,value,cb,cl=''){
    if(mathVertical(el,dir))return true;
    if(layoutFor(el).scope(el.selectionStart).some(({n})=>n.type==='integral'))return false;
   }if(!info.length)return false;let a=el.selectionStart??0,b=el.selectionEnd??a;if(a!==b)el.setSelectionRange(b,b);caretAt();let sv=el.value,sp0=el.selectionStart,og=openGroups(sv,sp0),pw=[...og].reverse().find(o=>sv[o]==='('&&sv[o-1]==='^'),go=k=>{el.focus({preventScroll:true});el.setSelectionRange(k,k);caretAt();return true},out=()=>{let c=bracketMate(sv,pw);return go(c<0?sv.length:c+1)};if(dir>0&&pw!=null&&og.at(-1)===pw)return out();if(dir<0&&sv[sp0-1]===')'){let o=bracketMate(sv,sp0-1);if(o>0&&sv[o-1]==='^')return go(sp0-1)}let cr=caret.getBoundingClientRect();if(!cr.height)return false;let cx=cr.left,best=null,score=Infinity;for(let t of info){let r=t.node.getBoundingClientRect();if(!r.height)continue;let y=(r.top+r.bottom)/2;let ov=Math.min(r.bottom,cr.bottom)-Math.max(r.top,cr.top);if((dir>0?y<=cr.bottom:y>=cr.top)||ov>.3*Math.min(r.height,cr.height))continue;let dx=Math.max(r.left-cx,cx-r.right,0),dy=dir>0?r.top-cr.bottom:cr.top-r.bottom,d=4*dx+Math.max(0,dy);if(d<score){score=d;best=[t,r]}}if(dir<0){const pd=q=>openGroups(sv,q).filter(o=>sv[o]==='('&&sv[o-1]==='^').length,d0=pd(sp0),bd=best?pd(best[0].p[1]):null;if(!best||bd>d0+1){let alt=null,sc=Infinity;for(let t of info){if(pd(t.p[1])!==d0+1)continue;let r=t.node.getBoundingClientRect();if(!r.height)continue;let d=Math.max(r.left-cx,cx-r.right,0);if(d<sc){sc=d;alt=[t,r]}}if(alt)best=alt}}if(!best)return dir>0&&pw!=null?out():false;let [{p:[i,j]},r]=best,k=i+Math.round((j-i)*Math.max(0,Math.min(1,(cx-r.left)/(r.width||1))));el.focus({preventScroll:true});el.setSelectionRange(k,k);caretAt();return true};el.onfocus=()=>{active=el;caretAt()};el.oninput=()=>{cb?.(el.value);update()};el.onselect=caretAt;el.onkeyup=caretAt;el.paint=update;el.caretAt=caretAt;
- el.onpaste=e=>{let s=e.clipboardData.getData('text');if(s.includes('\\')){e.preventDefault();place(el,fromLatex(s))}};
+ el.onpaste=e=>{let s=e.clipboardData.getData('text');if(s.includes('\\')){e.preventDefault();place(el,groupPow(fromLatex(s)))}else if(s.includes('^')){e.preventDefault();place(el,groupPow(s))}};
  update();return el
 }
 function statMatrix(rows){
@@ -3046,7 +3178,7 @@ document.addEventListener('input',e=>{if(e.target?.id==='expr'&&P?.type===0)mayb
 let histSel=null;
 function histMark(){for(let e of document.querySelectorAll('#history .histSel'))e.classList.remove('histSel');$('#expr')?.closest('.mathshell')?.classList.toggle('histPicking',!!histSel);if(!histSel)return;
  let box=document.querySelectorAll('#history .hist')[histSel.i],t=box&&(histSel.part==='answer'?box.querySelector('.answer'):box.querySelector('.mathshell .written .katex')||box.querySelector('.mathshell'));if(t){t.classList.add('histSel');t.scrollIntoView?.({block:'nearest'})}}
-function histText(i,part){let r=P.hist[i];if(!r)return '';if(part==='expr'||String(r.result).includes('=')||String(r.result).includes('±'))return groupPow(r.raw);let v=String(r.result);return /^\d+(\.\d*)?([Eᴇ]-?\d+)?$/.test(v)?v:'('+v+')'}
+function histText(i,part){let r=P.hist[i];if(!r)return '';if(part==='expr'||String(r.result).includes('=')||String(r.result).includes('±'))return groupPow(r.raw);let v=groupPow(String(r.result));return /^\d+(\.\d*)?([Eᴇ]-?\d+)?$/.test(v)?v:'('+v+')'}
 function histKey(k){let n=P.hist.length;
  if(k==='up'){if(!n)return true;if(!histSel)histSel={i:n-1,part:'answer'};else if(histSel.part==='answer')histSel={i:histSel.i,part:'expr'};else if(histSel.i>0)histSel={i:histSel.i-1,part:'answer'};histMark();return true}
  if(!histSel)return k==='down';
@@ -3056,9 +3188,9 @@ function histKey(k){let n=P.hist.length;
  histSel=null;histMark();return false}
 function calculator(){closeStatPop();
  view.innerHTML='<div id="history"></div>';let root=$('#history');
- P.hist.forEach((r,i)=>{let box=document.createElement('div');box.className='hist';root.append(box);
- let row=mathInput(box,'line'+i,r.raw,v=>box.classList.toggle('edited',r.raw!==v),'past');if(r.stats){row.onfocus=()=>{active=row;P.statDraft=r.stats}}row.historyRow=i;if((r.raw.length+r.result.length)>36)box.classList.add('wide');
- let b=button(box,'',()=>insert(r.result.includes('=')||r.result.includes('±')?r.raw:'('+r.result+')'),'answer');b.onmousedown=e=>e.preventDefault();b.innerHTML=typeset(r.result);if(r.stats){b.innerHTML=statMatrix(r.stats.out);b.onclick=()=>{};box.classList.add('wide','statHist')}
+ P.hist.forEach((r,i)=>{let box=document.createElement('div'),rawG=groupPow(r.raw);box.className='hist';root.append(box);
+ let row=mathInput(box,'line'+i,rawG,v=>box.classList.toggle('edited',rawG!==v),'past');if(r.stats){row.onfocus=()=>{active=row;P.statDraft=r.stats}}row.historyRow=i;if((r.raw.length+r.result.length)>36)box.classList.add('wide');
+ let b=button(box,'',()=>insert(histText(i,'answer')),'answer');b.onmousedown=e=>e.preventDefault();b.innerHTML=typeset(r.result);if(r.stats){b.innerHTML=statMatrix(r.stats.out);b.onclick=()=>{};box.classList.add('wide','statHist')}
  });
  active=mathInput(root,'expr',groupPow(P.draft),v=>P.draft=v);historyIndex=P.hist.length;histSel=null;active.focus({preventScroll:true});root.scrollTop=root.scrollHeight
 }
@@ -3193,7 +3325,7 @@ function magnify(r,x,y){let [a,b,c,d,h,k]=P.window;setBox([x+(a-x)*r,x+(b-x)*r,y
 function graphs(){if(P.surface3d)return show3D();
  view.innerHTML='<div class="entryLine" id="entry" hidden><div class="stack"><button id="gprev">▲</button><button id="gnext">▼</button></div><b id="fn"></b><div id="gfield" class="fill flex" style="min-width:0"></div><button id="gclose">×</button></div><div id="graphRow"><div id="plot"><canvas id="plane"></canvas><div id="fnLabels" aria-hidden="true"></div><div id="traceMsg" hidden></div></div><div id="valueTable" hidden></div></div>';
  $('#gclose').onclick=hideLine;$('#gprev').onclick=()=>lineMove(-1);$('#gnext').onclick=()=>lineMove(1);
- let canvas=$('#plane');canvas.onpointerdown=e=>{if(e.button===0)e.preventDefault();graphDown(e)};canvas.onpointermove=e=>graphMove(e);canvas.onpointerup=()=>{let d=dragGraph;if(d?.label!=null&&!d.moved){dragGraph=null;editLabel(d.label)}};canvas.onlostpointercapture=()=>{if(dragGraph)commit();dragGraph=null};
+ let canvas=$('#plane');canvas.onpointerdown=e=>{if(e.button===0)e.preventDefault();graphDown(e)};canvas.onpointermove=e=>graphMove(e);canvas.onpointerup=()=>{let d=dragGraph;if(d&&!d.moved){if(d.label!=null){dragGraph=null;editLabel(d.label)}else if(d.end!=null){dragGraph=null;editAxisEnd(d.end)}else if(d.clearSel){P.selMark=null;P.selected=null;draw()}}};canvas.onlostpointercapture=()=>{if(dragGraph){if(dragGraph.moved)commit();if($('#plane'))$('#plane').style.cursor=''}dragGraph=null};
  canvas.onwheel=e=>{e.preventDefault();if(!tool)protect(()=>magnify(e.deltaY>0?1.2:1/1.2,G.ix(e.offsetX),G.iy(e.offsetY)))};
  canvas.oncontextmenu=e=>{e.preventDefault();graphContext(e)};
  if(P.type===1&&(P.entry??(!S.funcs.some(Boolean)&&!P.lines.length)))showLine(P.fx||0);
@@ -3215,7 +3347,19 @@ function commitGraph(){
 function tableRows(){let n=P.tableStart??-5,k=P.tableStep||1;return range(60).map(j=>n+j*k)}
 function setTable(b){if(!$('#valueTable'))return;P.table=b;$('#valueTable').hidden=!b;if(b)fillTable();commit();draw()}
 function fillTable(){let q=$('#valueTable');if(!q)return;budget=0;let f=S.funcs.map((s,i)=>s&&{i,t:parse(s)}).filter(Boolean);q.innerHTML='<table class="sheetTable"><thead><tr><th>x</th>'+f.map(o=>'<th>f'+(o.i+1)+'(x)</th>').join('')+'</tr></thead><tbody>'+tableRows().map(x=>'<tr><td>'+short(x)+'</td>'+f.map(o=>{try{return '<td>'+short(ev(o.t,{x}))+'</td>'}catch{return '<td>—</td>'}}).join('')+'</tr>').join('')+'</tbody></table>';q.ondblclick=()=>askNumbers('Table Settings',[['Table Start',P.tableStart??-5],['Table Step',P.tableStep||1]],([a,b])=>{check(b!==0);P.tableStart=a;P.tableStep=b;fillTable();commit()})}
-function graphContext(e){let hit=null;try{if(e&&G?.funcs?.length){let x=G.ix(e.offsetX),y=G.iy(e.offsetY),tol=Math.abs(G.iy(e.offsetY+8)-y);for(let o of G.funcs){let v=o.f(x);if(Number.isFinite(v)&&Math.abs(v-y)<=tol){hit=o.i;break}}}}catch{}
+function graphContext(e){
+ let mk=e?markAt(e.offsetX,e.offsetY):(P.selMark!=null&&P.marks[P.selMark]?{idx:P.selMark}:null);
+ if(mk!=null&&P.marks[mk.idx]){
+  let idx=mk.idx,m=P.marks[idx];P.selMark=idx;P.selected=null;draw();
+  return openMenu('图形点坐标',[['Delete',()=>{snapshot();P.marks.splice(idx,1);if(P.selMark===idx)P.selMark=null;else if(P.selMark>idx)P.selMark--;draw();commit()}],[m.pin?'Unpin':'Pin',()=>{m.pin=!m.pin;draw();commit()}],['Reset Position',m.ox!=null?()=>{snapshot();delete m.ox;delete m.oy;draw();commit()}:null]])
+ }
+ let shIdx=e?shapeLabelAt(e.offsetX,e.offsetY):(P.selected!=null&&P.shapes[P.selected]?P.selected:null);
+ if(shIdx==null&&e&&G&&P.shapes?.length){let near=nearestShape(G.ix(e.offsetX),G.iy(e.offsetY));if(near>=0){let sh=P.shapes[near],d=sh.pts.length===1?Math.hypot(e.offsetX-G.X(sh.pts[0][0]),e.offsetY-G.Y(sh.pts[0][1])):(projectOn(sh,[G.ix(e.offsetX),G.iy(e.offsetY)])?.dist??99);if(d<12)shIdx=near}}
+ if(shIdx!=null&&P.shapes[shIdx]){
+  let idx=shIdx,sh=P.shapes[idx];P.selected=idx;P.selMark=null;draw();
+  return openMenu('几何对象',[['Delete',()=>{snapshot();eraseObject(idx);P.selected=null;draw();commit()}],['Text',sh.name==='文本'?()=>question('文本',[['文本',sh.label||'']],([s])=>{snapshot();sh.label=s;draw();commit()}):null],['Hide',()=>{snapshot();sh.hidden=true;P.selected=null;draw();commit()}]])
+ }
+ let hit=null;try{if(e&&G?.funcs?.length){let x=G.ix(e.offsetX),y=G.iy(e.offsetY),tol=Math.abs(G.iy(e.offsetY+8)-y);for(let o of G.funcs){let v=o.f(x);if(Number.isFinite(v)&&Math.abs(v-y)<=tol){hit=o.i;break}}}}catch{}
  let acts=graphMenu()[0][1]||[],a=t=>acts.find(r=>r[0]===t)?.[1]??null,color=[['Line Color',()=>curveStyle()],['Fill Color',null],['Text Color',null]];
  if(hit!=null){let i=hit;return openMenu('图形对象',[['Recent',[]],['Hide',()=>{P.hide=[...new Set([...(P.hide||[]),i])];draw();commit()}],['Delete',()=>{snapshot();S.funcs[i]='';if(P.edits)delete P.edits[i];render();commit()}],['Calculate',null],['Convert to geometric',null],['Pin',null],['Attach',null],['Detach',null],['Color',color],['Conditions...',a('Set Conditions...')]])}
  let hs=S.funcs.map((f,i)=>f?[(P.hide?.includes(i)?'Show ':'Hide ')+'f'+(i+1),()=>{P.hide=P.hide?.includes(i)?P.hide.filter(n=>n!==i):[...(P.hide||[]),i];draw();commit()}]:null).filter(Boolean);
@@ -3277,11 +3421,11 @@ function surface(el){
 }
 function draw(){
  let el=$('#plane');if(!el||overlay)return;let dim=surface(el);if(!dim)return;
- let {W,H,c}=dim,[l,r,b,t,sx,sy]=P.window,X=x=>(x-l)*W/(r-l),Y=y=>(t-y)*H/(t-b),ix=x=>l+x*(r-l)/W,iy=y=>t-y*(t-b)/H,F=Math.min(22,Math.max(14,W/43)),funcs=[],occupied=P.marks.map(p=>[X(p.x)-6,Y(p.y)-F*2,Math.min(W-2,X(p.x)+F*7),Y(p.y)+F*2]);
+ let {W,H,c}=dim,[l,r,b,t,sx,sy]=P.window,X=x=>(x-l)*W/(r-l),Y=y=>(t-y)*H/(t-b),ix=x=>l+x*(r-l)/W,iy=y=>t-y*(t-b)/H,F=Math.min(22,Math.max(14,W/43)),funcs=[],occupied=[],axisOcc=[],fnPending=[];
  budget=0;let line=(a,b,d,e,col='#30363b',width=1,dash=[])=>{c.strokeStyle=col;c.lineWidth=width;c.setLineDash(dash);c.beginPath();c.moveTo(a,b);c.lineTo(d,e);c.stroke();c.setLineDash([])};
  function text(s,x,y,color='#15191e',align='left'){c.font=F+'px Arial, sans-serif';c.fillStyle=color;c.textAlign=align;c.textBaseline='middle';c.fillText(s,x,y)}
  function point(x,y,col,r=4){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,2*pi);c.fill()}
- G={W,H,c,l,r,b,t,X,Y,ix,iy,F,funcs,line,text,point,labels:[]};
+ G={W,H,c,l,r,b,t,X,Y,ix,iy,F,funcs,line,text,point,labels:[],ends:[],marks:[],shapeLabels:[],hoverMark:G?.hoverMark??null};
  const ax=Y(0),ay=X(0);let xs=Math.max(Math.abs(sx),1e-9),ys=Math.max(Math.abs(sy),1e-9);
  while((r-l)/xs>W/13)xs*=2;while((t-b)/ys>H/13)ys*=2;
  let vx=range(Math.min(500,Math.ceil((r-l)/xs)+1)).map(j=>(Math.ceil(l/xs)+j)*xs),vy=range(Math.min(500,Math.ceil((t-b)/ys)+1)).map(j=>(Math.ceil(b/ys)+j)*ys);
@@ -3291,24 +3435,92 @@ function draw(){
  if(P.axes&&!P.noAnalytic){
  line(0,ax,W,ax,'#171c20',1.5);line(ay,0,ay,H,'#171c20',1.5);
  for(let sign of [-1,1]){line(W-9,ax+5*sign,W-1,ax);line(ay+5*sign,9,ay,1)}
- vx.forEach(x=>line(X(x),ax-3,X(x),ax+3));vy.forEach(y=>line(ay-3,Y(y),ay+3,Y(y)));text('x',W-14,ax-16);text('y',ay+8,13);if(X(xs)>F&&X(xs)<W-2*F)text(short(xs),X(xs),ax+F,'#111','center');if(Y(ys)>2*F&&Y(ys)<H-F)text(short(ys),ay-7,Y(ys),'#111','right');
- if(P.ends){text(short(l),4,ax+F);text(short(r),W-6,ax+F,'#14171a','right');text(String(+t.toPrecision(3)),ay-7,F*.7,'#14171a','right');text(String(+b.toPrecision(3)),ay-7,H-F*.8,'#14171a','right')}}
- let errors=[],labs=$('#fnLabels'),used=new Set(),scale=el.getBoundingClientRect().width/W||1;
+ vx.forEach(x=>line(X(x),ax-3,X(x),ax+3));vy.forEach(y=>line(ay-3,Y(y),ay+3,Y(y)));text('x',W-14,ax-16);text('y',ay+8,13);
+ if(X(xs)>F&&X(xs)<W-2*F){let s=short(xs),tw=c.measureText(s).width;text(s,X(xs),ax+F,'#111','center');axisOcc.push([X(xs)-tw/2-2,ax+F*.35,X(xs)+tw/2+2,ax+F*1.65])}
+ if(Y(ys)>2*F&&Y(ys)<H-F){let s=short(ys),tw=c.measureText(s).width;text(s,ay-7,Y(ys),'#111','right');axisOcc.push([ay-7-tw-2,Y(ys)-F*.65,ay-5,Y(ys)+F*.65])}
+ if(P.ends){
+  const putEnd=(idx,str,tx,ty,align)=>{text(str,tx,ty,'#14171a',align);let w=Math.max(F*1.2,c.measureText(str).width),x0=align==='right'?tx-w:tx,eb={idx,str,tx,ty,align,x0:x0-6,y0:ty-F*.75,x1:x0+w+6,y1:ty+F*.75};G.ends.push(eb);axisOcc.push([eb.x0,eb.y0,eb.x1,eb.y1]);occupied.push([eb.x0,eb.y0,eb.x1,eb.y1])};
+  let ey=Math.max(F*.8,Math.min(H-F*.8,ax+F)),ex=Math.max(F*2.2,Math.min(W-6,ay-7));
+  putEnd(0,short(l),4,ey,'left');putEnd(1,short(r),W-6,ey,'right');putEnd(3,String(+t.toPrecision(3)),ex,F*.7,'right');putEnd(2,String(+b.toPrecision(3)),ex,H-F*.8,'right')
+ }}
+ let errors=[];
  S.funcs.forEach((s,i)=>{if(!s||P.hide.includes(i))return;
  try{let ast=parse(s),domain=P.bounds?.[i]?.map(q=>val(q)),f=x=>domain&&(x<domain[0]||x>domain[1])?NaN:ev(ast,{x}),sty=P.styles?.[i],col=sty?.color||colors[i%colors.length];f(1.123);
  c.beginPath();c.lineJoin='round';c.lineWidth=sty?.w||2.3;c.strokeStyle=col;c.setLineDash(sty?.mode==='Dashed'?[9,6]:sty?.mode==='Dotted'?[2,5]:[]);
- let prev=NaN;for(let px=0;px<=W;px+=.75){let y=Y(f(ix(px)));if(isFinite(y)&&Math.abs(y)<H*10){if(isFinite(prev)&&Math.abs(prev-y)<H)c.lineTo(px,y);else c.moveTo(px,y)}prev=y}c.stroke();c.setLineDash([]);
- funcs.push({i,f,ast,col});if(P.labels&&labs){let caption=has(S.fitOwners||{},i)?s.replace(/\d+\.\d+(?:e[+-]?\d+)?/gi,m=>String(+Number(m).toPrecision(Math.min(12,S.digits||6)))).replace(/\((-?\d+(?:\.\d+)?)\)(?=\*x|\+|$)/g,'$1').replace(/\+\-/g,'-'):s;let e=fnLabel(labs,i,caption,col,F),br=e.getBoundingClientRect(),w=br.width/scale,h=br.height/scale,placed=false;used.add(i);const fits=(tx,ty,strict)=>tx>=2&&tx+w<=W-2&&ty-h/2>=2&&ty+h/2<=H-2&&!(strict&&(Math.abs(ty-ax)<h/2+F*.45||tx<ay+4&&tx+w>ay-8))&&!occupied.some(([a,b,d,q])=>tx<d&&tx+w>a&&ty-h/2<q&&ty+h/2>b),put=(tx,ty)=>{e.style.left=tx+'px';e.style.top=(ty-h/2)+'px';e.hidden=false;G.labels.push({i,x0:tx-6,y0:ty-h/2-4,x1:tx+w+6,y1:ty+h/2+4,text:'f'+(i+1)+'(x)='+labelText(caption),col,cy:ty});occupied.push([tx,ty-h/2,tx+w,ty+h/2]);placed=true};for(let pass=0;pass<2&&!placed;pass++)for(let pos of LABEL_SPOTS){let px=W*pos,y=Y(f(ix(px)));if(!(y>h/2+4&&y<H-h/2-4))continue;let s1=f(ix(px+2))>f(ix(px))?1:-1;for(let side of [s1,-s1]){let tx=Math.max(4,Math.min(px+7,W-w-4)),ty=y+side*(h/2+F*.45);if(fits(tx,ty,!pass)){put(tx,ty);break}}if(placed)break}for(let k=0;!placed&&k<30;k++){let ty=6+h/2+k*(h+4);if(ty+h/2>H-2)break;if(fits(W-w-8,ty,false))put(W-w-8,ty)}if(!placed)e.hidden=true}
+ plotCurve(c,f,Y,ix,W,H);c.stroke();c.setLineDash([]);
+ funcs.push({i,f,ast,col});if(P.labels)fnPending.push({i,f,col,s})
  }catch(e){errors.push('f'+(i+1)+': '+e.message)}});
- if(labs)for(let e of [...labs.children])if(!used.has(+e.dataset.f))e.remove();
  for(let j=0;j<P.lines.length;j++)try{drawCurve(P.lines[j],j)}catch(e){errors.push(e.message)}
  if(P.slider&&!$('#slide')){let [k,min,max,step]=P.slider,el=document.createElement('input');el.id='slide';el.type='range';el.min=min;el.max=max;el.step=step;el.value=S.vars[k];el.style.cssText='position:absolute;left:12px;bottom:14px;width:25%';el.oninput=()=>{S.vars[k]=+el.value;draw();commit()};$('#plot').append(el)}
  if(P.slider)text(P.slider[0]+' = '+short(S.vars[P.slider[0]]),13,H-50);
  G.error=errors.join(' ')
  }else{line(W-94,30,W-24,30);line(W-94,26,W-94,34);line(W-24,26,W-24,34);text('1 cm',W-78,17)}
- for(let [x,y] of P.geomTrace||[])point(X(x),Y(y),'#1986bf',1.8);paintShapes();
- if(P.type===1)P.marks=P.marks.filter(m=>{if(!m.src)return true;if(m.src.ids.some(k=>!funcs.some(o=>o.i===k)))return true;let sg=markSig(m.src.ids);if(sg===m.sig)return true;let r=markOf(m.src.i,m.src.ids,m.src.a,m.src.x,true);if(!r?.mark)return false;Object.assign(m,r.mark);return true});
- for(let mark of P.marks)if(!mark.src||mark.src.ids.every(k=>funcs.some(o=>o.i===k)))paintMark(mark);paintTool()
+ for(let [x,y] of P.geomTrace||[])point(X(x),Y(y),'#1986bf',1.8);paintShapes(occupied);
+ if(P.type===1){
+  P.marks=P.marks.filter(m=>{if(!m.src)return true;if(m.src.ids.some(k=>!funcs.some(o=>o.i===k)))return true;let sg=markSig(m.src.ids);if(sg===m.sig)return true;let r=markOf(m.src.i,m.src.ids,m.src.a,m.src.x,true);if(!r?.mark)return false;Object.assign(m,r.mark);return true});
+  if(P.selMark!=null&&!P.marks[P.selMark])P.selMark=null;
+ }
+ paintMarks(occupied,axisOcc,ax,ay);
+ if(P.type===1){
+  let labs=$('#fnLabels'),used=new Set(),scale=el.getBoundingClientRect().width/W||1;
+  if(labs){
+   for(let {i,f,col,s} of fnPending){
+    let caption=has(S.fitOwners||{},i)?s.replace(/\d+\.\d+(?:e[+-]?\d+)?/gi,m=>String(+Number(m).toPrecision(Math.min(12,S.digits||6)))).replace(/\((-?\d+(?:\.\d+)?)\)(?=\*x|\+|$)/g,'$1').replace(/\+\-/g,'-'):s;
+    let e=fnLabel(labs,i,caption,col,F),br=e.getBoundingClientRect(),w=br.width/scale,h=br.height/scale,placed=false;used.add(i);
+    const fits=(tx,ty,strict)=>tx>=2&&tx+w<=W-2&&ty-h/2>=2&&ty+h/2<=H-2&&!(strict&&(Math.abs(ty-ax)<h/2+F*.45||tx<ay+4&&tx+w>ay-8))&&!occupied.some(([a,b,d,q])=>tx<d&&tx+w>a&&ty-h/2<q&&ty+h/2>b),put=(tx,ty)=>{e.style.left=tx+'px';e.style.top=(ty-h/2)+'px';e.hidden=false;G.labels.push({i,x0:tx-6,y0:ty-h/2-4,x1:tx+w+6,y1:ty+h/2+4,text:'f'+(i+1)+'(x)='+labelText(caption),col,cy:ty});occupied.push([tx,ty-h/2,tx+w,ty+h/2]);placed=true};
+    if(P.labelAt?.[i])put(Math.max(2,Math.min(W-w-2,P.labelAt[i][0]*W)),Math.max(h/2+2,Math.min(H-h/2-2,P.labelAt[i][1]*H)));
+    for(let pass=0;pass<2&&!placed;pass++)for(let pos of LABEL_SPOTS){let px=W*pos,y=Y(f(ix(px)));if(!(y>h/2+4&&y<H-h/2-4))continue;let s1=f(ix(px+2))>f(ix(px))?1:-1;for(let side of [s1,-s1]){let tx=Math.max(4,Math.min(px+7,W-w-4)),ty=y+side*(h/2+F*.45);if(fits(tx,ty,!pass)){put(tx,ty);break}}if(placed)break}
+    for(let k=0;!placed&&k<30;k++){let ty=6+h/2+k*(h+4);if(ty+h/2>H-2)break;if(fits(W-w-8,ty,false))put(W-w-8,ty)}
+    if(!placed)e.hidden=true
+   }
+   for(let e of [...labs.children])if(!used.has(+e.dataset.f))e.remove()
+  }
+ }
+ paintTool()
+}
+/* 函数曲线：每 0.75px 取点；跨过定义域端点时二分找到端点、向端点加密取点，曲线画到端点；趋向无穷时画到窗口外 */
+function plotCurve(c,f,Y,ix,W,H){
+ const yAt=px=>{let v=f(ix(px));return Number.isFinite(v)?Y(v):NaN},cl=y=>Math.max(-2*H,Math.min(3*H,y));
+ const edge=(bad,good)=>{let a=bad,b=good;for(let k=0;k<52;k++){let m=(a+b)/2;if(Number.isFinite(yAt(m)))b=m;else a=m}
+  let pts=[[b,yAt(b)]],d=good-b;for(let k=0;k<44&&Math.abs(d)>1e-7;k++){let p=b+d;pts.push([p,yAt(p)]);d/=2}
+  return pts.filter(q=>Number.isFinite(q[1])).sort((u,v)=>u[0]-v[0])};
+ let last=null,prevOk=null,prevPx=null;
+ const pen=(px,y,force)=>{let v=cl(y);if(last!=null&&(force||Math.abs(last-v)<H))c.lineTo(px,v);else c.moveTo(px,v);last=v};
+ for(let px=0;px<=W;px+=.75){
+  let y=yAt(px),ok=Number.isFinite(y);
+  if(prevPx!=null&&ok!==prevOk){
+   if(ok){last=null;let pts=edge(prevPx,px).filter(q=>q[0]<px);for(let [q,v] of pts)pen(q,v,true);if(pts.length){pen(px,y,true);prevOk=ok;prevPx=px;continue}}
+   else{for(let [q,v] of edge(px,prevPx).filter(q=>q[0]>prevPx))pen(q,v,true);last=null}
+  }
+  if(ok&&Math.abs(y)<H*10)pen(px,y,false);else last=null;
+  prevOk=ok;prevPx=px
+ }
+}
+/* 拖动函数图像：只认直线和抛物线（式子里只有 x、数字和运算符），系数按官方位数取整 */
+function fnRound(v){if(!Number.isFinite(v)||Math.abs(v)<1e-9)return 0;let r=Math.abs(v)>=.1?Math.round(v*100)/100:+v.toPrecision(2);return Object.is(r,-0)?0:r}
+function fnNum(v){let s=String(v);if(/e/i.test(s))s=v.toFixed(12).replace(/0+$/,'').replace(/\.$/,'');return s}
+function lineExpr(m,b){let M=fnRound(m),B=fnRound(b);if(!M)return fnNum(B);let s=M===1?'x':M===-1?'-x':fnNum(M)+'*x';return s+(B?(B>0?'+':'-')+fnNum(Math.abs(B)):'')}
+function quadExpr(a,h,k){let A=fnRound(a),Hh=fnRound(h),K=fnRound(k);if(!A)return fnNum(K);let base=Hh?'(x'+(Hh>0?'-':'+')+fnNum(Math.abs(Hh))+')^2':'x^2';return (A===1?'':A===-1?'-':fnNum(A)+'*')+base+(K?(K>0?'+':'-')+fnNum(Math.abs(K)):'')}
+function fnFamily(g){
+ let src=String(S.funcs[g.i]||'').replace(/\s+/g,'');if(!src||!/^[\dx.+\-*/^()·×−]+$/i.test(src)||!/x/i.test(src))return null;
+ let f=x=>g.f(x),xs=[-2.3,-1.1,.4,1.7,3.2,5.9],v0=f(0),v1=f(1),vm=f(-1);if(![v0,v1,vm].every(Number.isFinite))return null;
+ const near=(u,w)=>Math.abs(u-w)<=1e-7*(1+Math.abs(w));
+ let m=v1-v0;if(xs.every(x=>near(f(x),m*x+v0)))return {type:'line',m,b:v0};
+ let a=(v1+vm-2*v0)/2,B=(v1-vm)/2;if(Math.abs(a)>1e-12&&xs.every(x=>near(f(x),a*x*x+B*x+v0))){let h=-B/(2*a);return {type:'quad',a,h,k:v0-B*B/(4*a)}}
+ return null
+}
+function fnGrab(px,py){
+ if(!G||P.type!==1)return null;
+ for(let g of [...G.funcs].reverse()){
+  let hit=false;for(let d=-7;d<=7&&!hit;d+=1){let y=G.Y(g.f(G.ix(px+d)));if(Number.isFinite(y)&&Math.hypot(d,y-py)<7)hit=true}
+  if(!hit)continue;let fam=fnFamily(g);if(!fam)return null;
+  if(fam.type==='quad'){let vx=G.X(fam.h),vy=G.Y(fam.k);return {i:g.i,fam,mode:Math.hypot(px-vx,py-vy)<Math.max(18,G.W*.06)?'move':'stretch'}}
+  let xs=[0,G.W].map(G.ix),lo=Math.min(...xs),hi=Math.max(...xs);
+  if(Math.abs(fam.m)>1e-12){let ya=(G.t-fam.b)/fam.m,yb=(G.b-fam.b)/fam.m;lo=Math.max(lo,Math.min(ya,yb));hi=Math.min(hi,Math.max(ya,yb))}
+  let x=G.ix(px),third=(hi-lo)/3;
+  return {i:g.i,fam,mode:x>lo+third&&x<hi-third||Math.abs(x)<(hi-lo)*.04?'move':'rotate'}
+ }
+ return null
 }
 function drawCurve(q,i){
  let {c,X,Y,ix,iy,l,r,W,H,point}=G,{kind,a}=q,col=colors[(i+2)%colors.length];c.strokeStyle=col;c.lineWidth=2;c.beginPath();
@@ -3376,14 +3588,78 @@ function graphAccept(x,y){
  if(q.phase==='lower'){q.lower=x;q.phase='upper';q.x=Math.min(G.r,x+(G.r-G.l)/8);draw();return}
  finishPoint(x)
 }
-function paintMark(mark){
- let {X,Y,text,c,point,W,H,F,funcs}=G,{x,y,label,shade}=mark;
- if(shade){let [a,b,i,j]=shade,f=funcs.find(o=>o.i===i)?.f,g=funcs.find(o=>o.i===j)?.f||(()=>0);if(!f)return;
- c.fillStyle='#508dd641';c.beginPath();for(let k=0;k<=200;k++){let z=a+(b-a)*k/200;c.lineTo(X(z),Y(f(z)))}for(let k=200;k>=0;k--){let z=a+(b-a)*k/200;c.lineTo(X(z),Y(g(z)))}c.closePath();c.fill()}
- let u=X(x),v=Y(y);if(u<0||u>W||v<0||v>H)return;
- point(u,v,'white',5);point(u,v,'#121212',3.6);
- let str=label||'('+gshort(x)+', '+gshort(y)+')',w=F*.54*str.length+8,tx=Math.min(W-w-6,Math.max(2,u+8)),ty=v<2*F?v+1.5*F:v-F;
- c.fillStyle='#ffffffe8';c.fillRect(tx,ty-.67*F,w,F*1.32);text(str,tx+3,ty)
+function paintMarks(occupied,axisOcc,ax,ay){
+ let {X,Y,ix,text,c,point,line,W,H,F,funcs}=G,vis=[];
+ P.marks.forEach((mark,idx)=>{
+  if(mark.src&&!mark.src.ids.every(k=>funcs.some(o=>o.i===k)))return;
+  if(mark.shade){let [a,b,i,j]=mark.shade,f=funcs.find(o=>o.i===i)?.f,g=funcs.find(o=>o.i===j)?.f||(()=>0);if(f){
+   c.fillStyle='#508dd641';c.beginPath();for(let k=0;k<=200;k++){let z=a+(b-a)*k/200;c.lineTo(X(z),Y(f(z)))}for(let k=200;k>=0;k--){let z=a+(b-a)*k/200;c.lineTo(X(z),Y(g(z)))}c.closePath();c.fill()}}
+  let u=X(mark.x),v=Y(mark.y);if(u<-4||u>W+4||v<-4||v>H+4)return;
+  vis.push({mark,idx,u,v})
+ });
+ if(!vis.length)return;
+ c.font=F+'px Arial, sans-serif';
+ let markOcc=G.shapeLabels.map(o=>[o.x0,o.y0,o.x1,o.y1]);
+ for(let {u,v} of vis){let db=[u-7,v-7,u+7,v+7];markOcc.push(db);occupied.push(db)}
+ const ov=(x0,y0,x1,y1,list)=>{let s=0;for(let [a,b,d,q] of list){let dx=Math.min(x1,d)-Math.max(x0,a),dy=Math.min(y1,q)-Math.max(y0,b);if(dx>0&&dy>0)s+=dx*dy}return s};
+ let placed=new Map();
+ for(let pass of [0,1])for(let it of vis){
+  let {mark,idx,u,v}=it,manual=mark.ox!=null&&mark.oy!=null;
+  if(pass===0?!manual:manual)continue;
+  let str=mark.label||'('+gshort(mark.x)+', '+gshort(mark.y)+')',w=Math.ceil(c.measureText(str).width)+8,h=F*1.32,tx,ty;
+  if(manual){
+   tx=Math.max(2,Math.min(W-w-2,u+mark.ox*F));ty=Math.max(h/2+2,Math.min(H-h/2-2,v+mark.oy*F))
+  }else{
+   let hasR=vis.some(o=>o.idx!==idx&&o.u>u+1&&o.u-u<w+28&&Math.abs(o.v-v)<F*2.4),hasL=vis.some(o=>o.idx!==idx&&u-o.u>1&&u-o.u<w+28&&Math.abs(o.v-v)<F*2.4);
+   let prefL=hasR&&!hasL,prefB=mark.src?.i===1,prefT=mark.src?.i===2;
+   let cands=[[u+8,v-F,'TR'],[u-w-8,v-F,'TL'],[u+8,v+F*1.05,'BR'],[u-w-8,v+F*1.05,'BL'],[u-w/2,v-F*1.25,'TC'],[u-w/2,v+F*1.3,'BC'],[u+10,v,'MR'],[u-w-10,v,'ML'],
+    [u+8,v-F*2.35,'TR2'],[u-w-8,v-F*2.35,'TL2'],[u+8,v+F*2.4,'BR2'],[u-w-8,v+F*2.4,'BL2'],[u-w/2,v-F*2.5,'TC2'],[u-w/2,v+F*2.55,'BC2'],
+    [u+14,v-F*3.7,'TR3'],[u-w-14,v-F*3.7,'TL3'],[u+14,v+F*3.75,'BR3'],[u-w-14,v+F*3.75,'BL3'],[u+w*.6+14,v-F,'FR'],[u-w*1.6-14,v-F,'FL']];
+   let best=Infinity;tx=Math.max(2,Math.min(W-w-2,u+8));ty=Math.max(h/2+2,Math.min(H-h/2-2,v-F));
+   for(let [cx,cy,tag] of cands){
+    let qx=Math.max(2,Math.min(W-w-2,cx)),qy=Math.max(h/2+2,Math.min(H-h/2-2,cy)),x0=qx,y0=qy-h/2,x1=qx+w,y1=qy+h/2;
+    let sc=ov(x0-2,y0-2,x1+2,y1+2,markOcc)*500+ov(x0,y0,x1,y1,axisOcc)*18;
+    if(P.type===1&&P.axes&&!P.noAnalytic){if(y0<ax+3&&y1>ax-3)sc+=36;if(x0<ay+3&&x1>ay-3)sc+=36}
+    for(let sx of [x0+4,(x0+x1)/2,x1-4])for(let fn of funcs){let fy=Y(fn.f(ix(sx)));if(isFinite(fy)&&fy>=y0-2&&fy<=y1+2){sc+=24;break}}
+    sc+=Math.hypot((x0+x1)/2-u,qy-v)*.35;
+    if(prefL&&tag.includes('L'))sc-=45;else if(!prefL&&tag==='TR')sc-=18;
+    if(prefB&&tag.includes('B'))sc-=42;if(prefT&&tag.includes('T'))sc-=32;
+    if(sc<best){best=sc;tx=qx;ty=qy}
+   }
+  }
+  let box=[tx-2,ty-h/2-2,tx+w+2,ty+h/2+2];markOcc.push(box);occupied.push(box);
+  placed.set(idx,{mark,idx,u,v,tx,ty,w,h,str,x0:tx,y0:ty-h/2,x1:tx+w,y1:ty+h/2})
+ }
+ for(let it of vis){
+  let g=placed.get(it.idx);if(!g)continue;
+  let {u,v,x0,y0,x1,y1,idx}=g,nx=Math.max(x0,Math.min(x1,u)),ny=Math.max(y0,Math.min(y1,v));
+  if(Math.hypot(nx-u,ny-v)>13)line(u,v,nx,ny,P.selMark===idx?'#1a63d8':'#8a929c',1.1,[3,2])
+ }
+ for(let it of vis){
+  let g=placed.get(it.idx);if(!g)continue;
+  let {u,v,idx}=g,sel=P.selMark===idx,hov=G.hoverMark===idx;
+  if(sel)point(u,v,'#1a63d8',6.8);else if(hov)point(u,v,'#6ba2f2',6);
+  point(u,v,'white',4.8);point(u,v,sel?'#0d47a1':'#121212',3.5)
+ }
+ for(let it of vis){
+  let g=placed.get(it.idx);if(!g)continue;
+  let {tx,ty,w,h,x0,y0,str,idx}=g,sel=P.selMark===idx,hov=G.hoverMark===idx;
+  c.fillStyle=sel?'#edf4fff5':'#ffffffeb';c.fillRect(x0,y0,w,h);
+  if(sel||hov){c.save();c.strokeStyle=sel?'#1a63d8':'#7aa7e8';c.lineWidth=sel?1.5:1;if(sel)c.setLineDash([3,2]);c.strokeRect(x0+.5,y0+.5,w-1,h-1);c.restore()}
+  text(str,tx+4,ty,sel?'#0b357a':'#15191e');
+  G.marks.push(g)
+ }
+}
+function markAt(px,py){
+ if(!G?.marks?.length)return null;
+ for(let k=G.marks.length-1;k>=0;k--){let m=G.marks[k];if(px>=m.x0-3&&px<=m.x1+3&&py>=m.y0-3&&py<=m.y1+3)return {idx:m.idx,part:'box',gm:m}}
+ for(let k=G.marks.length-1;k>=0;k--){let m=G.marks[k];if(Math.hypot(px-m.u,py-m.v)<10)return {idx:m.idx,part:'dot',gm:m}}
+ return null
+}
+function shapeLabelAt(px,py){
+ if(!G?.shapeLabels?.length)return null;
+ for(let k=G.shapeLabels.length-1;k>=0;k--){let o=G.shapeLabels[k];if(px>=o.x0-3&&px<=o.x1+3&&py>=o.y0-3&&py<=o.y1+3)return o.idx}
+ return null
 }
 function paintTool(){
  let tag=$('#traceMsg'),q=tool,{X,Y,W,H,line,text,c,F,point,funcs}=G;let msg=G.error||'';
@@ -3404,26 +3680,133 @@ function paintTool(){
  if(q&&q.kind!=='trace'){line(X(q.x)-6,Y(q.y),X(q.x)+6,Y(q.y));line(X(q.x),Y(q.y)-6,X(q.x),Y(q.y)+6)}
  tag.hidden=!msg;tag.textContent=msg
 }
+function endAt(x,y){let o=G?.ends?.find(o=>x>=o.x0&&x<=o.x1&&y>=o.y0&&y<=o.y1);return o?o.idx:null}
+function closeAxisEnd(save=true){
+ let el=$('#axisIn');if(!el)return true;
+ let idx=+el.dataset.idx,dirtyVal=el.dirty,raw=el.value.trim();
+ el.onblur=null;el.remove();if(active===el)active=null;
+ if(!save||el.cancel||!dirtyVal)return true;
+ let v;try{v=finite(val(raw))}catch{notify('无法接受更改：输入无效。');return false}
+ let w=[...P.window];w[idx]=v;
+ if(!(w[1]-w[0]>1e-9&&w[3]-w[2]>1e-9&&Math.max(...w.map(Math.abs))<1e12)){notify('无法接受更改：输入无效。');return false}
+ setBox(w);return true
+}
+function editAxisEnd(idx){
+ if(!$('#plot')||!G?.ends?.length)return;
+ if(lineShown())hideLine();
+ closeAxisEnd(true);
+ let o=G.ends.find(e=>e.idx===idx);if(!o)return;
+ let plot=$('#plot'),cv=$('#plane'),cr=cv.getBoundingClientRect(),pr=plot.getBoundingClientRect();
+ let sx=cr.width/(G.W||1),sy=cr.height/(G.H||1);
+ let el=document.createElement('input');el.id='axisIn';el.className='axisEdit';el.dataset.idx=String(idx);
+ el.autocomplete='off';el.spellcheck=false;
+ el.value=idx>=2?String(+P.window[idx].toPrecision(4)):short(P.window[idx]);
+ el.dirty=false;el.oninput=()=>{el.dirty=true};
+ if(typeof softInput==='function')softInput(el);plot.append(el);
+ let bw=el.offsetWidth||64,bh=el.offsetHeight||24;
+ let left=(cr.left-pr.left)+(o.align==='right'?o.tx*sx-bw:o.tx*sx);
+ left=Math.max(2,Math.min(plot.clientWidth-bw-2,left));
+ let top=Math.max(2,Math.min(plot.clientHeight-bh-2,(cr.top-pr.top)+o.ty*sy-bh/2));
+ el.style.left=left+'px';el.style.top=top+'px';el.style.textAlign=o.align==='right'?'right':'left';
+ el.onblur=()=>{if(el.isConnected)closeAxisEnd(true)};
+ active=el;el.focus({preventScroll:true});el.select()
+}
+function axisKey(k){
+ let el=$('#axisIn');if(!el)return false;
+ if(k==='esc'){el.cancel=true;closeAxisEnd(false);return true}
+ if(['enter','center','return'].includes(k)){closeAxisEnd(true);return true}
+ if(k==='tab'||k==='backtab'){
+  let order=[3,1,2,0],cur=order.indexOf(+el.dataset.idx),nxt=order[(cur+(k==='backtab'?3:1))%4];
+  if(closeAxisEnd(true))editAxisEnd(nxt);
+  return true
+ }
+ return false
+}
 function graphDown(e){
- if(e.button!==0)return;let x=G.ix(e.offsetX),y=G.iy(e.offsetY);
+ if(e.button!==0)return;
+ if($('#axisIn'))closeAxisEnd(true);
+ let x=G.ix(e.offsetX),y=G.iy(e.offsetY);
  if(tool){tool.buf='';if(tool.phase==='choose')tool.next=null;if(tool.kind==='trace')tool.x=x;return protect(()=>graphAccept(x,y))}
- let lab=labelAt(e.offsetX,e.offsetY);if(lineShown()){if(lab==null)hideLine();else if(lab!==entryIdx)editLabel(lab);return}let canvas=$('#plane');canvas.setPointerCapture(e.pointerId);
- for(let j=P.shapes.length-1;j>=0;j--)for(let [k,[u,v]] of P.shapes[j].pts.entries())if(Math.hypot(e.offsetX-G.X(u),e.offsetY-G.Y(v))<11){snapshot();dragGraph={id:j,k};return}
- dragGraph={x:e.offsetX,y:e.offsetY,win:[...P.window],label:lab}
+ let mk=markAt(e.offsetX,e.offsetY),lab=mk?.part==='box'?null:labelAt(e.offsetX,e.offsetY),end=lab==null&&mk==null&&P.type===1&&P.ends?endAt(e.offsetX,e.offsetY):null;
+ if(lab==null&&mk!=null){
+  if(lineShown())hideLine();
+  P.selMark=mk.idx;P.selected=null;
+  let canvas=$('#plane');canvas.setPointerCapture(e.pointerId);
+  let gm=mk.gm||G.marks.find(z=>z.idx===mk.idx);
+  dragGraph={mark:mk.idx,part:mk.part,x:e.offsetX,y:e.offsetY,tx0:gm?.tx??e.offsetX,ty0:gm?.ty??e.offsetY,snapped:false};
+  draw();return
+ }
+ let shLab=lab==null&&end==null?shapeLabelAt(e.offsetX,e.offsetY):null;
+ if(shLab!=null){
+  if(lineShown())hideLine();
+  P.selected=shLab;P.selMark=null;
+  let canvas=$('#plane');canvas.setPointerCapture(e.pointerId);
+  let [sx0,sy0]=P.shapes[shLab].pts[0];
+  dragGraph={id:shLab,k:0,x:e.offsetX,y:e.offsetY,offX:G.X(sx0)-e.offsetX,offY:G.Y(sy0)-e.offsetY,snapped:false};
+  draw();return
+ }
+ if(lineShown()&&end==null){if(lab==null)hideLine();else if(lab!==entryIdx)editLabel(lab);return}let canvas=$('#plane');canvas.setPointerCapture(e.pointerId);
+ if(end==null)for(let j=P.shapes.length-1;j>=0;j--)if(!P.shapes[j].hidden)for(let [k,[u,v]] of P.shapes[j].pts.entries())if(Math.hypot(e.offsetX-G.X(u),e.offsetY-G.Y(v))<11){P.selected=j;P.selMark=null;snapshot();dragGraph={id:j,k,snapped:true};draw();return}
+ let grab=lab==null&&end==null?fnGrab(e.offsetX,e.offsetY):null;
+ if(grab){dragGraph={fn:grab.i,fam:grab.fam,mode:grab.mode,x:e.offsetX,y:e.offsetY,p0:[G.ix(e.offsetX),G.iy(e.offsetY)]};return}
+ dragGraph={x:e.offsetX,y:e.offsetY,win:[...P.window],label:lab,end,clearSel:lab==null&&end==null&&(P.selMark!=null||P.selected!=null)}
 }
 function editLabel(i){if(P.edits)delete P.edits[i];showLine(i)}
 function labelAt(x,y){let o=G?.labels?.find(o=>x>=o.x0&&x<=o.x1&&y>=o.y0&&y<=o.y1);return o?o.i:null}
 function graphMove(e){
  if(!G)return;let x=G.ix(e.offsetX),y=G.iy(e.offsetY),q=tool;
  if(q){if(q.buf)return;q.x=x;q.y=y;if(q.phase==='choose'){let opts=G.funcs.filter(o=>!q.ids.includes(o.i));let dist=opts.map(o=>Math.abs(o.f(x)-y));q.next=Math.max(0,dist.indexOf(Math.min(...dist)))}}
- else if(dragGraph){if(dragGraph.label!=null&&!dragGraph.moved){if(Math.hypot(e.offsetX-dragGraph.x,e.offsetY-dragGraph.y)<7)return;dragGraph.moved=true}if(dragGraph.id!=null){let sh=P.shapes[dragGraph.id];
- if(sh.onPath){let hit=projectOn(P.shapes[sh.onPath.id],[x,y]);if(hit){sh.onPath.t=hit.t;[x,y]=hit.pt}}
- else if(sh.mid||sh.locus||sh.cut)return;
- sh.pts[dragGraph.k]=[x,y];if(P.traceId===dragGraph.id){(P.geomTrace??=[]).push([x,y]);if(P.geomTrace.length>3000)P.geomTrace.shift()}}else{let {x:a,y:b,win:[l,r,u,v,h,k]}=dragGraph,dx=(a-e.offsetX)*(r-l)/G.W,dy=(e.offsetY-b)*(v-u)/G.H;P.window=[l+dx,r+dx,u+dy,v+dy,h,k]}}else{let cv=$('#plane');if(cv&&G?.labels)cv.style.cursor=labelAt(e.offsetX,e.offsetY)!=null?'pointer':'';return}
+ else if(dragGraph){
+  if(dragGraph.mark!=null){
+   let m=P.marks[dragGraph.mark];if(!m||m.pin)return;
+   if(!dragGraph.moved){if(Math.hypot(e.offsetX-dragGraph.x,e.offsetY-dragGraph.y)<4)return;dragGraph.moved=true;if(!dragGraph.snapped){snapshot();dragGraph.snapped=true}}
+   if(dragGraph.part==='dot'&&(m.src?.i===5||m.src?.i===-1)){
+    let r=markOf(m.src.i,m.src.ids,null,x,true);if(r?.mark){let {ox,oy,pin}=m;Object.assign(m,r.mark);if(ox!=null){m.ox=ox;m.oy=oy}if(pin)m.pin=pin}
+   }else{
+    let gm=G.marks?.find(z=>z.idx===dragGraph.mark),w=gm?.w||60,h=gm?.h||G.F*1.32;
+    let ntx=Math.max(2,Math.min(G.W-w-2,dragGraph.tx0+(e.offsetX-dragGraph.x))),nty=Math.max(h/2+2,Math.min(G.H-h/2-2,dragGraph.ty0+(e.offsetY-dragGraph.y)));
+    m.ox=(ntx-G.X(m.x))/G.F;m.oy=(nty-G.Y(m.y))/G.F
+   }
+   let cv=$('#plane');if(cv)cv.style.cursor='grabbing';draw();return
+  }
+  if((dragGraph.label!=null||dragGraph.end!=null)&&!dragGraph.moved){if(Math.hypot(e.offsetX-dragGraph.x,e.offsetY-dragGraph.y)<7)return;dragGraph.moved=true}
+  if(dragGraph.label!=null){
+   let d=dragGraph,o=G.labels.find(q=>q.i===d.label);if(!d.l0){if(!o)return;d.l0=[o.x0+6,o.cy];snapshot()}
+   (P.labelAt??={})[d.label]=[(d.l0[0]+e.offsetX-d.x)/G.W,(d.l0[1]+e.offsetY-d.y)/G.H];
+   let cv=$('#plane');if(cv)cv.style.cursor='grabbing';draw();return
+  }
+  if(dragGraph.fn!=null){
+   let d=dragGraph,fam=d.fam,[x0,y0]=d.p0,expr=null;
+   if(!d.moved){if(Math.hypot(e.offsetX-d.x,e.offsetY-d.y)<4)return;d.moved=true;snapshot()}
+   if(fam.type==='quad'){if(d.mode==='move')expr=quadExpr(fam.a,fam.h+x-x0,fam.k+y-y0);else{let dx=x-fam.h;if(Math.abs(dx)>1e-9)expr=quadExpr((y-fam.k)/(dx*dx),fam.h,fam.k)}}
+   else{if(d.mode==='move')expr=lineExpr(fam.m,fam.b+(y-y0)-fam.m*(x-x0));else if(Math.abs(x)>1e-9)expr=lineExpr((y-fam.b)/x,fam.b)}
+   if(expr&&expr!==S.funcs[d.fn]){S.funcs[d.fn]=expr;if(P.edits)delete P.edits[d.fn]}
+   let cv=$('#plane');if(cv)cv.style.cursor='grabbing';draw();return
+  }
+  if(dragGraph.id!=null){
+   if(!dragGraph.moved&&Math.hypot(e.offsetX-dragGraph.x,e.offsetY-dragGraph.y)>=4){dragGraph.moved=true;if(!dragGraph.snapped){snapshot();dragGraph.snapped=true}}
+   let sh=P.shapes[dragGraph.id];if(!sh)return;
+   let px=dragGraph.offX!=null?G.ix(e.offsetX+dragGraph.offX):x,py=dragGraph.offY!=null?G.iy(e.offsetY+dragGraph.offY):y;
+   if(sh.onPath){let hit=projectOn(P.shapes[sh.onPath.id],[px,py]);if(hit){sh.onPath.t=hit.t;[px,py]=hit.pt}}
+   else if(sh.mid||sh.locus||sh.cut)return;
+   sh.pts[dragGraph.k]=[px,py];if(P.traceId===dragGraph.id){(P.geomTrace??=[]).push([px,py]);if(P.geomTrace.length>3000)P.geomTrace.shift()}
+  }else{dragGraph.moved=true;let {x:a,y:b,win:[l,r,u,v,h,k]}=dragGraph,dx=(a-e.offsetX)*(r-l)/G.W,dy=(e.offsetY-b)*(v-u)/G.H;P.window=[l+dx,r+dx,u+dy,v+dy,h,k]}
+ }else{
+  let cv=$('#plane');if(!cv)return;
+  let mk=markAt(e.offsetX,e.offsetY),shL=!mk?shapeLabelAt(e.offsetX,e.offsetY):null,prevH=G.hoverMark;
+  G.hoverMark=mk?mk.idx:null;
+  cv.style.cursor=(mk||shL!=null||labelAt(e.offsetX,e.offsetY)!=null||fnGrab(e.offsetX,e.offsetY))?'grab':(labelAt(e.offsetX,e.offsetY)!=null||P.type===1&&P.ends&&endAt(e.offsetX,e.offsetY)!=null)?'pointer':'';
+  if(G.hoverMark!==prevH)draw();return
+ }
  draw()
 }
 function graphKey(k){
- if(k==='del'&&P.selected!=null&&!tool){snapshot();eraseObject(P.selected);P.selected=null;commit();draw();return true}if(k==='esc'){if(tool)stopTool();else{if(P.edits)delete P.edits[entryIdx];hideLine()}return true}
+ if($('#axisIn'))return axisKey(k);
+ if(k==='del'&&!tool&&!lineShown()){
+  if(P.selMark!=null&&P.marks[P.selMark]){snapshot();P.marks.splice(P.selMark,1);P.selMark=null;commit();draw();return true}
+  if(P.selected!=null&&P.shapes[P.selected]){snapshot();eraseObject(P.selected);P.selected=null;commit();draw();return true}
+ }
+ if(k==='esc'){if(tool)stopTool();else if(lineShown()){if(P.edits)delete P.edits[entryIdx];hideLine()}else if(P.selMark!=null||P.selected!=null){P.selMark=null;P.selected=null;draw()}return true}
  if(tool){let q=tool;if(['center','return','enter'].includes(k)){if(q.phase==='choose')q.next??=0;graphAccept(q.x,q.y);return true}
  if(k==='del')q.buf=q.buf.slice(0,-1);
  else if(k==='left'||k==='right'){q.x+=(k==='left'?-1:1)*(q.kind==='trace'?P.traceStep:(G.r-G.l)/100);q.buf=''}
@@ -3590,14 +3973,20 @@ function arcPath(c,X,Y,a,b,m){
  let R=Math.hypot(p[0]-ux,p[1]-uy),A=v=>Math.atan2(v[1]-uy,v[0]-ux),ap=A(p),aq=A(q),ar=A(r),T=2*Math.PI,cw=((aq-ap+T)%T)<((ar-ap+T)%T);
  c.moveTo(...p);c.arc(ux,uy,R,ap,ar,!cw)
 }
-function paintShapes(){linkedGeometry();
- let {c,X,Y,line,point,text,W,H}=G;
+function paintShapes(occupied=null){linkedGeometry();
+ let {c,X,Y,line,point,text,W,H,F}=G;
  P.shapes.forEach(({pts,name,label,ref,rad},j)=>{
  if(P.shapes[j].hidden)return;if(rad!=null)label=angText(rad);if(name==='轨迹'){c.beginPath();c.strokeStyle='#1645ac';c.lineWidth=2;pts.forEach(([x,y])=>c.lineTo(X(x),Y(y)));c.stroke();return}
- let [a,b,m]=pts,h=X(a[0]),k=Y(a[1]),col=j===P.selected||tool?.sel===j?'#d63b2d':'#1645ac';
+ let [a,b,m]=pts,h=X(a[0]),k=Y(a[1]),sel=j===P.selected||tool?.sel===j,col=sel?'#d63b2d':'#1645ac';
  if(ref&&P.shapes[ref[0]])label=measurement(P.shapes[ref[0]],ref[1]);
  if(name==='坐标')label='('+gshort(a[0])+', '+gshort(a[1])+')';
- if(label)return text(label,h,k,'#1a2537');
+ if(label){
+  c.font=F+'px Arial, sans-serif';let w=Math.ceil(c.measureText(label).width)+8,bh=F*1.32,x0=h-3,y0=k-bh/2;
+  c.fillStyle=sel?'#edf4fff5':'#ffffffdf';c.fillRect(x0,y0,w,bh);
+  if(sel){c.save();c.strokeStyle='#1a63d8';c.lineWidth=1.5;c.setLineDash([3,2]);c.strokeRect(x0+.5,y0+.5,w-1,bh-1);c.restore()}
+  G.shapeLabels.push({idx:j,x0,y0,x1:x0+w,y1:y0+bh});occupied?.push([x0-2,y0-2,x0+w+2,y0+bh+2]);
+  return text(label,h+1,k,sel?'#0b357a':'#1a2537')
+ }
  if(b){let dx=X(b[0])-h,dy=Y(b[1])-k;
  c.beginPath();c.strokeStyle=col;c.lineWidth=2;
  if(name==='圆弧')arcPath(c,X,Y,a,b,m);else if(name==='圆'||name==='椭圆'){let r=gap(a,b);c.ellipse(h,k,Math.abs(X(r)-X(0)),Math.abs(Y(m?gap(a,m):r)-Y(0)),0,0,2*pi)}
@@ -3654,7 +4043,12 @@ function syncCols(){S.cols.forEach((c,i)=>{if(c.name)S.vars[c.name]=colVals(i)})
 function cellGo(){question('转至单元格',[['单元格','A1']],([s])=>{
  let i=s.toUpperCase().charCodeAt(0)-65,r=+s.slice(1)-1;while(S.cols.length<=i)S.cols.push({name:'',data:[]});P.cell=[r,i];render();commit(false)
  },'',([a])=>check(/^[a-z][1-9]\d*$/i.test(a)&&+a.slice(1)<=2500))}
-function cellAt(r,i){if(P.type===3&&i>=S.cols.length&&i<26){while(S.cols.length<=i)S.cols.push({name:'',data:[]});P.cell=[r,i];sheet();return}let el=$('#cell_'+(r===-2?'f':Math.max(-1,Math.min(P.rowCount-1,r)))+'_'+Math.max(0,Math.min(S.cols.length-1,i)));if(el){active=el;el.focus();el.select()}}
+function cellAt(r,i,keepScroll=false){
+ if(P.type===3&&i>=S.cols.length&&i<26){while(S.cols.length<=i)S.cols.push({name:'',data:[]});P.cell=[r,i];sheet();return}
+ if(P.type===3&&r>=P.rowCount&&r<2500)ensureSheetRows(r+12);
+ let el=$('#cell_'+(r===-2?'f':Math.max(-1,Math.min((P.rowCount||50)-1,r)))+'_'+Math.max(0,Math.min(S.cols.length-1,i)));
+ if(el){active=el;if(keepScroll)el.focus({preventScroll:true});else{el.focus();el.scrollIntoView?.({block:'nearest',inline:'nearest'})}el.select()}
+}
 function evalCell(v){let s=statTokens(v).replace(/^=/,'').toLowerCase().replace(/\b([a-z])\[\]/g,(_,a)=>listStr(colVals(colIndexOf(a)))).replace(/\b([a-z])(\d+):([a-z])(\d+)\b/g,(_,a,b,c,d)=>{check(c===a);return '['+S.cols[a.charCodeAt(0)-97].data.slice(+b-1,+d).filter(e=>e!=null).join(',')+']'}).replace(/\b([a-z])(\d+)\b(?!\s*\()/g,(_,a,b)=>'('+Number(S.cols[a.charCodeAt(0)-97]?.data[+b-1]||0)+')');return val(s)}
 function cellRefs(f){let out=Array.from(String(f).matchAll(/\b([a-z])\[\]/gi),m=>[colIndexOf(m[1]),-3]);String(f).replace(/\b([a-z])(\d+)(?::([a-z])(\d+))?\b(?!\s*\()/gi,(m,a,b,c,d)=>{let i=a.toLowerCase().charCodeAt(0)-97;if(c){for(let r=+b-1;r<+d&&r<5000;r++)out.push([i,r])}else out.push([i,+b-1]);return m});
  S.cols.forEach((col,k)=>{if(col.name&&new RegExp('(?<![\\w])'+col.name+'(?![\\w(])','i').test(f))out.push([k,-3])});return out}
@@ -3775,36 +4169,83 @@ function insertCol(i){addSheetColumn(i)}
 function readLists(specs){let idx=specs.map(q=>{q=String(q).trim().replace(/^'/,'');let m=q.match(/^([a-z])\[\]$/i);if(m)return m[1].toUpperCase().charCodeAt(0)-65;return q?S.cols.findIndex(c=>c.name&&c.name===q.toLowerCase()):-1});
  if(specs.length>1&&idx.every(k=>k>=0&&S.cols[k])){let len=Math.max(...idx.map(k=>S.cols[k].data.length)),out=idx.map(()=>[]);for(let r=0;r<len;r++){let row=idx.map(k=>S.cols[k].data[r]);if(row.every(v=>v!=null&&v!==''&&isFinite(+v)))row.forEach((v,j)=>out[j].push(+v))}check(out[0].length);return out}
  return specs.map(readList)}
-function sheet(){
- restoreReports();
- P.rowCount=Math.max(50,Math.min(2500,(P.cell?.[0]||0)+1),...S.cols.map(c=>Math.min(2500,c.data.length+12)));let head=S.cols.map((c,i)=>'<th>'+colId(i)+'</th>').join('');
- view.innerHTML='<div class="scroll"><table class="sheetTable" id="sheet"><thead></thead><tbody></tbody></table></div><div class="strip"><span id="addr">A1</span><span id="cellVal"></span></div>';
- for(let jj=-2;jj<P.rowCount;jj++){let j=jj<0?-3-jj:jj;let line=document.createElement('tr');line.innerHTML='<th class="rowNumber">'+(j===-2?'=':j<0?'':j+1)+'</th>';if(j<0)line.className=j===-1?'nameRow':'formulaRow';$(j<0?'#sheet thead':'#sheet tbody').append(line);
+let fillRaf=0,fillPtr=null,fillAccX=0,fillAccY=0;
+function makeSheetRow(j){
+ let line=document.createElement('tr');line.innerHTML='<th class="rowNumber">'+(j===-2?'=':j<0?'':j+1)+'</th>';if(j<0)line.className=j===-1?'nameRow':'formulaRow';$(j<0?'#sheet thead':'#sheet tbody')?.append(line);
  S.cols.forEach((col,i)=>{
- let td=document.createElement('td'),el=document.createElement('input');line.append(td);td.append(el);if(j===-1){let L=document.createElement('span');L.className='colLetter';L.textContent=colId(i);td.prepend(L);td.className='nameCell'}softInput(el);el.id='cell_'+(j===-2?'f':j)+'_'+i;el.r=j;el.i=i;el.autocomplete='off';el.spellcheck=false;el.setAttribute('aria-label',colId(i)+(j<0?(j===-1?' 名称':' 公式'):j+1));
- function get(){return sheetValue(i,j)}
- if(P.colWidths?.[i])el.style.width=P.colWidths[i]+'px';if(P.rowHeight)el.style.height=P.rowHeight+'px';el.value=get();if(typeof col.data[j]==='string')el.style.textAlign='left';el.onfocus=()=>{active=el;P.cell=[j,i];if(col.formulas?.[j])el.value=col.formulas[j];$('#addr').textContent=colId(i)+(j<0?'':j+1);$('#cellVal').textContent=statusText(i,j)??el.value;el.select()};
- el.oninput=()=>{$('#cellVal').textContent=el.value;el.dirty=true};
- el.onblur=()=>{
-  if(!el.isConnected)return;
-  if(!el.dirty){el.value=get();return}
-  el.dirty=false;
-  try{editSheet(i,j,el.value.trim());recalc();commit();refreshGrid()}
-  catch(e){notify(e.message)}
-  el.value=get()
- };
- el.onpaste=e=>{let s=e.clipboardData.getData('text');if(j<0||!s.match(/[\n\t,]/))return;e.preventDefault();let lines=s.replace(/[\r\n]+$/,'').split(/\r?\n/),cap=2500-j;
- const go=()=>protect(()=>{let vals=lines.slice(0,cap).map(r=>r.split(/[\t,]/).map(q=>q.trim()?finite(val(q)):null));let width=Math.max(...vals.map(a=>a.length));check(i+width<=26);
- for(let k=i;k<i+width;k++)if(S.cols[k]?.stat)lockedReport();
- snapshot();while(S.cols.length<i+width)S.cols.push({name:'',data:[]});vals.forEach((a,k)=>a.forEach((x,h)=>{let c=S.cols[i+h];if(!c)return;c.data[j+k]=x;if(c.formulas)delete c.formulas[j+k];c.formula=''}));recalc();commit();render();if(lines.length>cap)notify(LANG==='en'?'Pasted the first '+cap+' rows.':'已粘贴前 '+cap+' 行。')});
- if(lines.length>cap)question(LANG==='en'?'Paste':'粘贴',[],go,LANG==='en'?'The clipboard has '+lines.length+' rows, but only '+cap+' fit below this cell (2500 rows in all). Paste the first '+cap+'?':'粘贴内容有 '+lines.length+' 行，从这一格往下只能放 '+cap+' 行（表格最多 2500 行）。只粘贴前 '+cap+' 行？');else go()}
- })}
+  let td=document.createElement('td'),el=document.createElement('input');line.append(td);td.append(el);if(j===-1){let L=document.createElement('span');L.className='colLetter';L.textContent=colId(i);td.prepend(L);td.className='nameCell'}if(typeof softInput==='function')softInput(el);el.id='cell_'+(j===-2?'f':j)+'_'+i;el.r=j;el.i=i;el.autocomplete='off';el.spellcheck=false;el.setAttribute('aria-label',colId(i)+(j<0?(j===-1?' 名称':' 公式'):j+1));
+  function get(){return sheetValue(i,j)}
+  if(P.colWidths?.[i])el.style.width=P.colWidths[i]+'px';if(P.rowHeight)el.style.height=P.rowHeight+'px';el.value=get();if(typeof col.data[j]==='string')el.style.textAlign='left';el.onfocus=()=>{active=el;P.cell=[j,i];if(col.formulas?.[j])el.value=col.formulas[j];$('#addr').textContent=colId(i)+(j<0?'':j+1);$('#cellVal').textContent=statusText(i,j)??el.value;el.select()};
+  el.oninput=()=>{$('#cellVal').textContent=el.value;el.dirty=true};
+  el.onblur=()=>{
+   if(!el.isConnected)return;
+   if(!el.dirty){el.value=get();return}
+   el.dirty=false;
+   try{editSheet(i,j,el.value.trim());recalc();commit();refreshGrid()}
+   catch(e){notify(e.message)}
+   el.value=get()
+  };
+  el.onpaste=e=>{let s=e.clipboardData.getData('text');if(j<0||!s.match(/[\n\t,]/))return;e.preventDefault();let lines=s.replace(/[\r\n]+$/,'').split(/\r?\n/),cap=2500-j;
+  const go=()=>protect(()=>{let vals=lines.slice(0,cap).map(r=>r.split(/[\t,]/).map(q=>q.trim()?finite(val(q)):null));let width=Math.max(...vals.map(a=>a.length));check(i+width<=26);
+  for(let k=i;k<i+width;k++)if(S.cols[k]?.stat)lockedReport();
+  snapshot();while(S.cols.length<i+width)S.cols.push({name:'',data:[]});vals.forEach((a,k)=>a.forEach((x,h)=>{let c=S.cols[i+h];if(!c)return;c.data[j+k]=x;if(c.formulas)delete c.formulas[j+k];c.formula=''}));recalc();commit();render();if(lines.length>cap)notify(LANG==='en'?'Pasted the first '+cap+' rows.':'已粘贴前 '+cap+' 行。')});
+  if(lines.length>cap)question(LANG==='en'?'Paste':'粘贴',[],go,LANG==='en'?'The clipboard has '+lines.length+' rows, but only '+cap+' fit below this cell (2500 rows in all). Paste the first '+cap+'?':'粘贴内容有 '+lines.length+' 行，从这一格往下只能放 '+cap+' 行（表格最多 2500 行）。只粘贴前 '+cap+' 行？');else go()}
+ })
+}
+function ensureSheetRows(upTo){
+ let cap=Math.min(2500,Math.max(upTo+1,(P.rowCount||50)+25));
+ if(!$('#sheet tbody')||cap<=(P.rowCount||0))return;
+ for(let j=P.rowCount||0;j<cap;j++)makeSheetRow(j);
+ P.rowCount=cap
+}
+function fillHitAt(px,py){
+ let f=P.filling,sh=$('#sheet'),sc=sh?.closest('.scroll');if(!f?.drag||!sc)return;
+ let sr=sc.getBoundingClientRect(),thB=sh.querySelector('thead')?.getBoundingClientRect().bottom||sr.top,rnR=sh.querySelector('tbody th.rowNumber')?.getBoundingClientRect().right||sr.left;
+ let cx=Math.max(rnR+4,Math.min(sr.right-4,px)),cy=Math.max(thB+4,Math.min(sr.bottom-4,py));
+ let hit=document.elementFromPoint(cx,cy),c=hit?.closest?.('#sheet input')||hit?.closest?.('#sheet td')?.querySelector?.('input');
+ if(c&&c.r>=0&&(c.r!==f.r2||c.i!==f.i2)){
+  f.r2=c.r;f.i2=c.i;
+  if(f.r2>=(P.rowCount||50)-6)ensureSheetRows(f.r2+25);
+  fillPaint()
+ }
+}
+function stopFillAuto(){if(fillRaf){cancelAnimationFrame(fillRaf);fillRaf=0}fillPtr=null;fillAccX=fillAccY=0}
+function stepFillAuto(){
+ fillRaf=0;let f=P.filling,sh=$('#sheet'),sc=sh?.closest('.scroll');
+ if(!f?.drag||P.type!==3||!sc||!fillPtr){stopFillAuto();return}
+ let sr=sc.getBoundingClientRect(),thB=sh.querySelector('thead')?.getBoundingClientRect().bottom||sr.top,rnR=sh.querySelector('tbody th.rowNumber')?.getBoundingClientRect().right||sr.left,E=26,vx=0,vy=0;
+ if(fillPtr.y>sr.bottom-E)vy=Math.min(4.6,1.1+(fillPtr.y-(sr.bottom-E))*.065);
+ else if(fillPtr.y<thB+E&&sc.scrollTop>0)vy=-Math.min(4.6,1.1+((thB+E)-fillPtr.y)*.065);
+ if(fillPtr.x>sr.right-E)vx=Math.min(4.6,1.1+(fillPtr.x-(sr.right-E))*.065);
+ else if(fillPtr.x<rnR+E&&sc.scrollLeft>0)vx=-Math.min(4.6,1.1+((rnR+E)-fillPtr.x)*.065);
+ if(vx||vy){
+  fillAccX+=vx;fillAccY+=vy;
+  let dx=Math.trunc(fillAccX),dy=Math.trunc(fillAccY);
+  if(dy>0&&sc.scrollTop+sc.clientHeight>=sc.scrollHeight-100&&P.rowCount<2500)ensureSheetRows(P.rowCount+25);
+  if(dy){sc.scrollTop+=dy;fillAccY-=dy}
+  if(dx){sc.scrollLeft+=dx;fillAccX-=dx}
+  if(dx||dy)fillHitAt(fillPtr.x,fillPtr.y);
+  fillRaf=requestAnimationFrame(stepFillAuto)
+ }
+}
+function sheet(){
+ stopFillAuto();restoreReports();
+ P.rowCount=Math.max(50,Math.min(2500,(P.cell?.[0]||0)+1),...S.cols.map(c=>Math.min(2500,c.data.length+12)));
+ view.innerHTML='<div class="scroll"><table class="sheetTable" id="sheet"><thead></thead><tbody></tbody></table></div><div class="strip"><span id="addr">A1</span><span id="cellVal"></span></div>';
+ for(let jj=-2;jj<P.rowCount;jj++)makeSheetRow(jj<0?-3-jj:jj);
+ let sc=$('#sheet')?.closest('.scroll');
+ if(sc)sc.addEventListener('scroll',()=>{if(sc.scrollTop+sc.clientHeight>=sc.scrollHeight-100&&P.rowCount<2500)ensureSheetRows(P.rowCount+30)});
  cellAt(...(P.cell||[0,0]));rowPaint();fillPaint();
- $('#sheet').addEventListener('pointerdown',e=>{let th=e.target.closest?.('th.rowNumber');if(th&&/^\d+$/.test(th.textContent)){e.preventDefault();selectRow(+th.textContent-1);if(e.pointerType==='touch'){clearTimeout(sheetPress?.t);sheetPress={x:e.clientX,y:e.clientY,t:setTimeout(()=>{sheetPress=null;if(!th.isConnected)return;sheetLongAt=Date.now();sheetContextAt(th)},550)}}return}if(P.filling){let c=e.target.closest?.('input'),f=P.filling;if(c&&c.r>=0){e.preventDefault();f.r2=c.r;f.i2=c.i;fillPaint();f.drag=true;return}P.filling=null;fillPaint()}if(P.rowSel!=null){P.rowSel=null;rowPaint()}
-  let c=e.target.closest?.('input');if(e.pointerType==='touch'&&c){clearTimeout(sheetPress?.t);sheetPress={x:e.clientX,y:e.clientY,t:setTimeout(()=>{sheetPress=null;if(!c.isConnected)return;sheetLongAt=Date.now();c.blur();sheetContextAt(c)},550)}}})
- $('#sheet').addEventListener('pointermove',e=>{if(sheetPress&&Math.hypot(e.clientX-sheetPress.x,e.clientY-sheetPress.y)>10){clearTimeout(sheetPress.t);sheetPress=null}
-  let f=P.filling;if(f?.drag&&e.buttons){let c=document.elementFromPoint(e.clientX,e.clientY)?.closest?.('#sheet input');if(c&&c.r>=0&&(c.r!==f.r2||c.i!==f.i2)){f.r2=c.r;f.i2=c.i;fillPaint()}}})
- for(let ev of ['pointerup','pointercancel'])$('#sheet').addEventListener(ev,()=>{if(sheetPress){clearTimeout(sheetPress.t);sheetPress=null}let f=P.filling;if(f?.drag){f.drag=false;if(ev==='pointerup'&&(f.r2!==f.r||f.i2!==f.i)){P.filling=null;fillApply(f)}}})
+ const endFillDrag=apply=>{
+  window.removeEventListener('pointermove',onFillMove,true);window.removeEventListener('pointerup',onFillUp,true);window.removeEventListener('pointercancel',onFillCancel,true);
+  stopFillAuto();let f=P.filling;if(f?.drag){f.drag=false;if(apply&&(f.r2!==f.r||f.i2!==f.i)){P.filling=null;fillApply(f)}}
+ };
+ const onFillMove=ev=>{if(!P.filling?.drag)return endFillDrag(false);fillPtr={x:ev.clientX,y:ev.clientY};fillHitAt(ev.clientX,ev.clientY);if(!fillRaf)fillRaf=requestAnimationFrame(stepFillAuto)};
+ const onFillUp=()=>endFillDrag(true),onFillCancel=()=>endFillDrag(false);
+ $('#sheet').addEventListener('pointerdown',e=>{let th=e.target.closest?.('th.rowNumber');if(th&&/^\d+$/.test(th.textContent)){e.preventDefault();selectRow(+th.textContent-1);if(e.pointerType==='touch'){clearTimeout(sheetPress?.t);sheetPress={x:e.clientX,y:e.clientY,t:setTimeout(()=>{sheetPress=null;if(!th.isConnected)return;sheetLongAt=Date.now();sheetContextAt(th)},550)}}return}if(P.filling){let c=e.target.closest?.('input')||e.target.closest?.('td')?.querySelector?.('input'),f=P.filling;if(c&&c.r>=0){e.preventDefault();f.r2=c.r;f.i2=c.i;fillPaint();f.drag=true;fillPtr={x:e.clientX,y:e.clientY};fillAccX=fillAccY=0;window.addEventListener('pointermove',onFillMove,true);window.addEventListener('pointerup',onFillUp,true);window.addEventListener('pointercancel',onFillCancel,true);return}P.filling=null;fillPaint()}if(P.rowSel!=null){P.rowSel=null;rowPaint()}
+  let c=e.target.closest?.('input');if(e.pointerType==='touch'&&c){clearTimeout(sheetPress?.t);sheetPress={x:e.clientX,y:e.clientY,t:setTimeout(()=>{sheetPress=null;if(!c.isConnected)return;sheetLongAt=Date.now();c.blur();sheetContextAt(c)},550)}}});
+ $('#sheet').addEventListener('pointermove',e=>{if(sheetPress&&Math.hypot(e.clientX-sheetPress.x,e.clientY-sheetPress.y)>10){clearTimeout(sheetPress.t);sheetPress=null}});
+ for(let ev of ['pointerup','pointercancel'])$('#sheet').addEventListener(ev,()=>{if(sheetPress){clearTimeout(sheetPress.t);sheetPress=null}});
  $('#sheet').addEventListener('contextmenu',e=>{let c=e.target.closest?.('input')||e.target.closest?.('th.rowNumber');if(!c)return;e.preventDefault();if(tapCtx(e))return;if(sheetPress){clearTimeout(sheetPress.t);sheetPress=null;sheetLongAt=Date.now()}else if(sheetLongAt&&Date.now()-sheetLongAt<1500)return;sheetContextAt(c)})
 }
 function selectRow(j){j=j??Math.max(0,P.cell?.[0]??0);flushCell();P.filling=null;fillPaint();P.rowSel=j;rowPaint()}
@@ -3835,25 +4276,27 @@ function fillPaint(){for(let e of all('#sheet td.fillRange'))e.classList.remove(
 function fillKey(k){let f=P.filling;
  if(['up','down','left','right'].includes(k)){
   if(k==='down')f.r2=Math.min(f.r2+1,2499);if(k==='up')f.r2=Math.max(0,f.r2-1);if(k==='right')f.i2=Math.min(25,f.i2+1);if(k==='left')f.i2=Math.max(0,f.i2-1);
-  if(f.i2>=S.cols.length||f.r2>=(P.rowCount||50)){while(S.cols.length<=f.i2)S.cols.push({name:'',data:[]});P.cell=[f.r2,f.i2];render();P.cell=[f.r,f.i]}
+  if(f.i2>=S.cols.length){while(S.cols.length<=f.i2)S.cols.push({name:'',data:[]});P.cell=[f.r2,f.i2];render();P.cell=[f.r,f.i]}
+  else if(f.r2>=(P.rowCount||50))ensureSheetRows(f.r2+15);
   fillPaint();$('#cell_'+f.r2+'_'+f.i2)?.scrollIntoView?.({block:'nearest',inline:'nearest'});return true}
  if(['enter','return','center'].includes(k)){P.filling=null;fillApply(f);return true}
  if(k==='esc'){P.filling=null;fillPaint();cellAt(f.r,f.i);return true}
  return true}
 /* 公式按相对引用平移（同官方：=a1·2 往下填成 =a2·2、=a3·2）；没有公式就复制数值 */
 function fillApply(f){let src=S.cols[f.i],form=src?.formulas?.[f.r],v=src?.data?.[f.r],raw=form||(v==null||v===''?'':typeof v==='string'?'"'+v+'"':String(v)),[a,b,c,d]=fillBox(f);
+ let sc0=$('#sheet')?.closest('.scroll'),st=sc0?.scrollTop||0,sl=sc0?.scrollLeft||0;
  try{for(let r=a;r<=b;r++)for(let i=c;i<=d;i++){if(r===f.r&&i===f.i)continue;while(S.cols.length<=i)S.cols.push({name:'',data:[]});if(S.cols[i].stat)lockedReport();
    let t=form?form.replace(/\b([a-z])(\d+)\b(?!\s*\()/gi,(m,x,y)=>{let ci=x.toLowerCase().charCodeAt(0)-97+(i-f.i),ri=+y-1+(r-f.r);if(ci<0||ci>25||ri<0)return m;return String.fromCharCode((x===x.toUpperCase()?65:97)+ci)+(ri+1)}):raw;
    editSheet(i,r,t)}
   recalc();commit()}catch(e){notify(e.message)}
- render();cellAt(f.r,f.i)}
+ render();cellAt(f.r,f.i,st>0||sl>0);let sc1=$('#sheet')?.closest('.scroll');if(sc1&&(st||sl)){sc1.scrollTop=st;sc1.scrollLeft=sl}}
 function summaryPlot(){let cols=S.cols.filter(c=>c.name&&!c.stat).map(c=>c.name),cur=S.cols[Math.max(0,P.cell?.[1]??0)]?.name;if(!cols.includes(cur))cur=cols[0]||'';
  question('汇总图',[['X 数组',cur,{list:cols}],['汇总数组',cols.find(n=>n!==cur)||'',{list:cols}],['显示于','新页面',['新页面']]],([x,y])=>{
   let X=sourceIndex(x),Y=sourceIndex(y);addPage(4);if(P.type!==4)return;P.X=X;P.Y=-1;P.sum=Y;P.plot='Histogram';render();commit()},'',
   vals=>{needFields(vals,[0,1]);check(sourceIndex(vals[0])>=0&&sourceIndex(vals[1])>=0);readLists([colId(sourceIndex(vals[0]))+'[]',colId(sourceIndex(vals[1]))+'[]'])})}
 function sheetKey(k){
  if(P.moving)return moveKey(k);if(P.filling)return fillKey(k);
- if(P.rowSel!=null){if(k==='up'||k==='down'){P.rowSel=Math.max(0,P.rowSel+(k==='up'?-1:1));rowPaint();return true}P.rowSel=null;rowPaint();if(k==='esc')return true}
+ if(P.rowSel!=null){if(k==='up'||k==='down'){P.rowSel=Math.max(0,Math.min(2499,P.rowSel+(k==='up'?-1:1)));if(P.rowSel>=(P.rowCount||50))ensureSheetRows(P.rowSel+12);rowPaint();return true}P.rowSel=null;rowPaint();if(k==='esc')return true}
  if(!active||active.i==null)return false;let {i,r}=active;
  if(['enter','down','up','tab','backtab','left','right','return','center'].includes(k)){
  if((k==='left'||k==='right')&&active.dirty)return false;
@@ -4647,7 +5090,14 @@ function shortcut(k){
  if(k==='R')return P.type===8?executeLesson():render();
  if(k==='F'||k==='H'){let el=active;if(!el)return;return question(k==='F'?'查找':'替换',k==='F'?[['查找','']]:[['查找',''],['替换为','']],([a,b])=>{let i=el.value.indexOf(a);if(i<0)return notify('未找到');el.focus();el.setSelectionRange(i,i+a.length);if(b!=null)place(el,b);el.caretAt?.()})}
  let v={'var':'→','templates':':=','^':'root(|,)','x²':'sqrt(|)','eˣ':'ln(|)','10ˣ':'log(|,)','(':'[|]',')':'{|}','×':'"|"','(-)':'ans','/':'(|)/()','÷':'(|)/()'}[k];
- if(v){if(v==='(|)/()'&&infoActive()&&active.selectionStart===active.selectionEnd&&active.selectionStart){let a=active.selectionStart,r=active.value.slice(0,a).match(/(\([^()]+\)|[\w.π]+)$/);if(r)active.setSelectionRange(a-r[0].length,a)}
+ if(v){if(v==='(|)/()'&&infoActive()&&active.selectionStart===active.selectionEnd&&active.selectionStart){
+  let s=active.value,a=active.selectionStart,st=structBefore(s,a)?.[0]??-1;
+  if(st<0)st=operandStart(s,a);
+  if(st>=0){
+   let inner=s[st]==='('&&bracketMate(s,st)===a-1&&!layoutFor(active).struct.has(st)?s.slice(st+1,a-1):s.slice(st,a);
+   active.setRangeText('',st,a,'start');syncGhosts(active,st,a,0);return place(active,'('+inner+')/(|)')
+  }
+ }
  return insert(v)}
  if(!infoActive())return;let e=active;
  if(k==='del'||k==='Backspace')return erase(e,true);
@@ -4705,10 +5155,22 @@ function operate(k,physical=false){
  if(k==='up'||k==='down'){let d=k==='up'?-1:1;if(el?.vmove?.(d))return true;if(P.type===0){if(el&&el.id!=='expr')$('#expr')?.focus({preventScroll:true});histKey(k);return true}if(el?.tagName==='TEXTAREA'){lineStep(el,d);return true}}
  if(!el)return false;
  if(k==='tab'||k==='backtab'){nextField(el,k==='backtab'||up);return true}
- if(physical&&document.activeElement===el&&(!up||k.length!==1)&&!caps&&!(el.caretAt&&['left','right','del','^'].includes(k)))return false;
+ if(physical&&document.activeElement===el&&(!up||k.length!==1)&&!caps&&!(el.caretAt&&['left','right','del','^','(',')',']','}'].includes(k)))return false;
  if(k==='left'||k==='right'){move(el,k==='left'?-1:1,up);return true}if(k==='del'){erase(el);return true}
+ if(k==='('&&el.caretAt&&el.selectionStart===el.selectionEnd){
+  let nxt=el.value[el.selectionStart]||'';
+  if(/^[\w.(πθ∞√]/.test(nxt)){insert('(');return true}
+  insert('(|)',true);return true
+ }
  let t=(k==='^'&&(!physical||el.caretAt)?'^(|)':null)??({'(-)':'-','−':'-','×':'*','÷':'/','space':' ','EE':'E','x²':'^(2)','eˣ':'e^(|)','10ˣ':'10^(|)','(':'(|)'})[k]??(k.length===1?physical?k:up!==caps?k.toUpperCase():k.toLowerCase():'');
- if(t){if(up&&k==='÷')t='\\';if(!el.value&&P.type===0&&P.hist.length&&['+','−','×','÷','^','x²'].includes(k))t='ans'+t;insert(t);return true}return false
+ if(t){
+  if(up&&k==='÷')t='\\';
+  if((k==='^'||k==='x²')&&el.caretAt&&el.selectionStart===el.selectionEnd&&el.selectionStart){
+   let a=el.selectionStart,m=layoutFor(el),hit=m.nodes.find(n=>(n.type==='frac'||n.type==='power')&&n.end===a);
+   if(hit){let st=hit.type==='frac'?hit.start:(structBefore(el.value,a)?.[0]??hit.start),base=el.value.slice(st,a);el.setRangeText('',st,a,'start');syncGhosts(el,st,a,0);place(el,'('+base+')'+t);return true}
+  }
+  if(!el.value&&P.type===0&&P.hist.length&&['+','−','×','÷','^','x²'].includes(k))t='ans'+t;insert(t);return true
+ }return false
 }
 function hit(k,physical=false){if(statPopKey(k))return true;let handled=true;try{handled=operate(k,physical)}catch(e){notify(e.message||'请检查输入');console.warn(e.message)}if(!dialog&&infoActive())active.caretAt?.();return handled}
 function keyboard(e){
